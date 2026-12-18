@@ -2,7 +2,7 @@ class_name BagScreen
 extends Control
 ## The bag: a grid of the fish the player carries, with sprite, name, weight and a frame in the
 ## fish's rarity colour. Opened and closed with the "bag" action (B, Tab, gamepad Y) or the Bag
-## button. Display only for now; selling at the market stall comes next.
+## button. Display only; fish are sold at the market stall (SellScreen).
 
 const COLUMNS := 5
 const SLOT_SIZE := Vector2(120.0, 104.0)
@@ -68,7 +68,7 @@ func _refresh() -> void:
 		_grid.add_child(_make_slot(fish))
 	for i: int in inventory.capacity - fish_list.size():
 		_grid.add_child(_make_empty_slot())
-	_hint.text = "Your bag is empty. Go catch something!" if fish_list.is_empty() else "Sell fish at the market stall (coming soon)."
+	_hint.text = "Your bag is empty. Go catch something!" if fish_list.is_empty() else "Sell fish at the fish stall by the pond."
 
 
 func _make_slot(fish: CaughtFish) -> Control:

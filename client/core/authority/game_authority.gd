@@ -19,6 +19,8 @@ signal catch_resolved(result: CatchResult)
 signal inventory_changed()
 ## The player's money changed.
 signal wallet_changed(money: int)
+## Fish were sold: how many, and how many coins they brought in.
+signal fish_sold(count: int, coins: int)
 
 ## The world's time of day. Offline it runs on this device; online the server sets it.
 var clock := WorldClock.new()

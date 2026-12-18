@@ -7,7 +7,8 @@ extends GameAuthority
 ## minigame (reel_started, with a difficulty for the fish's rarity and a random seed); otherwise
 ## the fish swims off (bite_missed) and another one comes later. When the minigame ends, the
 ## recorded presses are replayed with ReelSim to decide landed or lost (catch_resolved).
-## Landed fish go into player.inventory. Selling and buying arrive in Milestone 3.
+## Landed fish go into player.inventory; request_sell turns them into money (EconomyRules).
+## Buying arrives later in Milestone 3.
 
 enum CastState { NONE, WAITING, BITING, REELING }
 
@@ -65,6 +66,19 @@ func submit_hook(_reaction_ms: int) -> void:
 	_reel_started_ms = Time.get_ticks_msec()
 	reel_started.emit(_challenge)
 	_time_out_reel(_cast_id)
+
+
+## Sells the listed fish from the bag. Unknown uids are ignored. Offline we trust that the player
+## stands at a stall; the server will check the player's position itself.
+func request_sell(fish_uids: Array[int]) -> void:
+	var sold := player.inventory.remove(fish_uids)
+	if sold.is_empty():
+		return
+	var coins := EconomyRules.sale_total(sold, ContentDB.fishing_settings())
+	player.money += coins
+	inventory_changed.emit()
+	wallet_changed.emit(player.money)
+	fish_sold.emit(sold.size(), coins)
 
 
 func submit_reel(summary: ReelSummary) -> void:

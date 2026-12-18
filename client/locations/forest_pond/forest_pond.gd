@@ -1,7 +1,7 @@
 extends Node3D
 ## The Forest Pond: the starting location.
 ##
-## Built from code for now (terrain, water, trees, rocks, grass, pier, campfire), with collision
+## Built from code for now (terrain, water, trees, rocks, grass, pier, campfire, market stall), with collision
 ## so the player can walk on the ground and the pier. An invisible edge keeps the player out of
 ## the water, with a gap for the pier. Hand-made art from Blender can replace pieces later
 ## without changing how the game loads a location (a scene with a SpawnPoint).
@@ -19,6 +19,9 @@ const PIER_DECK_TOP := 0.36
 const PIER_RAMP_LENGTH := 2.0
 ## Height of the invisible walls at the shoreline and along the pier.
 const EDGE_HEIGHT := 3.0
+## Where the market stall stands: angle around the pond (0 = the pier) and distance from the middle.
+const STALL_ANGLE_DEGREES := 40.0
+const STALL_DISTANCE := 11.9
 const EDGE_SEGMENTS := 72
 
 ## Physics layer 2 ("camera_only"): solid for the camera, not for the player.
@@ -50,6 +53,7 @@ func _ready() -> void:
 	_add_pier()
 	_add_shore_edge()
 	_add_campfire()
+	_add_market_stall()
 	_add_fishing_spots()
 
 
@@ -326,6 +330,18 @@ func _add_campfire() -> void:
 	_fire_light.omni_range = 7.0
 	_fire_light.position = Vector3(0, 1.0, 0)
 	campfire.add_child(_fire_light)
+
+
+## The fish stall, in the open strip between the shore and the trees, north-east of the pier,
+## with its counter facing the pond.
+func _add_market_stall() -> void:
+	var angle := deg_to_rad(STALL_ANGLE_DEGREES)
+	var spot := Vector2(sin(angle), cos(angle)) * STALL_DISTANCE
+	var stall := MarketStall.new()
+	stall.name = "MarketStall"
+	stall.position = Vector3(spot.x, height_at(spot.x, spot.y) - 0.05, spot.y)
+	stall.rotation.y = angle  # its counter (-Z) then faces the middle of the pond
+	add_child(stall)
 
 
 ## Where the player can fish: the end of the pier and four stretches of shore.

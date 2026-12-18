@@ -17,6 +17,7 @@ const DEBUG_FAST_TIME := 120.0
 @onready var _clock_label: Label = %ClockLabel
 @onready var _back_button: Button = %BackButton
 @onready var _bag_button: Button = %BagButton
+@onready var _coins_label: Label = %CoinsLabel
 @onready var _touch_controls: TouchControls = %TouchControls
 @onready var _prompt_label: Label = %PromptLabel
 @onready var _charge_bar: ProgressBar = %ChargeBar
@@ -33,6 +34,10 @@ var clock: WorldClock
 var reel_minigame: ReelMinigame
 var catch_card: CatchCard
 var bag_screen: BagScreen
+var sell_screen: SellScreen
+var interaction: InteractionController
+var _fishing_prompt := ""
+var _interaction_prompt := ""
 var _day_night: DayNightCycle
 
 
@@ -40,6 +45,11 @@ func _ready() -> void:
 	_back_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(BOOT_SCENE))
 	EventBus.toast_requested.connect(_show_message)
 	clock = GameSession.authority.clock
+	var authority := GameSession.authority
+	authority.wallet_changed.connect(_show_coins)
+	authority.fish_sold.connect(func(count: int, coins: int) -> void:
+		EventBus.toast_requested.emit("Sold %d fish for %d coins" % [count, coins]))
+	_show_coins(authority.player.money)
 	reel_minigame = ReelMinigame.new()
 	reel_minigame.name = "ReelMinigame"
 	add_child(reel_minigame)
@@ -49,7 +59,10 @@ func _ready() -> void:
 	add_child(catch_card)
 	bag_screen = BagScreen.new()
 	bag_screen.name = "BagScreen"
-	add_child(bag_screen)  # last, so it covers everything while open
+	add_child(bag_screen)
+	sell_screen = SellScreen.new()
+	sell_screen.name = "SellScreen"
+	add_child(sell_screen)  # menus last, so they cover everything while open
 	_bag_button.pressed.connect(bag_screen.toggle)
 	load_location(location_id)
 
@@ -91,17 +104,41 @@ func load_location(id: StringName) -> void:
 	fishing = FishingController.new()
 	location.add_child(fishing)
 	fishing.setup(player)
-	fishing.prompt_changed.connect(func(text: String) -> void: _prompt_label.text = text)
+	fishing.prompt_changed.connect(func(text: String) -> void:
+		_fishing_prompt = text
+		_update_prompt())
 	fishing.charge_changed.connect(_on_charge_changed)
 	fishing.fishing_changed.connect(camera.set_over_shoulder)
 	fishing.reel_began.connect(reel_minigame.start)
 	fishing.reel_ended.connect(reel_minigame.stop)
 	reel_minigame.finished.connect(fishing.finish_reel)
 	bag_screen.visibility_changed.connect(func() -> void: fishing.input_blocked = bag_screen.visible)
+
+	interaction = InteractionController.new()
+	interaction.name = "InteractionController"
+	location.add_child(interaction)
+	interaction.setup(player)
+	interaction.prompt_changed.connect(func(text: String) -> void:
+		_interaction_prompt = text
+		_update_prompt())
+	for node: Node in get_tree().get_nodes_in_group(MarketStall.GROUP):
+		(node as MarketStall).interaction.interacted.connect(sell_screen.open)
+	sell_screen.open_changed.connect(func(is_open: bool) -> void:
+		player.movement_locked = is_open
+		fishing.input_blocked = is_open)
 	fishing.fish_landed.connect(catch_card.show_catch)
 	fishing.fishing_changed.connect(func(is_fishing: bool) -> void:
 		if is_fishing:
 			catch_card.dismiss())
+
+
+## One hint line at the bottom: a nearby interaction (like the stall) wins over fishing hints.
+func _update_prompt() -> void:
+	_prompt_label.text = _interaction_prompt if not _interaction_prompt.is_empty() else _fishing_prompt
+
+
+func _show_coins(money: int) -> void:
+	_coins_label.text = "%d coins" % money
 
 
 func _on_charge_changed(amount: float) -> void:

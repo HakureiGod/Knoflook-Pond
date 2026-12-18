@@ -9,6 +9,9 @@ var bite_delay_max := 9.0
 var reaction_window_ms := 1000
 ## How many fish the player's bag holds at the start.
 var bag_capacity := 20
+## A fish sells for base_price times a factor from min (smallest of its kind) to max (biggest).
+var sell_min_factor := 0.75
+var sell_max_factor := 1.25
 ## Condition name -> [from_hour, to_hour]. A range may wrap past midnight (e.g. night 20.5 to 5).
 var condition_hours: Dictionary[StringName, Vector2] = {}
 ## Reel minigame difficulty per rarity, indexed by FishDef.Rarity (seed not set yet).
@@ -40,6 +43,12 @@ static func from_dict(data: Dictionary, errors: PackedStringArray) -> FishingSet
 	settings.bag_capacity = int(data.get("bag_capacity", 0))
 	if settings.bag_capacity <= 0:
 		errors.append("fishing.json: bag_capacity must be above 0.")
+
+	var sell: Dictionary = data.get("sell_price", {})
+	settings.sell_min_factor = float(sell.get("min_weight_factor", 0.0))
+	settings.sell_max_factor = float(sell.get("max_weight_factor", 0.0))
+	if settings.sell_min_factor <= 0.0 or settings.sell_max_factor < settings.sell_min_factor:
+		errors.append("fishing.json: sell_price needs 0 < min_weight_factor <= max_weight_factor.")
 
 	var hours: Dictionary = data.get("condition_hours", {})
 	for condition: StringName in FishDef.VALID_CONDITIONS:
