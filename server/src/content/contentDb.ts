@@ -7,8 +7,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type FishDef, type FishingSettings, type LocationDef,
-  parseFish, parseFishingSettings, parseLocation,
+  isBuilt, parseFish, parseFishingSettings, parseLocation,
 } from "./definitions.js";
+import { type Layout, loadLayout } from "./layouts.js";
 
 const DEFAULT_DATA_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../../../client/data");
 
@@ -16,6 +17,8 @@ export class ContentDb {
   readonly errors: string[] = [];
   readonly fish = new Map<string, FishDef>(); // in fish.json order
   readonly locations = new Map<string, LocationDef>();
+  /** Layouts of the built locations (client/data/layouts/). */
+  readonly layouts = new Map<string, Layout>();
   settings!: FishingSettings;
 
   constructor(readonly dataDir: string = process.env.KP_DATA_DIR ?? DEFAULT_DATA_DIR) {
@@ -26,6 +29,7 @@ export class ContentDb {
     this.errors.length = 0;
     this.fish.clear();
     this.locations.clear();
+    this.layouts.clear();
     for (const entry of this.readList("locations.json", "locations")) {
       const location = parseLocation(entry, this.errors);
       if (location) this.addUnique(this.locations, location.id, location, "location");
@@ -35,6 +39,14 @@ export class ContentDb {
       if (fish) this.addUnique(this.fish, fish.id, fish, "fish");
     }
     this.settings = parseFishingSettings(this.readJson("fishing.json"), this.errors);
+    for (const location of this.locations.values()) {
+      if (!isBuilt(location)) continue;
+      try {
+        this.layouts.set(location.id, loadLayout(this.dataDir, location.id));
+      } catch (error) {
+        this.errors.push(`location '${location.id}' has no usable layout: ${(error as Error).message}`);
+      }
+    }
     for (const fish of this.fish.values()) {
       for (const id of fish.locations) {
         if (!this.locations.has(id)) this.errors.push(`fish '${fish.id}' is placed in unknown location '${id}'.`);

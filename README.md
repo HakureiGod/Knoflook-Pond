@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.18-alpha**, Milestone 4 (multiplayer) in progress.
+Status: **0.0.19-alpha**, Milestone 4 (multiplayer) in progress.
 
 ## What's in this repository
 
@@ -48,6 +48,10 @@ npm test
 
 After changing a rule or the data on purpose, rebuild the shared answers first, from the `client`
 folder: `godot --headless --path . -s res://tests/tools/export_rule_vectors.gd`.
+
+The server also reads each location's layout (fishing spots, stalls, signposts and a water map) from
+`client/data/layouts/`. After changing a location, rebuild them from the `client` folder:
+`godot --headless --path . -s res://tests/tools/export_layouts.gd` (a test reminds you if you forget).
 
 ## Development shortcuts
 
