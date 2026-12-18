@@ -45,6 +45,8 @@ signal fish_sold(count: int, coins: int)
 signal item_bought(item_id: StringName)
 ## A purchase was refused, with a reason to show.
 signal buy_refused(reason: String)
+## Fishing gear owned or in use changed, or bait was used up (read `player.gear`).
+signal gear_changed()
 
 ## The world's time of day. Offline it runs on this device; online the server sets it.
 var clock := WorldClock.new()
@@ -60,6 +62,12 @@ var location_id: StringName = &""
 ## True when outcomes are decided by a server (NetworkAuthority).
 func is_online() -> bool:
 	return false
+
+
+## True once `player` holds the real progress. Offline it always does; online the server's first
+## `progress` message arrives a moment after joining (wait for inventory_changed until then).
+func has_progress() -> bool:
+	return true
 
 
 ## A short status for the top bar while online, e.g. "Online · 2 here · 35 ms" ("" offline).
@@ -123,6 +131,12 @@ func request_sell(_fish_uids: Array[int]) -> void:
 ## Buy gear or a cosmetic at the shop the player stands at.
 func request_buy(_item_id: StringName) -> void:
 	_not_implemented("request_buy")
+
+
+## Use an owned rod or bobber, or a bait the player has (kind "rod", "bobber" or "bait";
+## "" bait = none). Answered with gear_changed.
+func request_equip(_kind: StringName, _item_id: StringName) -> void:
+	_not_implemented("request_equip")
 
 
 ## Move to another location. Answered with travel_completed or travel_refused.

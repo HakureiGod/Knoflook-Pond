@@ -24,6 +24,8 @@ const STALL_ANGLE_DEGREES := 40.0
 const STALL_DISTANCE := 11.9
 ## The clothes stall, mirrored on the other side of the pier.
 const CLOTHES_STALL_ANGLE_DEGREES := -40.0
+## The tackle stall, on the far side between the east and north shores.
+const TACKLE_STALL_ANGLE_DEGREES := 135.0
 const EDGE_SEGMENTS := 72
 
 ## Physics layer 2 ("camera_only"): solid for the camera, not for the player.
@@ -171,6 +173,13 @@ func _add_trees() -> void:
 		var ground_y: float = height_at(spot.x, spot.y)
 		var size: float = _rng.randf_range(0.8, 1.5)
 		var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size)
+		if _near_stall(spot, 3.0):
+			# Leave this tree out but keep drawing the same random numbers, so every other tree
+			# stays where it always was.
+			trunks.multimesh.set_instance_transform(placed, Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
+			crowns.multimesh.set_instance_transform(placed, Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
+			placed += 1
+			continue
 		trunks.multimesh.set_instance_transform(placed, Transform3D(basis, Vector3(spot.x, ground_y + 0.6 * size, spot.y)))
 		trunks.multimesh.set_instance_color(placed, Color("6b4a32"))
 		crowns.multimesh.set_instance_transform(placed, Transform3D(basis, Vector3(spot.x, ground_y + 2.5 * size, spot.y)))
@@ -205,8 +214,12 @@ func _add_rocks() -> void:
 		var size: float = _rng.randf_range(0.5, 1.6)
 		var position := Vector3(spot.x, height_at(spot.x, spot.y), spot.y)
 		var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(size, size * 0.8, size))
-		rocks.multimesh.set_instance_transform(placed, Transform3D(basis, position))
 		var grey: float = _rng.randf_range(0.45, 0.62)
+		if _near_stall(spot, 3.0):  # left out, like trees near a stall
+			rocks.multimesh.set_instance_transform(placed, Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
+			placed += 1
+			continue
+		rocks.multimesh.set_instance_transform(placed, Transform3D(basis, position))
 		rocks.multimesh.set_instance_color(placed, Color(grey, grey, grey * 1.05))
 		var shape := SphereShape3D.new()
 		shape.radius = 0.4 * size
@@ -337,10 +350,12 @@ func _add_campfire() -> void:
 
 ## The fish stall, in the open strip between the shore and the trees, north-east of the pier,
 ## with its counter facing the pond.
-## The clothes stall stands the same way on the other side (north-west of the pier).
+## The clothes stall stands the same way on the other side (north-west of the pier), and the
+## tackle stall across the pond.
 func _add_market_stall() -> void:
 	_add_stall("MarketStall", MarketStall.Goods.FISH, STALL_ANGLE_DEGREES)
 	_add_stall("ClothesStall", MarketStall.Goods.CLOTHES, CLOTHES_STALL_ANGLE_DEGREES)
+	_add_stall("TackleStall", MarketStall.Goods.TACKLE, TACKLE_STALL_ANGLE_DEGREES)
 
 
 func _add_stall(stall_name: String, goods: MarketStall.Goods, angle_degrees: float) -> void:
@@ -391,6 +406,17 @@ func _add_fishing_spot(id: StringName, center: Vector3, size: Vector3, yaw: floa
 
 
 # --- Helpers --------------------------------------------------------------------------------
+
+## True within `radius` of a stall or the space in front of it, so no tree or rock grows there.
+func _near_stall(spot: Vector2, radius: float) -> bool:
+	for angle_degrees: float in [STALL_ANGLE_DEGREES, CLOTHES_STALL_ANGLE_DEGREES, TACKLE_STALL_ANGLE_DEGREES]:
+		var angle := deg_to_rad(angle_degrees)
+		var stall := Vector2(sin(angle), cos(angle)) * STALL_DISTANCE
+		var front := Vector2(sin(angle), cos(angle)) * (STALL_DISTANCE - 1.6)
+		if spot.distance_to(stall) < radius or spot.distance_to(front) < radius * 0.6:
+			return true
+	return false
+
 
 ## True near the path from the spawn area to the pier, so nothing blocks the way.
 func _near_pier_path(spot: Vector2) -> bool:

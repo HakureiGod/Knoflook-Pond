@@ -14,6 +14,7 @@ import { sellPrice } from "../src/rules/economyRules.js";
 import { catchXp, levelInfo } from "../src/rules/progressionRules.js";
 import { refusalReason } from "../src/rules/travelRules.js";
 import { buyRefusal } from "../src/rules/cosmeticRules.js";
+import * as gearRules from "../src/rules/gearRules.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -90,5 +91,32 @@ test("buying clothes matches for every item, amount of money and owned state", (
   assert.ok(vectors.cosmetic_buy.length > 0);
   for (const v of vectors.cosmetic_buy) {
     assert.equal(buyRefusal(content.cosmetics.items.get(v.item), v.money, v.owned), v.reason, `${v.item} with ${v.money} coins, owning ${v.owned}`);
+  }
+});
+
+test("buying gear matches for every item, amount of money and gear owned", () => {
+  assert.ok(vectors.gear_buy.length > 0);
+  for (const v of vectors.gear_buy) {
+    const gear = gearRules.gearFromData(v.gear);
+    assert.equal(gearRules.buyRefusal(content.gear.items.get(v.item), v.money, gear, content.gear), v.reason, `${v.item} with ${v.money} coins, gear ${JSON.stringify(v.gear)}`);
+  }
+});
+
+test("gear effects match: reel fights, hook windows, bait and bag sizes", () => {
+  const e = vectors.gear_effects;
+  for (const v of e.reel) {
+    const base = withSeed(settings.reelDifficulty[v.rarity], 12345);
+    const c = gearRules.reelChallenge(base, content.gear.items.get(v.rod));
+    assert.deepEqual([c.zoneSize, c.fillPerSecond, c.fishSpeed, c.drainPerSecond, c.seed],
+      [v.zone_size, v.fill_per_second, v.fish_speed, v.drain_per_second, v.seed], `${v.rod} rarity ${v.rarity}`);
+  }
+  for (const v of e.hook) assert.equal(gearRules.hookWindowMs(settings, content.gear.items.get(v.bobber)), v.window_ms, v.bobber);
+  for (const v of e.bait) {
+    const bait = content.gear.items.get(v.bait);
+    assert.deepEqual(gearRules.biteDelayRange(settings, bait), [v.delay_min, v.delay_max], `delay with '${v.bait}'`);
+    assert.deepEqual(gearRules.rarityWeights(settings, bait), v.weights, `weights with '${v.bait}'`);
+  }
+  for (const v of e.bags) {
+    assert.equal(gearRules.bagCapacity(settings, gearRules.gearFromData({ owned: v.owned }), content.gear), v.capacity, `bags ${v.owned}`);
   }
 });

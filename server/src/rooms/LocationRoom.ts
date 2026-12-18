@@ -19,6 +19,7 @@ import { JsonProgressStore, SAVE_VERSION, type ProgressStore } from "../persiste
 import { sellPrice } from "../rules/economyRules.js";
 import { refusalReason } from "../rules/travelRules.js";
 import { buyRefusal, wearsOnlyOwned } from "../rules/cosmeticRules.js";
+import { bagCapacity, buyRefusal as gearBuyRefusal, canUse } from "../rules/gearRules.js";
 import { ChatLimiter } from "../systems/chat.js";
 
 /** The game's running speed (client/features/player/player.gd RUN_SPEED), in m/s. */
@@ -133,6 +134,9 @@ export class LocationRoom extends Room {
     [Msg.buy]: (client: Client, data: { item?: unknown }) => {
       this.handleBuy(client, data);
     },
+    [Msg.equip]: (client: Client, data: { kind?: unknown; item?: unknown }) => {
+      this.handleEquip(client, data);
+    },
   };
 
   onCreate(options: JoinOptions) {
@@ -222,6 +226,7 @@ export class LocationRoom extends Room {
     player.name = name.name;
     [player.x, player.y, player.z] = this.layout.spawn;
     this.showAppearance(player, progress.appearance, guestId);
+    player.bobberStyle = progress.gear.bobber;
     this.state.players.set(client.sessionId, player);
     this.seats.set(client.sessionId, {
       guestId, name: player.name, progress, roundTripMs: DEFAULT_ROUND_TRIP_MS, measured: false,
@@ -259,6 +264,7 @@ export class LocationRoom extends Room {
         (value) => checkAppearance(content.characters, value, content.cosmetics))
       : new PlayerProgress(content.settings.bagCapacity);
     progress.ensureStarters(content.cosmetics);
+    progress.ensureGear(content.gear, content.settings);
     if (saved) console.log(`Loaded ${saved.name}: ${progress.bag.length} fish, ${progress.money} coins, ${progress.xp} XP`);
     return progress;
   }
@@ -319,10 +325,16 @@ export class LocationRoom extends Room {
     player.neck = look.neck;
   }
 
-  /** `buy` message: buys a cosmetic if the player stands at a clothes stall (CosmeticRules). */
+  /** `buy` message: buys a cosmetic if the player stands at a clothes stall (CosmeticRules), or
+   *  fishing gear at a tackle stall (GearRules). */
   handleBuy(client: Client, data: { item?: unknown }): void {
     const seat = this.seats.get(client.sessionId);
     if (!seat) return;
+    const gearItem = content.gear.items.get(typeof data?.item === "string" ? data.item : "");
+    if (gearItem) {
+      this.buyGear(client, seat, gearItem.id);
+      return;
+    }
     if (!areaAt(this.layout, "clothes_stall", seat.lastX, seat.lastZ)) {
       client.send(Msg.buyRefused, { reason: "Walk up to the clothes stall to buy." });
       return;
@@ -373,6 +385,43 @@ export class LocationRoom extends Room {
     this.saveProgress(client.sessionId);
     client.send(Msg.progress, seat.progress.toMessage());
     client.send(Msg.sold, { count: sold.length, coins });
+  }
+
+  buyGear(client: Client, seat: Seat & { progress: PlayerProgress }, id: string): void {
+    if (!areaAt(this.layout, "tackle_stall", seat.lastX, seat.lastZ)) {
+      client.send(Msg.buyRefused, { reason: "Walk up to the tackle stall to buy." });
+      return;
+    }
+    const progress = seat.progress;
+    const item = content.gear.items.get(id)!;
+    const reason = gearBuyRefusal(item, progress.money, progress.gear, content.gear);
+    if (reason) {
+      client.send(Msg.buyRefused, { reason });
+      return;
+    }
+    progress.money -= item.price;
+    if (item.kind === "bait") progress.gear.bait[item.id] = (progress.gear.bait[item.id] ?? 0) + item.pack;
+    else progress.gear.owned.push(item.id);
+    if (item.kind === "bag") progress.capacity = Math.max(progress.capacity, bagCapacity(content.settings, progress.gear, content.gear));
+    this.saveProgress(client.sessionId);
+    client.send(Msg.progress, progress.toMessage());
+    client.send(Msg.bought, { item: item.id });
+  }
+
+  /** `equip` message: use an owned rod or bobber, or a bait the player has ("" bait = none). */
+  handleEquip(client: Client, data: { kind?: unknown; item?: unknown }): void {
+    const seat = this.seats.get(client.sessionId);
+    const player = this.state.players.get(client.sessionId);
+    const kind = typeof data?.kind === "string" ? data.kind : "";
+    const id = typeof data?.item === "string" ? data.item : "";
+    if (!seat || !player || !canUse(seat.progress.gear, kind, id, content.gear)) return;
+    const gear = seat.progress.gear;
+    if (kind === "rod") gear.rod = id;
+    else if (kind === "bobber") gear.bobber = id;
+    else gear.baitInUse = id;
+    player.bobberStyle = gear.bobber;
+    this.saveProgress(client.sessionId);
+    client.send(Msg.progress, seat.progress.toMessage());
   }
 
   /** Accepts a position if it is reachable at running speed and inside the location. */

@@ -37,10 +37,13 @@ static func hour_in_range(hour: float, range_hours: Vector2) -> bool:
 
 ## Picks one fish: first a rarity by its weight (only rarities that have a fish here count),
 ## then a fish of that rarity with equal chance. Returns null if `candidates` is empty.
+## `weights` (per rarity) replaces the data's rarity weights, e.g. with bait (GearRules).
 static func roll_fish(candidates: Array[FishDef], settings: FishingSettings,
-		rng: RandomNumberGenerator) -> FishDef:
+		rng: RandomNumberGenerator, weights: Array[float] = []) -> FishDef:
 	if candidates.is_empty():
 		return null
+	if weights.is_empty():
+		weights = settings.rarity_weights
 	var by_rarity: Dictionary[int, Array] = {}
 	for fish_def: FishDef in candidates:
 		if not by_rarity.has(fish_def.rarity):
@@ -49,11 +52,11 @@ static func roll_fish(candidates: Array[FishDef], settings: FishingSettings,
 
 	var total := 0.0
 	for rarity: int in by_rarity:
-		total += settings.rarity_weights[rarity]
+		total += weights[rarity]
 	var pick := rng.randf() * total
 	var chosen_rarity: int = by_rarity.keys()[0]
 	for rarity: int in by_rarity:
-		pick -= settings.rarity_weights[rarity]
+		pick -= weights[rarity]
 		if pick < 0.0:
 			chosen_rarity = rarity
 			break
@@ -67,9 +70,13 @@ static func roll_weight(fish_def: FishDef, rng: RandomNumberGenerator) -> float:
 	return snappedf(lerpf(fish_def.weight_kg_min, fish_def.weight_kg_max, t), 0.01)
 
 
-## Seconds until a fish bites.
-static func roll_bite_delay(settings: FishingSettings, rng: RandomNumberGenerator) -> float:
-	return rng.randf_range(settings.bite_delay_min, settings.bite_delay_max)
+## Seconds until a fish bites. `delay_range` (min, max) replaces the data's range, e.g. with
+## bait (GearRules.bite_delay_range).
+static func roll_bite_delay(settings: FishingSettings, rng: RandomNumberGenerator,
+		delay_range: Array[float] = []) -> float:
+	if delay_range.size() != 2:
+		delay_range = [settings.bite_delay_min, settings.bite_delay_max]
+	return rng.randf_range(delay_range[0], delay_range[1])
 
 
 ## True if a reaction of `reaction_ms` after the bite is quick enough.

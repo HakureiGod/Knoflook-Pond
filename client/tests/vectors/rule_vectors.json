@@ -3451,6 +3451,3721 @@
       "xp": 212
     }
   ],
+  "gear_buy": [
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "no_such_item",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "no_such_item",
+      "money": 9,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "no_such_item",
+      "money": 10,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "no_such_item",
+      "money": 5000,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "old_rod",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "old_rod",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "old_rod",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "old_rod",
+      "money": 5000,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "sturdy_rod",
+      "money": 0,
+      "reason": "You need 250 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "sturdy_rod",
+      "money": 249,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "sturdy_rod",
+      "money": 250,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "sturdy_rod",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "carbon_rod",
+      "money": 0,
+      "reason": "You need 900 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "carbon_rod",
+      "money": 899,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "carbon_rod",
+      "money": 900,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "carbon_rod",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "master_rod",
+      "money": 0,
+      "reason": "You need 3000 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "master_rod",
+      "money": 2999,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "master_rod",
+      "money": 3000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "master_rod",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "red_bobber",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "red_bobber",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "red_bobber",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "red_bobber",
+      "money": 5000,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bell_bobber",
+      "money": 0,
+      "reason": "You need 120 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bell_bobber",
+      "money": 119,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bell_bobber",
+      "money": 120,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bell_bobber",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "glow_bobber",
+      "money": 0,
+      "reason": "You need 450 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "glow_bobber",
+      "money": 449,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "glow_bobber",
+      "money": 450,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "glow_bobber",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "worms",
+      "money": 0,
+      "reason": "You need 20 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "worms",
+      "money": 19,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "worms",
+      "money": 20,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "worms",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "crickets",
+      "money": 0,
+      "reason": "You need 60 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "crickets",
+      "money": 59,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "crickets",
+      "money": 60,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "crickets",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "golden_grubs",
+      "money": 0,
+      "reason": "You need 200 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "golden_grubs",
+      "money": 199,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "golden_grubs",
+      "money": 200,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "golden_grubs",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_30",
+      "money": 0,
+      "reason": "You need 150 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_30",
+      "money": 149,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_30",
+      "money": 150,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_30",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_40",
+      "money": 0,
+      "reason": "Buy the bigger bag first."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_40",
+      "money": 499,
+      "reason": "Buy the bigger bag first."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_40",
+      "money": 500,
+      "reason": "Buy the bigger bag first."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_40",
+      "money": 5000,
+      "reason": "Buy the bigger bag first."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_60",
+      "money": 0,
+      "reason": "Buy the large bag first."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_60",
+      "money": 1499,
+      "reason": "Buy the large bag first."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_60",
+      "money": 1500,
+      "reason": "Buy the large bag first."
+    },
+    {
+      "gear": {
+        "bait": {},
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_60",
+      "money": 5000,
+      "reason": "Buy the large bag first."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "no_such_item",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "no_such_item",
+      "money": 9,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "no_such_item",
+      "money": 10,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "no_such_item",
+      "money": 5000,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "old_rod",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "old_rod",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "old_rod",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "old_rod",
+      "money": 5000,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "sturdy_rod",
+      "money": 0,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "sturdy_rod",
+      "money": 249,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "sturdy_rod",
+      "money": 250,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "sturdy_rod",
+      "money": 5000,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "carbon_rod",
+      "money": 0,
+      "reason": "You need 900 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "carbon_rod",
+      "money": 899,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "carbon_rod",
+      "money": 900,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "carbon_rod",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "master_rod",
+      "money": 0,
+      "reason": "You need 3000 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "master_rod",
+      "money": 2999,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "master_rod",
+      "money": 3000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "master_rod",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "red_bobber",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "red_bobber",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "red_bobber",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "red_bobber",
+      "money": 5000,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bell_bobber",
+      "money": 0,
+      "reason": "You need 120 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bell_bobber",
+      "money": 119,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bell_bobber",
+      "money": 120,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bell_bobber",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "glow_bobber",
+      "money": 0,
+      "reason": "You need 450 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "glow_bobber",
+      "money": 449,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "glow_bobber",
+      "money": 450,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "glow_bobber",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "worms",
+      "money": 0,
+      "reason": "Your bait box is full."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "worms",
+      "money": 19,
+      "reason": "Your bait box is full."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "worms",
+      "money": 20,
+      "reason": "Your bait box is full."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "worms",
+      "money": 5000,
+      "reason": "Your bait box is full."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "crickets",
+      "money": 0,
+      "reason": "You need 60 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "crickets",
+      "money": 59,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "crickets",
+      "money": 60,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "crickets",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "golden_grubs",
+      "money": 0,
+      "reason": "You need 200 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "golden_grubs",
+      "money": 199,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "golden_grubs",
+      "money": 200,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "golden_grubs",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_30",
+      "money": 0,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_30",
+      "money": 149,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_30",
+      "money": 150,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_30",
+      "money": 5000,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_40",
+      "money": 0,
+      "reason": "You need 500 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_40",
+      "money": 499,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_40",
+      "money": 500,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_40",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_60",
+      "money": 0,
+      "reason": "Buy the large bag first."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_60",
+      "money": 1499,
+      "reason": "Buy the large bag first."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_60",
+      "money": 1500,
+      "reason": "Buy the large bag first."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 3,
+          "worms": 95
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "bag_30"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_60",
+      "money": 5000,
+      "reason": "Buy the large bag first."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "no_such_item",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "no_such_item",
+      "money": 9,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "no_such_item",
+      "money": 10,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "no_such_item",
+      "money": 5000,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "old_rod",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "old_rod",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "old_rod",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "old_rod",
+      "money": 5000,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "sturdy_rod",
+      "money": 0,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "sturdy_rod",
+      "money": 249,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "sturdy_rod",
+      "money": 250,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "sturdy_rod",
+      "money": 5000,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "carbon_rod",
+      "money": 0,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "carbon_rod",
+      "money": 899,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "carbon_rod",
+      "money": 900,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "carbon_rod",
+      "money": 5000,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "master_rod",
+      "money": 0,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "master_rod",
+      "money": 2999,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "master_rod",
+      "money": 3000,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "master_rod",
+      "money": 5000,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "red_bobber",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "red_bobber",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "red_bobber",
+      "money": 0,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "red_bobber",
+      "money": 5000,
+      "reason": "That item isn't sold here."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bell_bobber",
+      "money": 0,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bell_bobber",
+      "money": 119,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bell_bobber",
+      "money": 120,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bell_bobber",
+      "money": 5000,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "glow_bobber",
+      "money": 0,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "glow_bobber",
+      "money": 449,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "glow_bobber",
+      "money": 450,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "glow_bobber",
+      "money": 5000,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "worms",
+      "money": 0,
+      "reason": "Your bait box is full."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "worms",
+      "money": 19,
+      "reason": "Your bait box is full."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "worms",
+      "money": 20,
+      "reason": "Your bait box is full."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "worms",
+      "money": 5000,
+      "reason": "Your bait box is full."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "crickets",
+      "money": 0,
+      "reason": "You need 60 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "crickets",
+      "money": 59,
+      "reason": "You need 1 more coins."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "crickets",
+      "money": 60,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "crickets",
+      "money": 5000,
+      "reason": ""
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "golden_grubs",
+      "money": 0,
+      "reason": "Your bait box is full."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "golden_grubs",
+      "money": 199,
+      "reason": "Your bait box is full."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "golden_grubs",
+      "money": 200,
+      "reason": "Your bait box is full."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "golden_grubs",
+      "money": 5000,
+      "reason": "Your bait box is full."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_30",
+      "money": 0,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_30",
+      "money": 149,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_30",
+      "money": 150,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_30",
+      "money": 5000,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_40",
+      "money": 0,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_40",
+      "money": 499,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_40",
+      "money": 500,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_40",
+      "money": 5000,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_60",
+      "money": 0,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_60",
+      "money": 1499,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_60",
+      "money": 1500,
+      "reason": "You already own that."
+    },
+    {
+      "gear": {
+        "bait": {
+          "crickets": 89,
+          "golden_grubs": 95,
+          "worms": 99
+        },
+        "bait_in_use": "",
+        "bobber": "red_bobber",
+        "owned": [
+          "old_rod",
+          "red_bobber",
+          "sturdy_rod",
+          "carbon_rod",
+          "master_rod",
+          "bell_bobber",
+          "glow_bobber",
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ],
+        "rod": "old_rod"
+      },
+      "item": "bag_60",
+      "money": 5000,
+      "reason": "You already own that."
+    }
+  ],
+  "gear_effects": {
+    "bags": [
+      {
+        "capacity": 20,
+        "owned": []
+      },
+      {
+        "capacity": 30,
+        "owned": [
+          "bag_30"
+        ]
+      },
+      {
+        "capacity": 40,
+        "owned": [
+          "bag_30",
+          "bag_40"
+        ]
+      },
+      {
+        "capacity": 60,
+        "owned": [
+          "bag_30",
+          "bag_40",
+          "bag_60"
+        ]
+      },
+      {
+        "capacity": 60,
+        "owned": [
+          "bag_60"
+        ]
+      }
+    ],
+    "bait": [
+      {
+        "bait": "",
+        "delay_max": 9.0,
+        "delay_min": 3.0,
+        "weights": [
+          60.0,
+          28.0,
+          10.0,
+          2.0
+        ]
+      },
+      {
+        "bait": "worms",
+        "delay_max": 6.75,
+        "delay_min": 2.25,
+        "weights": [
+          60.0,
+          28.0,
+          10.0,
+          2.0
+        ]
+      },
+      {
+        "bait": "crickets",
+        "delay_max": 9.0,
+        "delay_min": 3.0,
+        "weights": [
+          60.0,
+          44.800000000000004,
+          16.0,
+          3.2
+        ]
+      },
+      {
+        "bait": "golden_grubs",
+        "delay_max": 7.6499999999999995,
+        "delay_min": 2.55,
+        "weights": [
+          60.0,
+          84.0,
+          30.0,
+          6.0
+        ]
+      }
+    ],
+    "hook": [
+      {
+        "bobber": "red_bobber",
+        "window_ms": 1000
+      },
+      {
+        "bobber": "bell_bobber",
+        "window_ms": 1150
+      },
+      {
+        "bobber": "glow_bobber",
+        "window_ms": 1300
+      }
+    ],
+    "reel": [
+      {
+        "drain_per_second": 0.14,
+        "fill_per_second": 0.26,
+        "fish_speed": 0.22,
+        "rarity": 0,
+        "rod": "old_rod",
+        "seed": 12345,
+        "zone_size": 0.36
+      },
+      {
+        "drain_per_second": 0.15,
+        "fill_per_second": 0.22,
+        "fish_speed": 0.28,
+        "rarity": 1,
+        "rod": "old_rod",
+        "seed": 12345,
+        "zone_size": 0.32
+      },
+      {
+        "drain_per_second": 0.16,
+        "fill_per_second": 0.19,
+        "fish_speed": 0.34,
+        "rarity": 2,
+        "rod": "old_rod",
+        "seed": 12345,
+        "zone_size": 0.28
+      },
+      {
+        "drain_per_second": 0.17,
+        "fill_per_second": 0.16,
+        "fish_speed": 0.42,
+        "rarity": 3,
+        "rod": "old_rod",
+        "seed": 12345,
+        "zone_size": 0.25
+      },
+      {
+        "drain_per_second": 0.14,
+        "fill_per_second": 0.28600000000000003,
+        "fish_speed": 0.22,
+        "rarity": 0,
+        "rod": "sturdy_rod",
+        "seed": 12345,
+        "zone_size": 0.39
+      },
+      {
+        "drain_per_second": 0.15,
+        "fill_per_second": 0.24200000000000002,
+        "fish_speed": 0.28,
+        "rarity": 1,
+        "rod": "sturdy_rod",
+        "seed": 12345,
+        "zone_size": 0.35
+      },
+      {
+        "drain_per_second": 0.16,
+        "fill_per_second": 0.20900000000000002,
+        "fish_speed": 0.34,
+        "rarity": 2,
+        "rod": "sturdy_rod",
+        "seed": 12345,
+        "zone_size": 0.31000000000000005
+      },
+      {
+        "drain_per_second": 0.17,
+        "fill_per_second": 0.17600000000000002,
+        "fish_speed": 0.42,
+        "rarity": 3,
+        "rod": "sturdy_rod",
+        "seed": 12345,
+        "zone_size": 0.28
+      },
+      {
+        "drain_per_second": 0.14,
+        "fill_per_second": 0.325,
+        "fish_speed": 0.22,
+        "rarity": 0,
+        "rod": "carbon_rod",
+        "seed": 12345,
+        "zone_size": 0.41
+      },
+      {
+        "drain_per_second": 0.15,
+        "fill_per_second": 0.275,
+        "fish_speed": 0.28,
+        "rarity": 1,
+        "rod": "carbon_rod",
+        "seed": 12345,
+        "zone_size": 0.37
+      },
+      {
+        "drain_per_second": 0.16,
+        "fill_per_second": 0.2375,
+        "fish_speed": 0.34,
+        "rarity": 2,
+        "rod": "carbon_rod",
+        "seed": 12345,
+        "zone_size": 0.33
+      },
+      {
+        "drain_per_second": 0.17,
+        "fill_per_second": 0.2,
+        "fish_speed": 0.42,
+        "rarity": 3,
+        "rod": "carbon_rod",
+        "seed": 12345,
+        "zone_size": 0.3
+      },
+      {
+        "drain_per_second": 0.14,
+        "fill_per_second": 0.364,
+        "fish_speed": 0.22,
+        "rarity": 0,
+        "rod": "master_rod",
+        "seed": 12345,
+        "zone_size": 0.44
+      },
+      {
+        "drain_per_second": 0.15,
+        "fill_per_second": 0.308,
+        "fish_speed": 0.28,
+        "rarity": 1,
+        "rod": "master_rod",
+        "seed": 12345,
+        "zone_size": 0.4
+      },
+      {
+        "drain_per_second": 0.16,
+        "fill_per_second": 0.26599999999999996,
+        "fish_speed": 0.34,
+        "rarity": 2,
+        "rod": "master_rod",
+        "seed": 12345,
+        "zone_size": 0.36000000000000004
+      },
+      {
+        "drain_per_second": 0.17,
+        "fill_per_second": 0.22399999999999998,
+        "fish_speed": 0.42,
+        "rarity": 3,
+        "rod": "master_rod",
+        "seed": 12345,
+        "zone_size": 0.33
+      }
+    ]
+  },
   "hook": [
     {
       "expected": false,

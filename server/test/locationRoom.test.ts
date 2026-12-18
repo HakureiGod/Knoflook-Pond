@@ -266,3 +266,46 @@ test("clothes: bought at the clothes stall only, and only owned clothes can be w
   const welcome: any = again.sent.find((entry: [string, unknown]) => entry[0] === "progress")![1];
   assert.deepEqual([welcome.money, welcome.owned_cosmetics, welcome.appearance.hat], [40, ["cap_red", "bandana_red", "beanie"], "beanie"], "saved");
 });
+
+test("gear: bought at the tackle stall, used, and bag upgrades in order", () => {
+  const room = makeRoom();
+  const client = fakeClient("g1");
+  join(room, client, { guestKey: key(96) });
+  const seat = room.seatOf("g1")!;
+  const gear = seat.progress.gear;
+  assert.deepEqual([gear.owned, gear.rod, gear.bobber, gear.baitInUse], [["old_rod", "red_bobber"], "old_rod", "red_bobber", ""], "starters");
+  assert.equal(room.state.players.get("g1")!.bobberStyle, "red_bobber");
+  const last = () => client.sent.at(-1)!;
+  room.handleBuy(client, { item: "worms" });
+  assert.deepEqual(last(), ["buy_refused", { reason: "Walk up to the tackle stall to buy." }], "not at the stall");
+  const clothes = room.layout.areas.find((a) => a.kind === "clothes_stall")!;
+  [seat.lastX, seat.lastZ] = [clothes.center[0], clothes.center[2]];
+  room.handleBuy(client, { item: "worms" });
+  assert.deepEqual(last(), ["buy_refused", { reason: "Walk up to the tackle stall to buy." }], "the clothes stall doesn't sell bait");
+  const stall = room.layout.areas.find((a) => a.kind === "tackle_stall")!;
+  [seat.lastX, seat.lastZ] = [stall.center[0], stall.center[2]];
+  seat.progress.money = 300;
+  room.handleBuy(client, { item: "bag_40" });
+  assert.deepEqual(last(), ["buy_refused", { reason: "Buy the bigger bag first." }]);
+  room.handleBuy(client, { item: "bag_30" });
+  assert.deepEqual(last(), ["bought", { item: "bag_30" }]);
+  assert.equal(seat.progress.capacity, 30, "bigger bag");
+  room.handleBuy(client, { item: "worms" });
+  room.handleBuy(client, { item: "bell_bobber" });
+  assert.equal(seat.progress.money, 300 - 150 - 20 - 120);
+  room.handleEquip(client, { kind: "rod", item: "master_rod" });
+  assert.equal(gear.rod, "old_rod", "can't use a rod you don't own");
+  room.handleEquip(client, { kind: "bobber", item: "bell_bobber" });
+  room.handleEquip(client, { kind: "bait", item: "worms" });
+  assert.deepEqual([gear.bobber, gear.baitInUse, gear.bait.worms], ["bell_bobber", "worms", 10]);
+  assert.equal(room.state.players.get("g1")!.bobberStyle, "bell_bobber", "others see the bell bobber");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const progress: any = client.sent.at(-1)![1];
+  assert.deepEqual(progress.gear, { owned: ["old_rod", "red_bobber", "bag_30", "bell_bobber"], bait: { worms: 10 }, rod: "old_rod", bobber: "bell_bobber", bait_in_use: "worms" });
+  room.onLeave(client);
+  const again = fakeClient("g2");
+  join(makeRoom(), again, { guestKey: key(96) });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const welcome: any = again.sent.find((entry: [string, unknown]) => entry[0] === "progress")![1];
+  assert.deepEqual([welcome.inventory.capacity, welcome.gear.bait_in_use, welcome.gear.bait.worms], [30, "worms", 10], "saved");
+});

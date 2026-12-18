@@ -2,7 +2,8 @@ class_name BagScreen
 extends Control
 ## The bag: a grid of the fish the player carries, with sprite, name, weight and a frame in the
 ## fish's rarity colour. Opened and closed with the "bag" action (B, Tab, gamepad Y) or the Bag
-## button. Display only; fish are sold at the market stall (SellScreen).
+## button. Fish are sold at the market stall (SellScreen). Below the fish, three dropdowns choose
+## the rod, bobber and bait to fish with (request_equip).
 
 const COLUMNS := 5
 const SLOT_SIZE := Vector2(120.0, 104.0)
@@ -17,6 +18,9 @@ var _title: Label
 var _grid: GridContainer
 var _hint: Label
 var _panel: PanelContainer
+## Gear kind -> its OptionButton; the item id of each entry is in its metadata.
+var _gear_pickers: Dictionary = {}
+var _refreshing_gear := false
 
 
 func _ready() -> void:
@@ -25,6 +29,7 @@ func _ready() -> void:
 	_build()
 	visible = false
 	GameSession.authority.inventory_changed.connect(_on_inventory_changed)
+	GameSession.authority.gear_changed.connect(_on_inventory_changed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -69,6 +74,39 @@ func _refresh() -> void:
 	for i: int in inventory.capacity - fish_list.size():
 		_grid.add_child(_make_empty_slot())
 	_hint.text = "Your bag is empty. Go catch something!" if fish_list.is_empty() else "Sell fish at the fish stall by the pond."
+	_refresh_gear()
+
+
+## Fills each dropdown with what the player can use: owned rods and bobbers, bait they have
+## (with how many) and "No bait".
+func _refresh_gear() -> void:
+	_refreshing_gear = true
+	var gear := GameSession.authority.player.gear
+	var options := ContentDB.gear_options()
+	for kind: StringName in _gear_pickers:
+		var picker: OptionButton = _gear_pickers[kind]
+		picker.clear()
+		var in_use: StringName = {&"rod": gear.rod, &"bobber": gear.bobber, &"bait": gear.bait_in_use}[kind]
+		if kind == &"bait":
+			picker.add_item("No bait")
+			picker.set_item_metadata(0, &"")
+		for item: Dictionary in options.items_of(kind):
+			if not GearRules.can_use(gear, kind, item.id, options):
+				continue
+			var label: String = item.name if kind != &"bait" else "%s (%d)" % [item.name, gear.bait[item.id]]
+			picker.add_item(label)
+			picker.set_item_metadata(picker.item_count - 1, item.id)
+		for i: int in picker.item_count:
+			if picker.get_item_metadata(i) == in_use:
+				picker.select(i)
+	_refreshing_gear = false
+
+
+func _on_gear_picked(index: int, kind: StringName) -> void:
+	if _refreshing_gear:
+		return
+	var picker: OptionButton = _gear_pickers[kind]
+	GameSession.authority.request_equip(kind, picker.get_item_metadata(index))
 
 
 func _make_slot(fish: CaughtFish) -> Control:
@@ -170,6 +208,22 @@ func _build() -> void:
 	_hint = _make_label("", 15)
 	_hint.add_theme_color_override("font_color", COLOR_TEXT.darkened(0.25))
 	column.add_child(_hint)
+
+	var gear_row := HBoxContainer.new()
+	gear_row.add_theme_constant_override("separation", 8)
+	column.add_child(gear_row)
+	for kind: StringName in [&"rod", &"bobber", &"bait"]:
+		var label := _make_label({&"rod": "Rod", &"bobber": "Bobber", &"bait": "Bait"}[kind], 16)
+		label.clip_text = false
+		gear_row.add_child(label)
+		var picker := OptionButton.new()
+		picker.focus_mode = Control.FOCUS_NONE
+		picker.custom_minimum_size = Vector2(150, 36)
+		picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		picker.add_theme_font_size_override("font_size", 15)
+		picker.item_selected.connect(_on_gear_picked.bind(kind))
+		gear_row.add_child(picker)
+		_gear_pickers[kind] = picker
 
 
 func _make_label(text: String, font_size: int) -> Label:

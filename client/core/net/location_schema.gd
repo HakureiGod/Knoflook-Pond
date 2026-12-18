@@ -21,6 +21,7 @@ class PlayerSchema extends Colyseus.Schema:
 			Colyseus.Schema.Field.new("hat", Colyseus.Schema.STRING),
 			Colyseus.Schema.Field.new("face", Colyseus.Schema.STRING),
 			Colyseus.Schema.Field.new("neck", Colyseus.Schema.STRING),
+			Colyseus.Schema.Field.new("bobberStyle", Colyseus.Schema.STRING),
 		]
 
 

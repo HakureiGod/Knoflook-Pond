@@ -29,7 +29,8 @@ export function hourInRange(hour: number, [from, to]: [number, number]): boolean
 }
 
 /** First a rarity by its weight (only rarities present count), then a fish of it with equal chance. */
-export function rollFish(candidates: FishDef[], settings: FishingSettings, rand: Rand): FishDef | null {
+export function rollFish(candidates: FishDef[], settings: FishingSettings, rand: Rand,
+  weights: readonly number[] = settings.rarityWeights): FishDef | null {
   if (candidates.length === 0) return null;
   const byRarity = new Map<number, FishDef[]>();
   for (const fish of candidates) {
@@ -37,11 +38,11 @@ export function rollFish(candidates: FishDef[], settings: FishingSettings, rand:
     byRarity.get(fish.rarity)!.push(fish);
   }
   let total = 0;
-  for (const rarity of byRarity.keys()) total += settings.rarityWeights[rarity];
+  for (const rarity of byRarity.keys()) total += weights[rarity];
   let pick = rand() * total;
   let chosen = byRarity.keys().next().value as number;
   for (const rarity of byRarity.keys()) {
-    pick -= settings.rarityWeights[rarity];
+    pick -= weights[rarity];
     if (pick < 0) {
       chosen = rarity;
       break;
@@ -57,9 +58,10 @@ export function rollWeight(fish: FishDef, rand: Rand): number {
   return snapped(fish.weightKgMin + (fish.weightKgMax - fish.weightKgMin) * t, 0.01);
 }
 
-/** Seconds until a fish bites. */
-export function rollBiteDelay(settings: FishingSettings, rand: Rand): number {
-  return settings.biteDelayMin + rand() * (settings.biteDelayMax - settings.biteDelayMin);
+/** Seconds until a fish bites; `range` (min, max) replaces the data's, e.g. with bait. */
+export function rollBiteDelay(settings: FishingSettings, rand: Rand,
+  [min, max]: [number, number] = [settings.biteDelayMin, settings.biteDelayMax]): number {
+  return min + rand() * (max - min);
 }
 
 /** True if a reaction of `reactionMs` after the bite is quick enough. */

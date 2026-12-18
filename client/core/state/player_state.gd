@@ -13,12 +13,15 @@ var location_id: StringName = &"forest_pond"
 var appearance: Appearance = null
 ## Cosmetic item ids the player owns (starter items are added by the authority).
 var owned_cosmetics: Array[StringName] = []
+## Fishing gear owned and in use (rods, bobbers, bait, bag upgrades).
+var gear := GearState.new()
 
 
 func to_dict() -> Dictionary:
 	return {"inventory": inventory.to_dict(), "money": money, "xp": xp, "location_id": String(location_id),
 		"appearance": appearance.to_dict() if appearance != null else null,
-		"owned_cosmetics": Array(owned_cosmetics).map(func(id: StringName) -> String: return String(id))}
+		"owned_cosmetics": Array(owned_cosmetics).map(func(id: StringName) -> String: return String(id)),
+		"gear": gear.to_dict()}
 
 
 ## Adds the items everyone owns from the start, and forgets owned ids that no longer exist.
@@ -38,6 +41,7 @@ static func from_dict(data: Dictionary) -> PlayerState:
 	state.xp = maxi(int(data.get("xp", 0)), 0)
 	state.location_id = StringName(str(data.get("location_id", "forest_pond")))
 	state.appearance = Appearance.from_dict(data.get("appearance"))
+	state.gear = GearState.from_dict(data.get("gear"))
 	var owned: Variant = data.get("owned_cosmetics", [])
 	if owned is Array:
 		for id: Variant in owned:

@@ -47,6 +47,7 @@ var chat_box: ChatBox
 var character_creator: CharacterCreator
 var sell_screen: SellScreen
 var clothes_shop: ClothesShop
+var tackle_shop: TackleShop
 var interaction: InteractionController
 var presence: OnlinePresence
 var _status_timer := 0.0
@@ -85,7 +86,7 @@ func _ready() -> void:
 	add_child(chat_box)
 	chat_box.can_open = func() -> bool:
 		return not bag_screen.visible and not sell_screen.visible and not clothes_shop.visible \
-			and not character_creator.visible
+			and not tackle_shop.visible and not character_creator.visible
 	chat_box.typing_changed.connect(_on_typing_changed)
 	bag_screen = BagScreen.new()
 	bag_screen.name = "BagScreen"
@@ -96,6 +97,9 @@ func _ready() -> void:
 	clothes_shop = ClothesShop.new()
 	clothes_shop.name = "ClothesShop"
 	add_child(clothes_shop)
+	tackle_shop = TackleShop.new()
+	tackle_shop.name = "TackleShop"
+	add_child(tackle_shop)
 	character_creator = CharacterCreator.new()
 	character_creator.name = "CharacterCreator"
 	add_child(character_creator)  # menus last, so they cover everything while open
@@ -113,8 +117,9 @@ func _ready() -> void:
 			fishing.input_blocked = bag_screen.visible)
 	sell_screen.open_changed.connect(_on_menu_open_changed)
 	clothes_shop.open_changed.connect(_on_menu_open_changed)
+	tackle_shop.open_changed.connect(_on_menu_open_changed)
 	authority.buy_refused.connect(func(reason: String) -> void:
-		if not clothes_shop.visible:
+		if not clothes_shop.visible and not tackle_shop.visible:
 			EventBus.toast_requested.emit(reason))
 	reel_minigame.finished.connect(func(summary: ReelSummary) -> void:
 		if fishing != null:
@@ -221,15 +226,15 @@ func load_location(id: StringName) -> void:
 	for node: Node in get_tree().get_nodes_in_group(MarketStall.GROUP):
 		if _location.is_ancestor_of(node):
 			var stall := node as MarketStall
-			stall.interaction.interacted.connect(
-				clothes_shop.open if stall.goods == MarketStall.Goods.CLOTHES else sell_screen.open)
+			var screens: Array[Callable] = [sell_screen.open, clothes_shop.open, tackle_shop.open]
+			stall.interaction.interacted.connect(screens[stall.goods])
 	for node: Node in get_tree().get_nodes_in_group(Signpost.GROUP):
 		if _location.is_ancestor_of(node):
 			var signpost := node as Signpost
 			signpost.interaction.interacted.connect(_travel_from_signpost.bind(signpost.destination_id))
 
 
-## A full-screen menu (sell screen, clothes shop, character creator) opened or closed: pause walking and fishing.
+## A full-screen menu (sell screen, clothes or tackle shop, character creator) opened or closed: pause walking and fishing.
 func _on_menu_open_changed(is_open: bool) -> void:
 	if player != null:
 		player.movement_locked = is_open
@@ -245,6 +250,7 @@ func _unload_location() -> void:
 	bag_screen.close()
 	sell_screen.close()
 	clothes_shop.close()
+	tackle_shop.close()
 	character_creator.close()
 	_fishing_prompt = ""
 	_interaction_prompt = ""
@@ -298,8 +304,7 @@ func _on_travel_completed(id: StringName) -> void:
 		return
 	if _location == null:
 		load_location(id)  # the first location at start: no fade
-		if GameSession.authority.player.appearance == null:
-			character_creator.open(null)  # first time: make a character
+		_open_creator_if_new()
 		return
 	if _fade_tween != null:
 		_fade_tween.kill()
@@ -312,6 +317,16 @@ func _on_travel_completed(id: StringName) -> void:
 	_fade_tween.tween_interval(0.1)
 	_fade_tween.tween_property(_fade, "color:a", 0.0, FADE_SECONDS)
 	_fade_tween.tween_callback(func() -> void: _fade.visible = false)
+
+
+## Opens the character creator for a player without a character (online only once the server
+## has sent their progress, so a returning player isn't asked again).
+func _open_creator_if_new() -> void:
+	var authority := GameSession.authority
+	if not authority.has_progress():
+		await authority.inventory_changed
+	if authority == GameSession.authority and authority.player.appearance == null and not character_creator.visible:
+		character_creator.open(null)  # first time: make a character
 
 
 func _on_travel_refused(id: StringName, reason: String) -> void:

@@ -1,0 +1,23 @@
+{
+  "_note": "Fishing gear sold at the tackle stall. Rods and bobbers: own several, use one. Bait: bought in packs, one is used each time a fish is hooked. Bag upgrades: permanent, bought in order. Starter items are owned by everyone and can't be bought.",
+  "_effects_note": "rod: zone_bonus is added to the reel zone (share of the bar), reel_power multiplies how fast the catch meter fills. bobber: hook_bonus_ms is extra time to hook a bite. bait: bite_speed multiplies the wait for a bite (below 1 = sooner), rarity_bonus multiplies the chance weights of uncommon, rare and legendary fish. bag: capacity is the bag size it gives.",
+  "max_bait": 99,
+  "items": [
+    { "id": "old_rod",      "name": "Old rod",      "kind": "rod",    "price": 0,    "starter": true, "zone_bonus": 0.0,  "reel_power": 1.0 },
+    { "id": "sturdy_rod",   "name": "Sturdy rod",   "kind": "rod",    "price": 250,  "zone_bonus": 0.03, "reel_power": 1.1 },
+    { "id": "carbon_rod",   "name": "Carbon rod",   "kind": "rod",    "price": 900,  "zone_bonus": 0.05, "reel_power": 1.25 },
+    { "id": "master_rod",   "name": "Master rod",   "kind": "rod",    "price": 3000, "zone_bonus": 0.08, "reel_power": 1.4 },
+
+    { "id": "red_bobber",   "name": "Red bobber",   "kind": "bobber", "price": 0,    "starter": true, "hook_bonus_ms": 0,   "color": "#e8473c" },
+    { "id": "bell_bobber",  "name": "Bell bobber",  "kind": "bobber", "price": 120,  "hook_bonus_ms": 150, "color": "#f2c230" },
+    { "id": "glow_bobber",  "name": "Glow bobber",  "kind": "bobber", "price": 450,  "hook_bonus_ms": 300, "color": "#5fe0e8" },
+
+    { "id": "worms",        "name": "Worms",        "kind": "bait",   "price": 20,   "pack": 10, "bite_speed": 0.75, "rarity_bonus": 1.0 },
+    { "id": "crickets",     "name": "Crickets",     "kind": "bait",   "price": 60,   "pack": 10, "bite_speed": 1.0,  "rarity_bonus": 1.6 },
+    { "id": "golden_grubs", "name": "Golden grubs", "kind": "bait",   "price": 200,  "pack": 5,  "bite_speed": 0.85, "rarity_bonus": 3.0 },
+
+    { "id": "bag_30",       "name": "Bigger bag",   "kind": "bag",    "price": 150,  "capacity": 30 },
+    { "id": "bag_40",       "name": "Large bag",    "kind": "bag",    "price": 500,  "capacity": 40 },
+    { "id": "bag_60",       "name": "Huge bag",     "kind": "bag",    "price": 1500, "capacity": 60 }
+  ]
+}

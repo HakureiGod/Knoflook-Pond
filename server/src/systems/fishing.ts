@@ -3,6 +3,8 @@
 // - cast: standing in the named fishing spot, bobber on water, within casting range
 // - hook: reaction measured here, allowing for the player's measured round trip
 // - reel: the presses are replayed with ReelSim; a fight can't end faster than it takes to play
+// Gear (GearRules): the bait in use when casting sets the bite wait and rare-fish chances and one
+// is used when a fish is hooked; the bobber lengthens the hook window; the rod eases the fight.
 // The room provides the outside world through FishingHost, so tests can run it with a fake clock.
 
 import type { ContentDb } from "../content/contentDb.js";
@@ -11,6 +13,7 @@ import { areaAt, isWater, type Layout } from "../content/layouts.js";
 import { eligibleFish, rollBiteDelay, rollFish, rollWeight, type Rand } from "../rules/catchRules.js";
 import { MAX_TICKS, ReelSim, TICKS_PER_SECOND, withSeed, type ReelChallenge } from "../rules/reelSim.js";
 import { catchXp, levelFor } from "../rules/progressionRules.js";
+import { biteDelayRange, hookWindowMs, rarityWeights, reelChallenge } from "../rules/gearRules.js";
 import type { PlayerProgress } from "../players/progress.js";
 import { Msg } from "../protocol.js";
 
@@ -67,6 +70,8 @@ interface Cast {
   challenge: ReelChallenge | null;
   reelStartedAt: number;
   timer: Timer | null;
+  /** The bait in use when the cast started ("" = none). */
+  bait: string;
 }
 
 export class FishingSystem {
@@ -95,6 +100,7 @@ export class FishingSystem {
     const cast: Cast = {
       phase: "waiting", castId: this.nextCastId++, spotId, bobberX: x, bobberZ: z,
       fish: null, weightKg: 0, biteAt: 0, challenge: null, reelStartedAt: 0, timer: null,
+      bait: this.host.progressOf(sessionId)?.gear.baitInUse ?? "",
     };
     this.casts.set(sessionId, cast);
     this.host.showFishing(sessionId, FishingState.waiting, x, z);
@@ -116,13 +122,19 @@ export class FishingSystem {
     if (!cast || cast.phase !== "biting" || !cast.fish) return;
     const settings = this.host.content.settings;
     const reaction = this.host.now() - cast.biteAt - this.networkAllowance(sessionId);
-    if (reaction > settings.reactionWindowMs) {
+    if (reaction > this.hookWindow(sessionId)) {
       this.miss(sessionId, cast);
       return;
     }
     cast.timer?.clear();
     cast.phase = "reeling";
-    cast.challenge = withSeed(settings.reelDifficulty[cast.fish.rarity], Math.floor(this.host.rand() * 4294967296));
+    const progress = this.host.progressOf(sessionId);
+    const base = withSeed(settings.reelDifficulty[cast.fish.rarity], Math.floor(this.host.rand() * 4294967296));
+    cast.challenge = reelChallenge(base, this.host.content.gear.items.get(progress?.gear.rod ?? ""));
+    if (progress && this.useBait(progress, cast.bait)) {
+      this.host.saveProgress(sessionId);
+      this.host.send(sessionId, Msg.progress, progress.toMessage());
+    }
     cast.reelStartedAt = this.host.now();
     this.host.showFishing(sessionId, FishingState.fighting, cast.bobberX, cast.bobberZ);
     this.host.send(sessionId, Msg.reelStarted, cast.challenge);
@@ -146,20 +158,21 @@ export class FishingSystem {
 
   private scheduleBite(sessionId: string, cast: Cast): void {
     const { content } = this.host;
+    const bait = content.gear.items.get(cast.bait);
     const candidates = eligibleFish(content.allFish(), this.host.locationId, this.host.timeOfDay(), false, content.settings);
-    cast.fish = rollFish(candidates, content.settings, this.host.rand);
+    cast.fish = rollFish(candidates, content.settings, this.host.rand, rarityWeights(content.settings, bait));
     if (!cast.fish) return; // nothing bites here right now
     cast.weightKg = rollWeight(cast.fish, this.host.rand);
-    const delayMs = rollBiteDelay(content.settings, this.host.rand) * 1000;
+    const delayMs = rollBiteDelay(content.settings, this.host.rand, biteDelayRange(content.settings, bait)) * 1000;
     cast.timer = this.host.setTimeout(() => {
       if (this.casts.get(sessionId) !== cast || cast.phase !== "waiting") return;
       cast.phase = "biting";
       cast.biteAt = this.host.now();
       this.host.showFishing(sessionId, FishingState.biting, cast.bobberX, cast.bobberZ);
-      this.host.send(sessionId, Msg.bite, { window_ms: content.settings.reactionWindowMs });
+      this.host.send(sessionId, Msg.bite, { window_ms: this.hookWindow(sessionId) });
       cast.timer = this.host.setTimeout(() => {
         if (this.casts.get(sessionId) === cast && cast.phase === "biting") this.miss(sessionId, cast);
-      }, content.settings.reactionWindowMs + this.networkAllowance(sessionId) + 50);
+      }, this.hookWindow(sessionId) + this.networkAllowance(sessionId) + 50);
     }, delayMs);
   }
 
@@ -202,6 +215,24 @@ export class FishingSystem {
     this.host.broadcast(Msg.caught, {
       id: sessionId, name: this.host.nameOf(sessionId), fish_id: cast.fish.id, weight_kg: cast.weightKg, rarity: cast.fish.rarity,
     });
+  }
+
+  /** The hook window with the player's bobber. */
+  private hookWindow(sessionId: string): number {
+    const bobber = this.host.content.gear.items.get(this.host.progressOf(sessionId)?.gear.bobber ?? "");
+    return hookWindowMs(this.host.content.settings, bobber);
+  }
+
+  /** Uses one of the cast's bait; the last one stops being in use. True if one was used. */
+  private useBait(progress: PlayerProgress, bait: string): boolean {
+    const gear = progress.gear;
+    if (!bait || (gear.bait[bait] ?? 0) <= 0) return false;
+    gear.bait[bait] -= 1;
+    if (gear.bait[bait] <= 0) {
+      delete gear.bait[bait];
+      if (gear.baitInUse === bait) gear.baitInUse = "";
+    }
+    return true;
   }
 
   /** The player's round trip (bite out, hook back) plus a little, capped. */

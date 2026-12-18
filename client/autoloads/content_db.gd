@@ -9,6 +9,7 @@ const LOCATIONS_PATH := "res://data/locations.json"
 const FISHING_PATH := "res://data/fishing.json"
 const CHARACTERS_PATH := "res://data/characters.json"
 const COSMETICS_PATH := "res://data/cosmetics.json"
+const GEAR_PATH := "res://data/gear.json"
 const PLACEHOLDER_SPRITE_PATH := "res://assets/fish_sprites/_placeholder.png"
 
 ## Problems that make the data unusable. Empty means everything loaded fine.
@@ -21,6 +22,7 @@ var _locations: Dictionary[StringName, LocationDef] = {}
 var _fishing_settings := FishingSettings.new()
 var _character_options := CharacterOptions.new()
 var _cosmetic_options := CosmeticOptions.new()
+var _gear_options := GearOptions.new()
 
 
 ## Loads in _init (not _ready) so the data is there before later autoloads, like GameSession,
@@ -49,6 +51,7 @@ func load_all() -> void:
 	_fishing_settings = FishingSettings.from_dict(_read_dict(FISHING_PATH), errors)
 	_character_options = CharacterOptions.from_dict(_read_dict(CHARACTERS_PATH), errors)
 	_cosmetic_options = CosmeticOptions.from_dict(_read_dict(COSMETICS_PATH), errors)
+	_gear_options = GearOptions.from_dict(_read_dict(GEAR_PATH), errors)
 
 	_check_cross_references()
 
@@ -82,6 +85,10 @@ func character_options() -> CharacterOptions:
 
 func cosmetic_options() -> CosmeticOptions:
 	return _cosmetic_options
+
+
+func gear_options() -> GearOptions:
+	return _gear_options
 
 
 func location(id: StringName) -> LocationDef:

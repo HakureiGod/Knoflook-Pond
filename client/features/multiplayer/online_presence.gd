@@ -103,7 +103,7 @@ func _on_added(id: String, data: Dictionary) -> void:
 	sphere.height = 0.26
 	sphere.radial_segments = 8
 	sphere.rings = 4
-	_add_mesh(bobber, sphere, Color("e8473c"), Vector3.ZERO)
+	_add_mesh(bobber, sphere, _bobber_color(data), Vector3.ZERO)
 	var alert := Label3D.new()
 	alert.text = "!"
 	alert.font_size = 64
@@ -136,6 +136,10 @@ func _on_changed(id: String, data: Dictionary) -> void:
 	var entry: Dictionary = _others[id]
 	_add_snapshot(entry, data)
 	var appearance := _appearance_of(data)
+	var bobber_mesh := (entry.bobber as Node3D).get_child(0) as MeshInstance3D
+	var color := _bobber_color(data)
+	if (bobber_mesh.material_override as StandardMaterial3D).albedo_color != color:  # they use another bobber
+		bobber_mesh.material_override = LowPoly.solid_material(color)
 	if not appearance.equals(entry.appearance):  # they changed their character
 		entry.appearance = appearance
 		var model := (entry.visual as Node3D).get_node_or_null("Character")
@@ -143,6 +147,12 @@ func _on_changed(id: String, data: Dictionary) -> void:
 			model.name = "CharacterOld"
 			model.queue_free()
 		(entry.visual as Node3D).add_child(CharacterModel.create(appearance))
+
+
+## The colour of the bobber they use (data/gear.json), red if unknown.
+static func _bobber_color(data: Dictionary) -> Color:
+	var item := ContentDB.gear_options().item(StringName(str(data.get("bobberStyle", ""))))
+	return item.get("color", Color("e8473c")) if item.get("kind", &"") == &"bobber" else Color("e8473c")
 
 
 static func _appearance_of(data: Dictionary) -> Appearance:

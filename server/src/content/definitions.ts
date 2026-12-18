@@ -80,6 +80,39 @@ export interface CosmeticItem {
   starter: boolean;
 }
 
+export const GEAR_KINDS = ["rod", "bobber", "bait", "bag"] as const;
+export type GearKind = (typeof GEAR_KINDS)[number];
+
+/** One piece of fishing gear (data/gear.json); fields that don't apply to its kind are neutral. */
+export interface GearItem {
+  id: string;
+  name: string;
+  kind: GearKind;
+  price: number;
+  starter: boolean;
+  pack: number;
+  zoneBonus: number;
+  reelPower: number;
+  hookBonusMs: number;
+  biteSpeed: number;
+  rarityBonus: number;
+  capacity: number;
+}
+
+export interface GearOptions {
+  items: Map<string, GearItem>; // in gear.json order
+  maxBait: number;
+}
+
+/** What a player owns and uses (the game's GearState). */
+export interface Gear {
+  owned: string[];
+  bait: Record<string, number>;
+  rod: string;
+  bobber: string;
+  baitInUse: string;
+}
+
 /** The clothes players can own and wear (data/cosmetics.json). */
 export interface CosmeticOptions {
   items: Map<string, CosmeticItem>;
@@ -173,6 +206,39 @@ export function parseCosmeticOptions(data: Json, errors: string[]): CosmeticOpti
     items.set(id, item);
   }
   return { items, starterIds: [...items.values()].filter((i) => i.starter).map((i) => i.id) };
+}
+
+export function parseGearOptions(data: Json, errors: string[]): GearOptions {
+  const items = new Map<string, GearItem>();
+  let lastCapacity = 0;
+  for (const entry of Array.isArray(data.items) ? data.items : []) {
+    const e = obj(entry);
+    const id = String(e.id ?? "");
+    if (!id || items.has(id)) {
+      errors.push(`gear.json: an item has no id or a duplicate id ('${id}').`);
+      continue;
+    }
+    const kind = String(e.kind ?? "") as GearKind;
+    const item: GearItem = {
+      id, name: String(e.name ?? id), kind, price: int(e.price, 0), starter: e.starter === true, pack: int(e.pack, 1),
+      zoneBonus: num(e.zone_bonus, 0), reelPower: num(e.reel_power, 1), hookBonusMs: int(e.hook_bonus_ms, 0),
+      biteSpeed: num(e.bite_speed, 1), rarityBonus: num(e.rarity_bonus, 1), capacity: int(e.capacity, 0),
+    };
+    if (!GEAR_KINDS.includes(kind)) errors.push(`gear.json: item '${id}' has unknown kind '${kind}'.`);
+    if (item.price < 0 || (!item.starter && item.price === 0)) errors.push(`gear.json: item '${id}' needs a price above 0 (or to be a starter).`);
+    if (kind === "bait" && (item.starter || item.pack <= 0 || item.biteSpeed <= 0 || item.rarityBonus <= 0)) {
+      errors.push(`gear.json: bait '${id}' needs a pack above 0, positive effects and no starter flag.`);
+    }
+    if (kind === "bag") {
+      if (item.capacity <= lastCapacity) errors.push(`gear.json: bag upgrades must grow in order ('${id}').`);
+      lastCapacity = item.capacity;
+    }
+    items.set(id, item);
+  }
+  for (const kind of ["rod", "bobber"]) {
+    if ([...items.values()].filter((i) => i.kind === kind && i.starter).length !== 1) errors.push(`gear.json: there must be exactly one starter ${kind}.`);
+  }
+  return { items, maxBait: int(data.max_bait, 99) };
 }
 
 /** A clean copy of `value` if it is a valid appearance, otherwise null. Worn items that aren't

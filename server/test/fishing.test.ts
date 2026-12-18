@@ -220,3 +220,27 @@ test("only pond fish bite at the pond, and catfish only at night", () => {
     assert.equal(seen.has("catfish"), hour === 23 ? seen.has("catfish") : false, "no catfish at noon");
   }
 });
+
+test("gear: the bobber lengthens the hook window, the rod eases the fight, one bait is used per hook", () => {
+  const w = makeWorld();
+  const gear = w.progress.gear;
+  gear.owned = ["old_rod", "red_bobber", "master_rod", "glow_bobber"];
+  gear.rod = "master_rod";
+  gear.bobber = "glow_bobber";
+  gear.bait = { worms: 1 };
+  gear.baitInUse = "worms";
+  w.castAt(0, 2);
+  const bite = w.waitFor("bite")!;
+  assert.equal(bite.data.window_ms, content.settings.reactionWindowMs + 300, "glow bobber: +300 ms");
+  w.advance(ROUND_TRIP + content.settings.reactionWindowMs + 200); // too slow without the bobber
+  w.fishing.hook("a");
+  const reel = w.last()!;
+  assert.equal(reel.type, "reel_started", "still in time thanks to the bobber");
+  assert.ok(reel.data.zoneSize > content.settings.reelDifficulty[0].zoneSize - 1e-9 + 0.07, "master rod: bigger zone");
+  assert.deepEqual([gear.bait, gear.baitInUse], [{}, ""], "the last worm is used and stops being in use");
+  const progress = w.sent.filter((m) => m.type === "progress").at(-1)!;
+  assert.deepEqual(progress.data.gear.bait, {}, "the game hears the bait is gone");
+  w.fishing.cancel("a");
+  w.castAt(0, 2);
+  assert.ok(w.waitFor("bite"), "fishing without bait still works");
+});

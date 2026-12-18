@@ -14,6 +14,8 @@ const BOB_SPEED := 2.6
 const BITE_DEPTH := 0.12
 const BITE_SPEED := 22.0
 
+## Colour of the top half (the bobber in use, data/gear.json). Set before adding to the tree.
+var color := Color("d8433a")
 var state := State.IDLE
 var _from := Vector3.ZERO
 var _to := Vector3.ZERO
@@ -33,7 +35,7 @@ func _ready() -> void:
 	top_mesh.radial_segments = 6
 	top_mesh.rings = 3
 	top.mesh = top_mesh
-	top.material_override = LowPoly.solid_material(Color("d8433a"))
+	top.material_override = LowPoly.solid_material(color)
 	top.position.y = 0.06
 	add_child(top)
 	var bottom := MeshInstance3D.new()

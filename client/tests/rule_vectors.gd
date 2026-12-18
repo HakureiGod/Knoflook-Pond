@@ -27,6 +27,8 @@ static func build() -> Dictionary:
 		"travel": _travel(settings),
 		"reel": _reel(settings),
 		"cosmetic_buy": _cosmetic_buy(),
+		"gear_buy": _gear_buy(),
+		"gear_effects": _gear_effects(settings),
 	}
 
 
@@ -135,6 +137,58 @@ static func _cosmetic_buy() -> Array:
 				result.append({"item": String(id), "money": money, "owned": Array(owned).map(func(o: StringName) -> String: return String(o)),
 					"reason": CosmeticRules.buy_refusal(item, money, owned)})
 	return result
+
+
+## Buying every gear item (and an unknown one) with several amounts of money and gear owned.
+static func _gear_buy() -> Array:
+	var options := ContentDB.gear_options()
+	var result: Array = []
+	var ids: Array[StringName] = [&"no_such_item"]
+	for item: Dictionary in options.items:
+		ids.append(item.id)
+	var setups := {
+		"fresh": {},
+		"some": {"owned": ["old_rod", "red_bobber", "sturdy_rod", "bag_30"], "bait": {"worms": 95, "crickets": 3}},
+		"all": {"owned": ["old_rod", "red_bobber", "sturdy_rod", "carbon_rod", "master_rod", "bell_bobber", "glow_bobber", "bag_30", "bag_40", "bag_60"],
+			"bait": {"worms": 99, "crickets": 89, "golden_grubs": 95}},
+	}
+	for setup: String in setups:
+		var gear := GearState.from_dict(setups[setup])
+		gear.ensure_starters(options)
+		for id: StringName in ids:
+			var item := options.item(id)
+			var price := int(item.get("price", 10))
+			for money: int in [0, maxi(price - 1, 0), price, 5000]:
+				result.append({"item": String(id), "money": money, "gear": gear.to_dict(),
+					"reason": GearRules.buy_refusal(item, money, gear, options)})
+	return result
+
+
+## What each rod, bobber and bait (and none) does, and bag sizes for what is owned.
+static func _gear_effects(settings: FishingSettings) -> Dictionary:
+	var options := ContentDB.gear_options()
+	var reel: Array = []
+	for rod: Dictionary in options.items_of(&"rod"):
+		for rarity: int in 4:
+			var challenge := GearRules.reel_challenge(settings.reel_for(rarity).with_seed(12345), rod)
+			reel.append({"rod": String(rod.id), "rarity": rarity, "zone_size": challenge.zone_size,
+				"fill_per_second": challenge.fill_per_second, "fish_speed": challenge.fish_speed,
+				"drain_per_second": challenge.drain_per_second, "seed": challenge.seed})
+	var hook: Array = []
+	for bobber: Dictionary in options.items_of(&"bobber"):
+		hook.append({"bobber": String(bobber.id), "window_ms": GearRules.hook_window_ms(settings, bobber)})
+	var bait: Array = []
+	var baits: Array[Dictionary] = [{}]
+	baits.append_array(options.items_of(&"bait"))
+	for entry: Dictionary in baits:
+		var delay := GearRules.bite_delay_range(settings, entry)
+		bait.append({"bait": String(entry.get("id", "")), "delay_min": delay[0], "delay_max": delay[1],
+			"weights": Array(GearRules.rarity_weights(settings, entry))})
+	var bags: Array = []
+	for owned: Array in [[], ["bag_30"], ["bag_30", "bag_40"], ["bag_30", "bag_40", "bag_60"], ["bag_60"]]:
+		var gear := GearState.from_dict({"owned": owned})
+		bags.append({"owned": owned, "capacity": GearRules.bag_capacity(settings, gear, options)})
+	return {"reel": reel, "hook": hook, "bait": bait, "bags": bags}
 
 
 static func _reel(settings: FishingSettings) -> Array:

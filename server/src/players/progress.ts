@@ -1,7 +1,8 @@
 // What an online player owns and has earned: their bag, coins and XP, like the game's PlayerState
 // and Inventory, plus their character. Saved per player by persistence/progressStore.ts.
 
-import { COSMETIC_SLOTS, type Appearance, type CosmeticOptions } from "../content/definitions.js";
+import { COSMETIC_SLOTS, type Appearance, type CosmeticOptions, type FishingSettings, type Gear, type GearOptions } from "../content/definitions.js";
+import { bagCapacity, ensureGearStarters, gearFromData, gearToData } from "../rules/gearRules.js";
 
 export interface CaughtFish {
   uid: number;
@@ -20,6 +21,7 @@ export interface SavedProgress {
   bag: CaughtFish[];
   appearance?: Appearance | null;
   owned?: string[];
+  gear?: unknown;
 }
 
 export class PlayerProgress {
@@ -31,6 +33,8 @@ export class PlayerProgress {
   appearance: Appearance | null = null;
   /** Cosmetic item ids the player owns (starter items included, see ensureStarters). */
   owned: string[] = [];
+  /** Fishing gear owned and in use (rods, bobbers, bait, bag upgrades). */
+  gear: Gear = { owned: [], bait: {}, rod: "", bobber: "", baitInUse: "" };
 
   constructor(public capacity: number) {}
 
@@ -62,11 +66,18 @@ export class PlayerProgress {
     if (this.appearance) for (const slot of COSMETIC_SLOTS) if (!this.owned.includes(this.appearance[slot])) this.appearance[slot] = "";
   }
 
+  /** Adds the starter rod and bobber, checks what is in use, and sizes the bag for owned upgrades. */
+  ensureGear(options: GearOptions, settings: FishingSettings): void {
+    ensureGearStarters(this.gear, options);
+    this.capacity = Math.max(this.capacity, bagCapacity(settings, this.gear, options));
+  }
+
   toSave(): SavedProgress {
     return {
       capacity: this.capacity, nextUid: this.nextUid, xp: this.xp, money: this.money, bag: this.bag.map((f) => ({ ...f })),
       appearance: this.appearance ? { ...this.appearance } : null,
       owned: [...this.owned],
+      gear: gearToData(this.gear),
     };
   }
 
@@ -87,6 +98,7 @@ export class PlayerProgress {
     }
     progress.nextUid = Math.max(count(saved.nextUid), Math.max(0, ...seen) + 1, 1);
     progress.appearance = saved.appearance ? checkAppearance(saved.appearance) : null;
+    progress.gear = gearFromData(saved.gear);
     for (const id of Array.isArray(saved.owned) ? saved.owned : []) {
       if (typeof id === "string" && !progress.owned.includes(id)) progress.owned.push(id);
     }
@@ -100,6 +112,7 @@ export class PlayerProgress {
       xp: this.xp,
       appearance: this.appearance,
       owned_cosmetics: [...this.owned],
+      gear: gearToData(this.gear),
       inventory: {
         capacity: this.capacity,
         next_uid: this.nextUid,

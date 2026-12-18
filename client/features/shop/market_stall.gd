@@ -1,12 +1,13 @@
 class_name MarketStall
 extends StaticBody3D
-## A small wooden market stall: a fish stall (sell fish) or a clothes stall (buy cosmetics), set
-## with `goods` before it enters the tree. Built from simple meshes (a model can replace them
+## A small wooden market stall: a fish stall (sell fish), a clothes stall (buy cosmetics) or a
+## tackle stall (buy fishing gear), set with `goods` before it enters the tree. Built from simple meshes (a model can replace them
 ## later). The counter faces -Z; stand in front of it and press E to open its screen.
 ## GameWorld finds stalls through the "market_stalls" group and connects `interaction.interacted`
-## to the screen for its goods. The server knows the areas as "stall" and "clothes_stall".
+## to the screen for its goods. The server knows the areas as "stall", "clothes_stall" and
+## "tackle_stall".
 
-enum Goods { FISH, CLOTHES }
+enum Goods { FISH, CLOTHES, TACKLE }
 
 const GROUP := &"market_stalls"
 const WIDTH := 2.4
@@ -19,6 +20,7 @@ const WOOD_DARK := Color("5e3d29")
 const AWNING_A := Color("d8433a")
 const AWNING_B := Color("f2ede0")
 const CLOTHES_AWNING_A := Color("3f7fc4")
+const TACKLE_AWNING_A := Color("4f9a4a")
 const SIGN := Color("e8d6a8")
 
 var goods := Goods.FISH
@@ -27,7 +29,10 @@ var interaction: Interactable
 
 ## The layout area kind the server checks for this stall.
 func area_kind() -> String:
-	return "clothes_stall" if goods == Goods.CLOTHES else "stall"
+	match goods:
+		Goods.CLOTHES: return "clothes_stall"
+		Goods.TACKLE: return "tackle_stall"
+	return "stall"
 
 
 func _ready() -> void:
@@ -36,7 +41,7 @@ func _ready() -> void:
 	_build_collision()
 	interaction = Interactable.new()
 	interaction.name = "Interaction"
-	interaction.prompt = "Press E to look at clothes" if goods == Goods.CLOTHES else "Press E to sell fish"
+	interaction.prompt = ["Press E to sell fish", "Press E to look at clothes", "Press E to look at fishing gear"][goods]
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(WIDTH + 1.0, 2.0, 2.2)
 	var collision := CollisionShape3D.new()
@@ -62,14 +67,14 @@ func _build_visuals() -> void:
 		var stripe_width := (WIDTH + 0.3) / stripes
 		var x := -(WIDTH + 0.3) / 2.0 + stripe_width * (i + 0.5)
 		var stripe := _box(Vector3(stripe_width, 0.06, DEPTH + 0.5), Vector3(x, ROOF_HEIGHT, -0.1),
-			LowPoly.solid_material((CLOTHES_AWNING_A if goods == Goods.CLOTHES else AWNING_A) if i % 2 == 0 else AWNING_B))
+			LowPoly.solid_material([AWNING_A, CLOTHES_AWNING_A, TACKLE_AWNING_A][goods] if i % 2 == 0 else AWNING_B))
 		stripe.rotation_degrees.x = -12.0
 	# Sign above the counter
-	var sign_width := 1.7 if goods == Goods.CLOTHES else 1.3
+	var sign_width := 1.3 if goods == Goods.FISH else 1.7
 	var sign_board := _box(Vector3(sign_width, 0.34, 0.06), Vector3(0.0, ROOF_HEIGHT - 0.45, -DEPTH / 2.0 - 0.02),
 		LowPoly.solid_material(SIGN))
 	var label := Label3D.new()
-	label.text = "CLOTHES" if goods == Goods.CLOTHES else "FISH"
+	label.text = ["FISH", "CLOTHES", "TACKLE"][goods]
 	label.font_size = 64
 	label.pixel_size = 0.0045
 	label.modulate = Color("5e3d29")
@@ -79,6 +84,9 @@ func _build_visuals() -> void:
 	sign_board.add_child(label)
 	if goods == Goods.CLOTHES:
 		_build_clothes_display(wood_dark)
+		return
+	if goods == Goods.TACKLE:
+		_build_tackle_display(wood_dark)
 		return
 	# A crate of fish and a scale on the counter
 	_box(Vector3(0.6, 0.22, 0.4), Vector3(-0.6, COUNTER_HEIGHT + 0.19, 0.05), wood_dark)
@@ -109,6 +117,30 @@ func _build_clothes_display(wood_dark: Material) -> void:
 			add_child(brim)
 	_box(Vector3(0.36, 0.08, 0.24), Vector3(0.75, COUNTER_HEIGHT + 0.04, 0.0), LowPoly.solid_material(Color("f0c040")))
 	_box(Vector3(0.36, 0.06, 0.24), Vector3(0.75, COUNTER_HEIGHT + 0.11, 0.0), LowPoly.solid_material(Color("4a78c0")))
+
+
+## Rods leaning against the counter, a bait tin and a few bobbers.
+func _build_tackle_display(wood_dark: Material) -> void:
+	for i: int in 3:
+		var rod := _box(Vector3(0.04, 1.8, 0.04), Vector3(-0.9 + i * 0.18, 0.9, -DEPTH / 2.0 - 0.12), wood_dark if i != 1 else LowPoly.solid_material(Color("2a2a30")))
+		rod.rotation.z = 0.12
+	var tin := MeshInstance3D.new()
+	tin.mesh = LowPoly.cylinder(0.14, 0.14, 0.14, 8)
+	tin.material_override = LowPoly.solid_material(Color("9aa3a8"))
+	tin.position = Vector3(0.1, COUNTER_HEIGHT + 0.07, 0.05)
+	add_child(tin)
+	var bobber_colors: Array[Color] = [Color("e8473c"), Color("f2c230"), Color("5fe0e8")]
+	for i: int in 3:
+		var bobber := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.07
+		sphere.height = 0.14
+		sphere.radial_segments = 6
+		sphere.rings = 3
+		bobber.mesh = sphere
+		bobber.material_override = LowPoly.solid_material(bobber_colors[i])
+		bobber.position = Vector3(0.5 + i * 0.17, COUNTER_HEIGHT + 0.07, 0.0)
+		add_child(bobber)
 
 
 func _build_collision() -> void:

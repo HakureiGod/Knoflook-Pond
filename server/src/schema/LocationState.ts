@@ -24,6 +24,8 @@ export class PlayerSchema extends Schema {
   @type("string") hat = "";
   @type("string") face = "";
   @type("string") neck = "";
+  /** The bobber they use, from data/gear.json (others see its colour). */
+  @type("string") bobberStyle = "";
 }
 
 export class LocationState extends Schema {

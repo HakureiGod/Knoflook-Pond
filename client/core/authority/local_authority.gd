@@ -9,7 +9,10 @@ extends GameAuthority
 ## recorded presses are replayed with ReelSim to decide landed or lost (catch_resolved).
 ## Landed fish go into player.inventory and earn XP (ProgressionRules); request_sell turns them
 ## into money (EconomyRules).
-## request_buy buys clothes (CosmeticRules); request_appearance only allows owned clothes.
+## request_buy buys clothes (CosmeticRules) and fishing gear (GearRules); request_appearance only
+## allows owned clothes. Gear changes fishing: bait sets the bite wait and rare-fish chances when
+## casting and one is used up when a fish is hooked; the bobber lengthens the hook window; the rod
+## makes the reel fight easier; bag upgrades raise the bag size.
 
 enum CastState { NONE, WAITING, BITING, REELING }
 
@@ -29,12 +32,15 @@ var _weight := 0.0
 var _bite_started_ms := -1
 var _challenge: ReelChallenge
 var _reel_started_ms := -1
+## The bait in use when the current cast started ("" = none).
+var _cast_bait: StringName = &""
 
 
 func _init() -> void:
 	rng.randomize()
 	player.inventory.capacity = ContentDB.fishing_settings().bag_capacity
 	player.ensure_starters(ContentDB.cosmetic_options())
+	player.gear.ensure_starters(ContentDB.gear_options())
 
 
 func request_appearance(appearance: Appearance) -> void:
@@ -53,11 +59,15 @@ func restore_player(state: PlayerState) -> void:
 	# A bag never shrinks below the starting size, even if the data's starting size went up.
 	state.inventory.capacity = maxi(state.inventory.capacity, ContentDB.fishing_settings().bag_capacity)
 	state.ensure_starters(ContentDB.cosmetic_options())
+	state.gear.ensure_starters(ContentDB.gear_options())
+	state.inventory.capacity = maxi(state.inventory.capacity,
+		GearRules.bag_capacity(ContentDB.fishing_settings(), state.gear, ContentDB.gear_options()))
 	player = state
 	inventory_changed.emit()
 	wallet_changed.emit(player.money)
 	xp_changed.emit(player.xp)
 	appearance_changed.emit()
+	gear_changed.emit()
 
 
 ## Travel needs a built location and a high enough level. In development builds GameWorld can
@@ -93,11 +103,13 @@ func submit_hook(_reaction_ms: int) -> void:
 	# Offline we measure the reaction ourselves. The server will do the same with its own clock
 	# (plus a little allowance for network delay) and never trust the reported time.
 	var measured := Time.get_ticks_msec() - _bite_started_ms
-	if not CatchRules.is_hook_in_time(measured, ContentDB.fishing_settings()):
+	if measured < 0 or measured > _hook_window_ms():
 		_miss(_cast_id)
 		return
 	_cast_state = CastState.REELING
-	_challenge = ContentDB.fishing_settings().reel_for(_fish.rarity).with_seed(rng.randi())
+	var base := ContentDB.fishing_settings().reel_for(_fish.rarity).with_seed(rng.randi())
+	_challenge = GearRules.reel_challenge(base, ContentDB.gear_options().item(player.gear.rod))
+	_use_bait()
 	_reel_started_ms = Time.get_ticks_msec()
 	reel_started.emit(_challenge)
 	_time_out_reel(_cast_id)
@@ -116,8 +128,11 @@ func request_sell(fish_uids: Array[int]) -> void:
 	fish_sold.emit(sold.size(), coins)
 
 
-## Buys a cosmetic. Offline we trust that the player stands at the clothes stall.
+## Buys a cosmetic or a piece of gear. Offline we trust that the player stands at the right stall.
 func request_buy(item_id: StringName) -> void:
+	if not ContentDB.gear_options().item(item_id).is_empty():
+		_buy_gear(item_id)
+		return
 	var item := ContentDB.cosmetic_options().item(item_id)
 	var reason := CosmeticRules.buy_refusal(item, player.money, player.owned_cosmetics)
 	if not reason.is_empty():
@@ -127,6 +142,54 @@ func request_buy(item_id: StringName) -> void:
 	player.owned_cosmetics.append(item_id)
 	wallet_changed.emit(player.money)
 	item_bought.emit(item_id)
+
+
+func request_equip(kind: StringName, item_id: StringName) -> void:
+	var gear := player.gear
+	if not GearRules.can_use(gear, kind, item_id, ContentDB.gear_options()):
+		return
+	match kind:
+		&"rod": gear.rod = item_id
+		&"bobber": gear.bobber = item_id
+		&"bait": gear.bait_in_use = item_id
+	gear_changed.emit()
+
+
+func _buy_gear(item_id: StringName) -> void:
+	var options := ContentDB.gear_options()
+	var item := options.item(item_id)
+	var reason := GearRules.buy_refusal(item, player.money, player.gear, options)
+	if not reason.is_empty():
+		buy_refused.emit(reason)
+		return
+	player.money -= int(item.price)
+	if item.kind == &"bait":
+		player.gear.bait[item_id] = player.gear.bait.get(item_id, 0) + int(item.pack)
+	else:
+		player.gear.owned.append(item_id)
+	wallet_changed.emit(player.money)
+	if item.kind == &"bag":
+		player.inventory.capacity = GearRules.bag_capacity(ContentDB.fishing_settings(), player.gear, options)
+		inventory_changed.emit()
+	gear_changed.emit()
+	item_bought.emit(item_id)
+
+
+func _hook_window_ms() -> int:
+	return GearRules.hook_window_ms(ContentDB.fishing_settings(), ContentDB.gear_options().item(player.gear.bobber))
+
+
+## One of the cast's bait is used when a fish is hooked; the last one stops being in use.
+func _use_bait() -> void:
+	var gear := player.gear
+	if _cast_bait.is_empty() or gear.bait.get(_cast_bait, 0) <= 0:
+		return
+	gear.bait[_cast_bait] -= 1
+	if gear.bait[_cast_bait] <= 0:
+		gear.bait.erase(_cast_bait)
+		if gear.bait_in_use == _cast_bait:
+			gear.bait_in_use = &""
+	gear_changed.emit()
 
 
 func submit_reel(summary: ReelSummary) -> void:
@@ -179,23 +242,25 @@ func _time_out_reel(cast_id: int) -> void:
 
 func _schedule_bite(cast_id: int) -> void:
 	var settings := ContentDB.fishing_settings()
+	_cast_bait = player.gear.bait_in_use
+	var bait := ContentDB.gear_options().item(_cast_bait)
 	var candidates := CatchRules.eligible_fish(ContentDB.all_fish(), location_id,
 		clock.time_of_day, false, settings)
-	_fish = CatchRules.roll_fish(candidates, settings, rng)
+	_fish = CatchRules.roll_fish(candidates, settings, rng, GearRules.rarity_weights(settings, bait))
 	if _fish == null:
 		return  # nothing can bite here right now
 	_weight = CatchRules.roll_weight(_fish, rng)
 
-	await _wait(CatchRules.roll_bite_delay(settings, rng))
+	await _wait(CatchRules.roll_bite_delay(settings, rng, GearRules.bite_delay_range(settings, bait)))
 	if cast_id != _cast_id or _cast_state != CastState.WAITING:
 		return
 	_cast_state = CastState.BITING
 	_bite_started_ms = Time.get_ticks_msec()
 	var bite := BiteInfo.new()
-	bite.reaction_window_ms = settings.reaction_window_ms
+	bite.reaction_window_ms = _hook_window_ms()
 	bite_started.emit(bite)
 
-	await _wait(settings.reaction_window_ms / 1000.0 + 0.05)
+	await _wait(bite.reaction_window_ms / 1000.0 + 0.05)
 	if cast_id == _cast_id and _cast_state == CastState.BITING:
 		_miss(cast_id)
 

@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "knoflook-pond-server",
-  "version": "0.0.13",
+  "version": "0.0.14",
   "description": "Knoflook Pond multiplayer server (Colyseus)",
   "type": "module",
   "engines": {

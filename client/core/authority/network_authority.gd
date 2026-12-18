@@ -27,6 +27,7 @@ const RECONNECT_INTERVAL := 2.5
 var net := NetworkClient.new()
 var ping_ms := -1
 var _players_here := 0
+var _has_progress := false
 var _others: Dictionary = {}
 var _ping_timer := 0.0
 var _endpoint := ""
@@ -84,6 +85,10 @@ func leave() -> void:
 
 func is_reconnecting() -> bool:
 	return _reconnecting
+
+
+func has_progress() -> bool:
+	return _has_progress
 
 
 func is_online() -> bool:
@@ -156,6 +161,10 @@ func request_sell(fish_uids: Array[int]) -> void:
 
 func request_buy(item_id: StringName) -> void:
 	net.send(Protocol.BUY, {"item": String(item_id)})
+
+
+func request_equip(kind: StringName, item_id: StringName) -> void:
+	net.send(Protocol.EQUIP, {"kind": String(kind), "item": String(item_id)})
 
 
 func _on_connected(_session_id: String) -> void:
@@ -341,10 +350,13 @@ func _switch_room(destination: StringName) -> void:
 ## Our bag, coins and XP as the server has them.
 func _apply_progress(data: Dictionary) -> void:
 	var state := PlayerState.from_dict(data)
+	_has_progress = true
 	player.inventory = state.inventory
 	player.money = state.money
 	player.xp = state.xp
 	player.owned_cosmetics = state.owned_cosmetics
+	var gear_changes := state.gear.to_dict() != player.gear.to_dict()
+	player.gear = state.gear
 	var appearance_changes := (state.appearance == null) != (player.appearance == null) \
 		or (state.appearance != null and not state.appearance.equals(player.appearance))
 	player.appearance = state.appearance
@@ -353,6 +365,8 @@ func _apply_progress(data: Dictionary) -> void:
 	xp_changed.emit(player.xp)
 	if appearance_changes:
 		appearance_changed.emit()
+	if gear_changes:
+		gear_changed.emit()
 
 
 func _on_catch_result(data: Dictionary) -> void:

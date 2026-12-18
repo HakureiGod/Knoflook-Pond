@@ -32,6 +32,7 @@ share a room (up to 50 players).
 | `players.*.fishing` | uint8 | 0 not fishing, 1 bobber out, 2 a fish is biting, 3 reeling in |
 | `players.*.bobberX`, `bobberZ` | number | Where their bobber is, while fishing |
 | `players.*.hat`, `face`, `neck` | string | Cosmetic item ids from `cosmetics.json` they wear ("" = nothing) |
+| `players.*.bobberStyle` | string | The bobber they use, from `gear.json` (others draw it in its colour) |
 | `timeOfDay` | number | Hours since midnight, from the server's world clock (updated every second) |
 
 ## Messages
@@ -57,7 +58,7 @@ they are.
 | --- | --- | --- | --- |
 | `cast` | game → server | `{spot, x, z}` | Bobber landed at (x, z). Refused unless the player stands in fishing spot `spot`, (x, z) is water on the layout's water map, and it is within 12 m (11 m cast plus leeway). |
 | `cast_refused` | server → game | `{reason}` | The game shows the reason and reels in. |
-| `bite` | server → game | `{window_ms}` | A fish bites now. |
+| `bite` | server → game | `{window_ms}` | A fish bites now. `window_ms` includes the bobber's bonus (`GearRules`). |
 | `hook` | game → server | `{}` | In time if it arrives within `window_ms` + the player's round trip + 100 ms (the allowance is capped at 600 ms). Too late counts as a miss. |
 | `bite_missed` | server → game | `{}` | The fish got away; another will bite on the same cast. |
 | `reel_started` | server → game | `{seed, zoneSize, fishSpeed, retargetMinTicks, retargetMaxTicks, fillPerSecond, drainPerSecond}` | The reel fight starts with this challenge (`ReelSim`). |
@@ -100,6 +101,15 @@ they are.
 | `buy` | game → server | `{item}` | Buys a cosmetic. Refused unless the player stands in a `clothes_stall` area, then checked with `CosmeticRules` (known, not a starter, not owned, enough coins). |
 | `bought` | server → game | `{item}` | After a `progress` with the new coins and `owned_cosmetics`. |
 | `buy_refused` | server → game | `{reason}` | Shown to the player. |
+
+## Fishing gear (version 8)
+
+| Message | Direction | Data | What happens |
+| --- | --- | --- | --- |
+| `buy` | game → server | `{item}` | For a `gear.json` item: refused unless the player stands in a `tackle_stall` area, then checked with `GearRules` (not a starter, not owned, bag upgrades in order, bait box holds `max_bait`, enough coins). Bait adds a pack; a bag upgrade raises the bag size. Answered like clothes: `progress`, then `bought` or `buy_refused`. |
+| `equip` | game → server | `{kind, item}` | Use an owned rod or bobber, or a bait the player has (`kind` "bait", `item` "" = no bait). Ignored if not allowed; answered with `progress`. |
+
+`progress` also carries `gear`: `{owned, bait: {id: count}, rod, bobber, bait_in_use}`. Gear changes fishing on the server: the bait in use when casting sets the bite wait and rare-fish chances, and one is used when a fish is hooked (a `progress` follows); the bobber lengthens the hook window; the rod's zone and power are in `reel_started`.
 
 `progress` also carries `owned_cosmetics` (item ids; everyone owns the starter items) and `appearance` (`{species, body, accent, hat, face, neck}`, or `null` before the player has made a character; the game then opens the character creator). Until then others see a human in a colour picked from the guest id.
 

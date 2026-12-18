@@ -155,6 +155,7 @@ func _throw() -> void:
 	var target := _player.global_position + _player.facing() * distance
 	var landing := _landing_point(target)
 	_bobber = Bobber.new()
+	_bobber.color = ContentDB.gear_options().item(GameSession.authority.player.gear.bobber).get("color", _bobber.color)
 	_player.get_parent().add_child(_bobber)
 	_bobber.throw(_rod_tip.global_position, landing.position, FLIGHT_TIME, ARC_HEIGHT)
 	_landing_position = landing.position
