@@ -118,6 +118,7 @@ func add_dock() -> void:
 	var shore_z: float = lake_radius + 1.5
 	var dock := StaticBody3D.new()
 	dock.name = "Dock"
+	dock.add_to_group(&"wood")  # footsteps sound like wood
 	add_child(dock)
 	var deck := BoxMesh.new()
 	deck.size = Vector3(dock_width, 0.12, dock_length)

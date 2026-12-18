@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Knoflook Pond"
-config/version="0.0.29-alpha"
+config/version="0.0.30-alpha"
 run/main_scene="res://features/menus/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
@@ -20,6 +20,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 EventBus="*res://autoloads/event_bus.gd"
 ContentDB="*res://autoloads/content_db.gd"
 GameSession="*res://autoloads/game_session.gd"
+Sound="*res://autoloads/sound.gd"
 
 [debug]
 

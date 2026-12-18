@@ -11,6 +11,9 @@ const ONLINE_MENU_SCENE := "res://features/menus/online_menu.tscn"
 @onready var _fish_row: HFlowContainer = %FishRow
 @onready var _play_button: Button = %PlayButton
 @onready var _play_online_button: Button = %PlayOnlineButton
+@onready var _settings_button: Button = %SettingsButton
+
+var _settings: SettingsScreen
 
 
 func _ready() -> void:
@@ -19,6 +22,9 @@ func _ready() -> void:
 		func() -> void: get_tree().change_scene_to_file(GAME_WORLD_SCENE))
 	_play_online_button.pressed.connect(
 		func() -> void: get_tree().change_scene_to_file(ONLINE_MENU_SCENE))
+	_settings = SettingsScreen.new()
+	add_child(_settings)
+	_settings_button.pressed.connect(_settings.open)
 
 	var version: String = ProjectSettings.get_setting("application/config/version", "?")
 	var lines: PackedStringArray = [

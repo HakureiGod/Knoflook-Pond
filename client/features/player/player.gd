@@ -38,6 +38,10 @@ var movement_locked := false
 var _jump_gravity: float = 2.0 * JUMP_HEIGHT / (JUMP_TIME_TO_APEX * JUMP_TIME_TO_APEX)
 var _jump_velocity: float = 2.0 * JUMP_HEIGHT / JUMP_TIME_TO_APEX
 var _time_since_floor := 0.0
+## Metres walked since the last footstep sound, and whether we were on the floor last frame.
+var _stride := 0.0
+var _was_on_floor := true
+var _fall_speed := 0.0
 var _time_since_jump_pressed := INF
 
 
@@ -48,9 +52,11 @@ func _physics_process(delta: float) -> void:
 	var direction := _camera_relative(input)
 	_apply_horizontal(direction, delta)
 	_apply_vertical(delta)
+	_fall_speed = maxf(-velocity.y, 0.0)
 	move_and_slide()
 	if direction.length() > 0.1:
 		_turn_towards(direction, delta)
+	_play_movement_sounds(delta)
 
 
 ## Turns the body to face `direction` right away (only its flat part counts).
@@ -117,8 +123,35 @@ func _apply_vertical(delta: float) -> void:
 
 	if _time_since_jump_pressed <= JUMP_BUFFER and _time_since_floor <= COYOTE_TIME:
 		velocity.y = _jump_velocity
+		Sound.play(&"jump", 0.8)
 		_time_since_jump_pressed = INF
 		_time_since_floor = INF
+
+
+## A footstep every STEP_LENGTH metres on the ground (wood on the pier), and a thud on landing.
+const STEP_LENGTH := 0.75
+
+func _play_movement_sounds(delta: float) -> void:
+	var on_floor := is_on_floor()
+	if on_floor and not _was_on_floor and _fall_speed > 2.0:
+		Sound.play(&"land", clampf(_fall_speed / 8.0, 0.4, 1.0))
+		_stride = 0.0
+	_was_on_floor = on_floor
+	if not on_floor:
+		return
+	_stride += Vector2(velocity.x, velocity.z).length() * delta
+	if _stride >= STEP_LENGTH:
+		_stride = 0.0
+		Sound.play(&"step_wood" if _on_wood() else &"step_grass", 0.7, 0.12)
+
+
+func _on_wood() -> bool:
+	for i: int in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		if collision.get_normal().y > 0.7 and collision.get_collider() is Node \
+				and (collision.get_collider() as Node).is_in_group(&"wood"):
+			return true
+	return false
 
 
 ## Turns the 2D input into a flat 3D direction, where "forward" is wherever the camera looks.

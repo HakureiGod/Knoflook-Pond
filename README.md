@@ -66,13 +66,26 @@ saved by the server in `server/saves/`, one file per player; delete a file to re
 If the connection drops, the game reconnects by itself for up to 20 seconds. Signposts work online
 too; the server checks the level. To try Quiet Lake online before level 5, start the server with
 `server/start_server_dev.bat` instead and use **Shift+E** at the signpost (a normal server ignores
-the shortcut). Make your character the first time you play (8 types, two colours); change it any time with the **Character** button. Buy clothes (hats, glasses, scarves) at the clothes stall at Forest Pond and wear them from the Character screen's **Clothes** tab. Buy rods, bobbers, bait and bigger bags at the tackle stall, and choose what to fish with at the bottom of the **Bag**. The weather changes every couple of minutes (clear, cloudy, rain, fog); some fish only bite in the rain. Press **Enter** to chat online (Enter sends, Esc cancels).
+the shortcut). Make your character the first time you play (8 types, two colours); change it any time with the **Character** button. Buy clothes (hats, glasses, scarves) at the clothes stall at Forest Pond and wear them from the Character screen's **Clothes** tab. Buy rods, bobbers, bait and bigger bags at the tackle stall, and choose what to fish with at the bottom of the **Bag**. The weather changes every couple of minutes (clear, cloudy, rain, fog); some fish only bite in the rain. Sounds and ambience follow the time and weather; volumes are under **Settings**. Press **Enter** to chat online (Enter sends, Esc cancels).
 
 ## Development shortcuts
 
 Only in development builds (running from the Godot editor):
 - Hold **T** to speed up time (a whole day in about 12 seconds).
 - **Shift+E** at a signpost travels even if your level is too low (online only with `start_server_dev.bat`).
+
+## Sound and music
+
+Every sound is a file with a fixed name, so you can replace a placeholder with a real recording
+file for file (keep the name, .wav or .ogg both work):
+
+- `client/assets/audio/sfx/`: effects such as `bobber_splash.wav`, `catch.wav`, `step_wood.wav`
+- `client/assets/audio/ambience/`: loops `birds`, `crickets`, `water`, `wind`, `rain`
+- `client/assets/music/`: your music tracks (.ogg, .mp3 or .wav), shuffled with a pause between them
+
+The placeholders are made by `tools/make_sounds.py` (Python with numpy, scipy and ffmpeg).
+Volumes (master, music, ambience, effects) are under **Settings** and saved in `settings.cfg` in
+Godot's user folder.
 
 ## Save file
 

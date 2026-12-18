@@ -26,6 +26,7 @@ const WEATHER_NAMES := {&"cloudy": "Cloudy", &"rain": "Rain", &"fog": "Fog"}
 @onready var _back_button: Button = %BackButton
 @onready var _bag_button: Button = %BagButton
 @onready var _character_button: Button = %CharacterButton
+@onready var _settings_button: Button = %SettingsButton
 @onready var _coins_label: Label = %CoinsLabel
 @onready var _level_label: Label = %LevelLabel
 @onready var _xp_bar: ProgressBar = %XpBar
@@ -50,6 +51,7 @@ var character_creator: CharacterCreator
 var sell_screen: SellScreen
 var clothes_shop: ClothesShop
 var tackle_shop: TackleShop
+var settings_screen: SettingsScreen
 var interaction: InteractionController
 var presence: OnlinePresence
 var _status_timer := 0.0
@@ -70,12 +72,15 @@ func _ready() -> void:
 	var authority := GameSession.authority
 	authority.wallet_changed.connect(_show_coins)
 	authority.fish_sold.connect(func(count: int, coins: int) -> void:
+		Sound.play(&"coins", 1.0, 0.0)
 		EventBus.toast_requested.emit("Sold %d fish for %d coins" % [count, coins]))
+	authority.item_bought.connect(func(_id: StringName) -> void: Sound.play(&"buy", 1.0, 0.0))
 	_show_coins(authority.player.money)
 	_style_xp_bar()
 	authority.xp_changed.connect(_show_level)
 	_show_level(authority.player.xp)
 	EventBus.level_reached.connect(func(level: int) -> void:
+		Sound.play(&"level_up", 1.0, 0.0)
 		EventBus.toast_requested.emit("Level up! You're now level %d" % level))
 	reel_minigame = ReelMinigame.new()
 	reel_minigame.name = "ReelMinigame"
@@ -89,7 +94,7 @@ func _ready() -> void:
 	add_child(chat_box)
 	chat_box.can_open = func() -> bool:
 		return not bag_screen.visible and not sell_screen.visible and not clothes_shop.visible \
-			and not tackle_shop.visible and not character_creator.visible
+			and not tackle_shop.visible and not character_creator.visible and not settings_screen.visible
 	chat_box.typing_changed.connect(_on_typing_changed)
 	bag_screen = BagScreen.new()
 	bag_screen.name = "BagScreen"
@@ -103,6 +108,9 @@ func _ready() -> void:
 	tackle_shop = TackleShop.new()
 	tackle_shop.name = "TackleShop"
 	add_child(tackle_shop)
+	settings_screen = SettingsScreen.new()
+	settings_screen.name = "SettingsScreen"
+	add_child(settings_screen)
 	character_creator = CharacterCreator.new()
 	character_creator.name = "CharacterCreator"
 	add_child(character_creator)  # menus last, so they cover everything while open
@@ -121,6 +129,13 @@ func _ready() -> void:
 	sell_screen.open_changed.connect(_on_menu_open_changed)
 	clothes_shop.open_changed.connect(_on_menu_open_changed)
 	tackle_shop.open_changed.connect(_on_menu_open_changed)
+	settings_screen.open_changed.connect(_on_menu_open_changed)
+	_settings_button.pressed.connect(func() -> void:
+		if not settings_screen.visible:
+			settings_screen.open())
+	bag_screen.visibility_changed.connect(func() -> void:
+		if bag_screen.visible:
+			Sound.play(&"ui_open", 0.8))
 	authority.buy_refused.connect(func(reason: String) -> void:
 		if not clothes_shop.visible and not tackle_shop.visible:
 			EventBus.toast_requested.emit(reason))
@@ -158,6 +173,7 @@ func _process(delta: float) -> void:
 	if _day_night != null:
 		_day_night.time_of_day = clock.time_of_day
 	var weather := GameSession.authority.weather
+	_update_ambience(weather)
 	_clock_label.text = clock.formatted() if weather == &"clear" else "%s · %s" % [clock.formatted(), WEATHER_NAMES.get(weather, "")]
 	_status_timer -= delta
 	if _status_timer <= 0.0:
@@ -251,6 +267,8 @@ func load_location(id: StringName) -> void:
 
 ## A full-screen menu (sell screen, clothes or tackle shop, character creator) opened or closed: pause walking and fishing.
 func _on_menu_open_changed(is_open: bool) -> void:
+	if is_open:
+		Sound.play(&"ui_open", 0.8)
 	if player != null:
 		player.movement_locked = is_open
 	if fishing != null:
@@ -266,6 +284,7 @@ func _unload_location() -> void:
 	sell_screen.close()
 	clothes_shop.close()
 	tackle_shop.close()
+	settings_screen.close()
 	character_creator.close()
 	_fishing_prompt = ""
 	_interaction_prompt = ""
@@ -292,6 +311,28 @@ func _on_typing_changed(is_typing: bool) -> void:
 		fishing.input_blocked = is_typing
 	if camera != null:
 		camera.input_blocked = is_typing
+
+
+## The background sounds for this place, time and weather (Sound fades between levels).
+func _update_ambience(weather: StringName) -> void:
+	if _location == null:
+		Sound.set_ambience({})
+		return
+	var hour := clock.time_of_day
+	var day := clampf(minf((hour - 5.0) / 1.5, (20.5 - hour) / 1.5), 0.0, 1.0)  # fades at dawn and dusk
+	var rain := _rain.intensity if _rain != null else 0.0
+	var wind: float = 0.25 + {&"fog": 0.35, &"cloudy": 0.15, &"rain": 0.25}.get(weather, 0.0)
+	Sound.set_ambience({
+		&"birds": day * (1.0 - 0.85 * rain) * (0.6 if weather == &"fog" else 1.0),
+		&"crickets": (1.0 - day) * (1.0 - 0.7 * rain),
+		&"water": 0.6,
+		&"wind": wind,
+		&"rain": rain,
+	})
+
+
+func _exit_tree() -> void:
+	Sound.set_ambience({})  # quiet on the menus
 
 
 func _back_to_menu() -> void:

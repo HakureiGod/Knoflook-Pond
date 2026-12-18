@@ -27,6 +27,9 @@ const COLOR_METER_LOW := Color("e0664f")
 
 var _sim: ReelSim
 var _holding := false
+## Seconds until the next reel click while the button is held.
+var _click_timer := 0.0
+const CLICK_INTERVAL := 0.09
 var _toggle_ticks := PackedInt32Array()
 var _time_banked := 0.0
 
@@ -71,6 +74,11 @@ func _process(delta: float) -> void:
 			_holding = held
 			_toggle_ticks.append(_sim.tick)
 		_sim.step(_holding)
+	if _holding:  # the reel turning
+		_click_timer -= delta
+		if _click_timer <= 0.0:
+			_click_timer = CLICK_INTERVAL
+			Sound.play(&"reel_click", 0.5, 0.1)
 	queue_redraw()
 	if _sim.finished:
 		var summary := ReelSummary.new()

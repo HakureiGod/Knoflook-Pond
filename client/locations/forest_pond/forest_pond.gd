@@ -251,6 +251,7 @@ func _add_pier() -> void:
 	var shore_z: float = POND_RADIUS + 1.5
 	var pier := StaticBody3D.new()
 	pier.name = "Pier"
+	pier.add_to_group(&"wood")  # footsteps sound like wood
 	add_child(pier)
 
 	var deck := BoxMesh.new()

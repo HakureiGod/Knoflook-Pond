@@ -160,11 +160,13 @@ func _throw() -> void:
 	_bobber.throw(_rod_tip.global_position, landing.position, FLIGHT_TIME, ARC_HEIGHT)
 	_landing_position = landing.position
 	_bobber.landed.connect(_on_bobber_landed.bind(landing.in_water as bool), CONNECT_ONE_SHOT)
+	Sound.play(&"cast_whoosh")
 
 
 func _on_bobber_landed(in_water: bool) -> void:
 	if state != State.CASTING:
 		return
+	Sound.play(&"bobber_splash" if in_water else &"land")
 	if in_water:
 		state = State.WAITING
 		_set_prompt("Waiting for a bite... (%s to reel in)" % _cast_control_name())
@@ -183,6 +185,7 @@ func _on_bite_started(_bite: BiteInfo) -> void:
 	state = State.BITE
 	_bite_shown_ms = Time.get_ticks_msec()
 	_bobber.start_bite()
+	Sound.play(&"bite_plop")
 	_set_prompt("A bite! Press %s now!" % _cast_control_name())
 
 
@@ -208,6 +211,7 @@ func _on_reel_started(challenge: ReelChallenge) -> void:
 		return
 	state = State.FIGHTING
 	_bobber.start_fight()
+	Sound.play(&"hook")
 	_set_prompt("Hold %s to rise, let go to sink. Stay in the green!" % _cast_control_name())
 	reel_began.emit(challenge)
 
@@ -217,6 +221,7 @@ func _on_catch_resolved(result: CatchResult) -> void:
 		return
 	reel_ended.emit()
 	_bobber.end_bite()
+	Sound.play(&"catch" if result.landed else &"catch_lost", 1.0, 0.0)
 	if result.landed:
 		fish_landed.emit(result)
 	else:

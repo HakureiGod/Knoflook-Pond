@@ -73,6 +73,8 @@ func _on_field_input(event: InputEvent) -> void:
 
 
 func _on_chat(_id: String, player_name: String, text: String, is_self: bool) -> void:
+	if not is_self:
+		Sound.play(&"chat_pop", 0.8)
 	var line := RichTextLabel.new()
 	line.bbcode_enabled = true
 	line.fit_content = true
