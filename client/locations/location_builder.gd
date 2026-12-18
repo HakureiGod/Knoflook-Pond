@@ -242,6 +242,18 @@ func add_dock_edge_seats() -> void:
 		add_child(seat)
 
 
+## A pile of flat stones for skipping at `angle_degrees` around the lake (0 = the dock side, +Z),
+## `distance` from the middle, facing the middle.
+func add_stone_pile(angle_degrees: float, distance: float) -> void:
+	var angle := deg_to_rad(angle_degrees)
+	var spot := Vector2(sin(angle), cos(angle)) * distance
+	var pile := StonePile.new()
+	pile.name = "StonePile_%d" % int(angle_degrees)
+	pile.position = Vector3(spot.x, height_at(spot.x, spot.y), spot.y)
+	pile.rotation.y = atan2(spot.x, spot.y)
+	add_child(pile)
+
+
 func add_signpost(destination_id: StringName, x: float, z: float, facing: Vector2) -> void:
 	var post := Signpost.new()
 	post.name = "Signpost_%s" % destination_id

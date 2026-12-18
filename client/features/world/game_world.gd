@@ -44,6 +44,7 @@ var camera: FollowCamera
 var fishing: FishingController
 var clock: WorldClock
 var reel_minigame: ReelMinigame
+var skip_minigame: SkipMinigame
 var catch_card: CatchCard
 var bag_screen: BagScreen
 var chat_box: ChatBox
@@ -58,6 +59,8 @@ var presence: OnlinePresence
 var _status_timer := 0.0
 var _location_name := ""
 var _fishing_prompt := ""
+## Which way the stone goes once the skipping minigame finishes.
+var _skip_direction := Vector3.FORWARD
 var _interaction_prompt := ""
 var _day_night: DayNightCycle
 var _rain: RainEffect
@@ -88,6 +91,12 @@ func _ready() -> void:
 	reel_minigame.name = "ReelMinigame"
 	add_child(reel_minigame)
 	move_child(reel_minigame, _touch_controls.get_index())  # under the touch buttons
+	skip_minigame = SkipMinigame.new()
+	skip_minigame.name = "SkipMinigame"
+	add_child(skip_minigame)
+	move_child(skip_minigame, _touch_controls.get_index())
+	skip_minigame.finished.connect(_on_skip_pressed)
+	skip_minigame.cancelled.connect(_end_skipping)
 	catch_card = CatchCard.new()
 	catch_card.name = "CatchCard"
 	add_child(catch_card)
@@ -127,6 +136,8 @@ func _ready() -> void:
 		if not character_creator.visible:
 			character_creator.open(GameSession.authority.player.appearance))
 	character_creator.open_changed.connect(_on_menu_open_changed)
+	authority.stone_skipped.connect(_on_stone_skipped)
+	authority.skip_refused.connect(func(reason: String) -> void: EventBus.toast_requested.emit(reason))
 	authority.appearance_changed.connect(func() -> void:
 		if player != null:
 			player.apply_appearance(GameSession.authority.player.appearance))
@@ -280,6 +291,10 @@ func load_location(id: StringName) -> void:
 			seat.interaction.interacted.connect(func() -> void:
 				if player != null and not player.movement_locked:
 					player.sit(seat))
+	for node: Node in get_tree().get_nodes_in_group(StonePile.GROUP):
+		if _location.is_ancestor_of(node):
+			var pile := node as StonePile
+			pile.interaction.interacted.connect(_start_skipping.bind(pile))
 	for node: Node in get_tree().get_nodes_in_group(Signpost.GROUP):
 		if _location.is_ancestor_of(node):
 			var signpost := node as Signpost
@@ -300,6 +315,7 @@ func _unload_location() -> void:
 	if _location == null:
 		return
 	reel_minigame.stop()
+	skip_minigame.stop()
 	catch_card.dismiss()
 	bag_screen.close()
 	sell_screen.close()
@@ -370,6 +386,62 @@ func _throw_bread() -> void:
 	if not Poses.is_sitting(player.pose):
 		player.set_pose(&"")
 	_wildlife.throw_bread(player.global_position, player.facing())
+
+
+## At a stone pile: stand there facing the water and start the skipping minigame.
+func _start_skipping(pile: StonePile) -> void:
+	if player == null or player.movement_locked or skip_minigame.is_running() \
+			or (fishing != null and fishing.is_busy()):
+		return
+	player.set_pose(&"")
+	player.velocity = Vector3.ZERO
+	player.global_position = pile.global_position
+	_skip_direction = pile.throw_direction()
+	player.face_direction(_skip_direction)
+	player.movement_locked = true
+	if fishing != null:
+		fishing.input_blocked = true
+	skip_minigame.start()
+	_update_prompt()
+
+
+## Both presses are in: throw (the authority counts the skips and answers with stone_skipped).
+func _on_skip_pressed(angle: float, power: float) -> void:
+	if player != null:
+		GameSession.authority.request_skip(angle, power, player.global_position, _skip_direction)
+	_end_skipping()
+
+
+func _end_skipping() -> void:
+	if player != null:
+		player.movement_locked = false
+	_update_prompt()
+	# Keep fishing blocked until the press that threw is let go, or it would start a cast.
+	while fishing != null and Input.is_action_pressed("cast"):
+		await get_tree().process_frame
+	if fishing != null:
+		fishing.input_blocked = false
+
+
+## Someone skipped a stone (us too): show it fly, and say how it went.
+func _on_stone_skipped(_id: String, player_name: String, skips: int, from: Vector3, direction: Vector3,
+		is_self: bool, new_best: bool) -> void:
+	if _location == null or _wildlife == null:
+		return
+	if is_self and player != null:
+		from = player.global_position
+	var stone := SkippingStone.new()
+	stone.name = "SkippingStone"
+	_location.add_child(stone)
+	stone.throw(from + Vector3(0, 1.0, 0) + direction * 0.4, direction, skips, _wildlife.water, _wildlife)
+	if is_self:
+		Sound.play(&"cast_whoosh", 0.5)
+		var text := "Plunk! No skips." if skips == 0 else ("1 skip!" if skips == 1 else "%d skips!" % skips)
+		if new_best and skips > 0:
+			text = "New best: %d skips!" % skips
+		_show_message(text)
+	elif new_best and skips > 0:
+		EventBus.toast_requested.emit("%s skipped a stone %d times, a new best!" % [player_name, skips])
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -462,6 +534,9 @@ func _on_travel_refused(id: StringName, reason: String) -> void:
 
 ## One hint line at the bottom: a nearby interaction (like the stall) wins over fishing hints.
 func _update_prompt() -> void:
+	if skip_minigame != null and skip_minigame.is_running():
+		_prompt_label.text = "F or left click at the green  ·  Esc to stop"
+		return
 	if player != null and Poses.is_sitting(player.pose):
 		# Seated: fishing hints still show (the pier edge is a fishing spot), else how to get up.
 		_prompt_label.text = _fishing_prompt if not _fishing_prompt.is_empty() else "Move to stand up"

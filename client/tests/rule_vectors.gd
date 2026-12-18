@@ -30,6 +30,7 @@ static func build() -> Dictionary:
 		"gear_buy": _gear_buy(),
 		"gear_effects": _gear_effects(settings),
 		"weather": _weather(),
+		"skips": _skips(),
 	}
 
 
@@ -190,6 +191,16 @@ static func _gear_effects(settings: FishingSettings) -> Dictionary:
 		var gear := GearState.from_dict({"owned": owned})
 		bags.append({"owned": owned, "capacity": GearRules.bag_capacity(settings, gear, options)})
 	return {"reel": reel, "hook": hook, "bait": bait, "bags": bags}
+
+
+## Skip counts over a grid of angles, throw presses and luck (edges of every zone included).
+static func _skips() -> Array:
+	var result: Array = []
+	for angle: float in [0.0, 4.9, 5.0, 10.0, 17.75, 18.5, 20.0, 21.5, 22.25, 25.0, 34.9, 35.0, 40.0, 45.0]:
+		for power: float in [0.0, 0.1, 0.35, 0.425, 0.5, 0.575, 0.8, 1.0]:
+			for luck: int in [-1, 0, 1, 5]:
+				result.append({"angle": angle, "power": power, "luck": luck, "skips": SkipRules.skips(angle, power, luck)})
+	return result
 
 
 ## The weather of the first 200 spells for a few seeds, and at a few world times.

@@ -4,7 +4,7 @@ Every message between the game and the server, one row each. Names live in
 `client/core/net/protocol.gd` and `server/src/protocol.ts`; the room state layout in
 `client/core/net/location_schema.gd` and `server/src/schema/LocationState.ts`.
 
-Protocol version: **5** (2: fishing; 3: saved progress, selling, takeover; 4: travel; 5: chat). Bump it on both sides when a message or the state changes in a way an
+Protocol version: **11** (2: fishing; 3: saved progress, selling, takeover; 4: travel; 5: chat; 6: characters; 7: clothes; 8: gear; 9: weather; 10: sitting and emotes; 11: stone skipping). Bump it on both sides when a message or the state changes in a way an
 older game can't handle; the server then refuses older games with "please update".
 
 ## Joining
@@ -109,6 +109,14 @@ they are.
 | Message | Direction | Data | What happens |
 | --- | --- | --- | --- |
 | `pose` | game → server | `{pose}` | One of the poses above; shown to everyone through `players.*.pose`. Anything else is ignored. Where the player sits comes from their normal `move` messages. |
+
+## Stone skipping (version 11)
+
+| Message | Direction | Data | What happens |
+| --- | --- | --- | --- |
+| `skip` | game → server | `{angle, power, dx, dz}` | A stone thrown from where the player stands, towards (dx, dz), with the two presses of the minigame: `angle` in degrees (0 to 45) and `power` (0 to 1). Ignored more than once per 1.5 s. Refused unless the ground 2.5 m ahead is water. The server rolls the luck (-1, 0 or +1) and counts the skips with `SkipRules`. A new best is saved and sent in `progress` (`best_skips`) first. |
+| `skip_refused` | server → game | `{reason}` | Shown to the player. |
+| `skipped` | server → everyone in the room | `{id, name, skips, new_best, x, y, z, dx, dz}` | Someone skipped a stone (our own throws too): where from, which way, how many skips, and whether it beat their best. Every game shows the stone. |
 
 ## Fishing gear (version 8)
 

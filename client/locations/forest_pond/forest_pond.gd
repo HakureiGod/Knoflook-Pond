@@ -31,6 +31,9 @@ const CLOTHES_STALL_ANGLE_DEGREES := -40.0
 ## The tackle stall, on the far side between the east and north shores.
 const TACKLE_STALL_ANGLE_DEGREES := 135.0
 const EDGE_SEGMENTS := 72
+## Piles of flat stones for skipping: angles around the pond (0 = the pier) and the distance out.
+const STONE_PILE_ANGLES: Array[float] = [112.0, 305.0]
+const STONE_PILE_DISTANCE := 10.3
 
 ## Physics layer 2 ("camera_only"): solid for the camera, not for the player.
 const CAMERA_ONLY_LAYER := 2
@@ -64,6 +67,7 @@ func _ready() -> void:
 	_add_market_stall()
 	_add_signpost()
 	_add_seats()
+	_add_stone_piles()
 	_add_fishing_spots()
 
 
@@ -405,6 +409,18 @@ func _add_seat(seat_name: String, kind: Seat.Kind, spot: Vector2, facing: Vector
 	add_child(seat)
 
 
+## Two piles of flat stones at the shore, each facing the middle of the pond.
+func _add_stone_piles() -> void:
+	for angle_degrees: float in STONE_PILE_ANGLES:
+		var angle := deg_to_rad(angle_degrees)
+		var spot := Vector2(sin(angle), cos(angle)) * STONE_PILE_DISTANCE
+		var pile := StonePile.new()
+		pile.name = "StonePile_%d" % int(angle_degrees)
+		pile.position = Vector3(spot.x, height_at(spot.x, spot.y), spot.y)
+		pile.rotation.y = atan2(spot.x, spot.y)  # -Z points at the middle
+		add_child(pile)
+
+
 ## A signpost to Quiet Lake beside the path from the spawn to the pier, facing the path.
 func _add_signpost() -> void:
 	var post := Signpost.new()
@@ -452,7 +468,11 @@ func _near_stall(spot: Vector2, radius: float) -> bool:
 		var front := Vector2(sin(angle), cos(angle)) * (STALL_DISTANCE - 1.6)
 		if spot.distance_to(stall) < radius or spot.distance_to(front) < radius * 0.6:
 			return true
-	# The campfire circle and the bench stay clear too.
+	# The stone piles, the campfire circle and the bench stay clear too.
+	for angle_degrees: float in STONE_PILE_ANGLES:
+		var angle := deg_to_rad(angle_degrees)
+		if spot.distance_to(Vector2(sin(angle), cos(angle)) * STONE_PILE_DISTANCE) < 1.8:
+			return true
 	return spot.distance_to(CAMPFIRE_SPOT) < 3.2 or spot.distance_to(BENCH_SPOT) < 1.8
 
 

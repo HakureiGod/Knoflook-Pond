@@ -255,6 +255,22 @@ def bird_flap():
 
 # --- Ambience loops --------------------------------------------------------------------------
 
+def skip():
+    """A small, bright plip: a stone touching the water and bouncing off."""
+    s = 0.12
+    n = int(s * RATE)
+    x = tone(np.geomspace(1500, 900, n), s, (1.0, 0.3)) * env(n, 0.001, 0.08) * decay(n, 0.03)
+    return normalize(x + filt(noise(n), "band", (2500, 7000)) * decay(n, 0.01) * 0.5, 0.6)
+
+
+def plunk():
+    """A deeper plunk: the stone going under."""
+    s = 0.3
+    n = int(s * RATE)
+    x = tone(np.geomspace(420, 130, n), s, (1.0, 0.25)) * env(n, 0.002, 0.2) * decay(n, 0.09)
+    return normalize(x + filt(noise(n), "low", 1100) * decay(n, 0.04) * 0.5, 0.75)
+
+
 def birds(seconds=24.0):
     n = int(seconds * RATE)
     out = np.zeros(n)
@@ -334,6 +350,7 @@ def main(out_dir):
         "coins": coins(), "buy": buy(), "level_up": level_up(), "step_grass": footstep("grass"),
         "step_wood": footstep("wood"), "jump": jump(), "land": land(), "ui_click": ui_click(),
         "ui_open": ui_open(), "chat_pop": chat_pop(), "quack": quack(), "bird_flap": bird_flap(),
+        "skip": skip(), "plunk": plunk(),
     }
     for name, x in effects.items():
         write_wav(os.path.join(out_dir, "sfx", name + ".wav"), x)

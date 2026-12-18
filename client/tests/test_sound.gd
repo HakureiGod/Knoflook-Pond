@@ -3,7 +3,7 @@ extends TestCase
 
 const EFFECTS: Array[StringName] = [&"cast_whoosh", &"bobber_splash", &"bite_plop", &"hook", &"reel_click",
 	&"catch", &"catch_lost", &"coins", &"buy", &"level_up", &"step_grass", &"step_wood", &"jump", &"land",
-	&"ui_click", &"ui_open", &"chat_pop", &"quack", &"bird_flap"]
+	&"ui_click", &"ui_open", &"chat_pop", &"quack", &"bird_flap", &"skip", &"plunk"]
 
 
 func _sound() -> Node:

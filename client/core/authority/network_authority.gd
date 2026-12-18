@@ -163,6 +163,10 @@ func request_pose(pose: StringName) -> void:
 	net.send(Protocol.POSE, {"pose": String(pose)})
 
 
+func request_skip(angle: float, power: float, _from: Vector3, direction: Vector3) -> void:
+	net.send(Protocol.SKIP, {"angle": angle, "power": power, "dx": direction.x, "dz": direction.z})
+
+
 func request_buy(item_id: StringName) -> void:
 	net.send(Protocol.BUY, {"item": String(item_id)})
 
@@ -335,6 +339,15 @@ func _on_message(type: String, data: Variant) -> void:
 				EventBus.toast_requested.emit(str(data.get("reason", "")))
 		Protocol.KICKED:
 			_kicked_reason = str((data as Dictionary).get("reason", "Disconnected.")) if data is Dictionary else "Disconnected."
+		Protocol.SKIPPED:
+			if data is Dictionary:
+				var skipper := str(data.get("id", ""))
+				stone_skipped.emit(skipper, str(data.get("name", "")), int(data.get("skips", 0)),
+					Vector3(float(data.get("x", 0)), float(data.get("y", 0)), float(data.get("z", 0))),
+					Vector3(float(data.get("dx", 0)), 0.0, float(data.get("dz", 1))).normalized(),
+					skipper == net.session_id(), bool(data.get("new_best", false)))
+		Protocol.SKIP_REFUSED:
+			skip_refused.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
 		Protocol.CAUGHT:
 			if data is Dictionary:
 				other_player_caught.emit(str(data.get("id", "")), str(data.get("name", "")),
@@ -361,6 +374,7 @@ func _apply_progress(data: Dictionary) -> void:
 	player.inventory = state.inventory
 	player.money = state.money
 	player.xp = state.xp
+	player.best_skips = state.best_skips
 	player.owned_cosmetics = state.owned_cosmetics
 	var gear_changes := state.gear.to_dict() != player.gear.to_dict()
 	player.gear = state.gear

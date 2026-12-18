@@ -82,6 +82,16 @@ func restore_player(state: PlayerState) -> void:
 	gear_changed.emit()
 
 
+## Rolls the luck and counts the skips (SkipRules). Offline we trust that the player stands at the
+## water's edge.
+func request_skip(angle: float, power: float, from: Vector3, direction: Vector3) -> void:
+	var skips := SkipRules.skips(clampf(angle, 0.0, SkipRules.MAX_ANGLE), clampf(power, 0.0, 1.0), rng.randi_range(-1, 1))
+	var new_best := skips > player.best_skips
+	if new_best:
+		player.best_skips = skips
+	stone_skipped.emit("", "", skips, from, direction, true, new_best)
+
+
 ## Travel needs a built location and a high enough level. In development builds GameWorld can
 ## set debug_skip_unlocks for one request (Shift+E) to try locked places early.
 func request_travel(new_location_id: StringName) -> void:

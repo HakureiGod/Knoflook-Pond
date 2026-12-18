@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LocationRoom, guestIdFor, RUN_SPEED } from "../src/rooms/LocationRoom.js";
+import { LocationRoom, guestIdFor, RUN_SPEED, SKIP_COOLDOWN_MS } from "../src/rooms/LocationRoom.js";
 import { PROTOCOL_VERSION } from "../src/protocol.js";
 import { setTimeOfDay, timeOfDay } from "../src/systems/worldClock.js";
 import { JsonProgressStore } from "../src/persistence/progressStore.js";
@@ -327,4 +327,35 @@ test("poses: known ones are shown to everyone, others ignored", () => {
   assert.equal(shown.pose, "sit_log", "unknown poses are ignored");
   room.handlePose(client, { pose: "" });
   assert.equal(shown.pose, "");
+});
+
+test("skipping stones: water ahead, one throw per cooldown, the best is kept and shown to all", () => {
+  const room = makeRoom();
+  const shown: Array<[string, any]> = []; // eslint-disable-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (room as any).broadcast = (type: string, data: unknown) => shown.push([type, data]);
+  const client = fakeClient("k1");
+  join(room, client, { guestKey: key(98) });
+  const seat = room.seatOf("k1")!;
+  [seat.lastX, seat.lastZ] = [10.3, 0]; // the east shore, facing the pond (-X)
+
+  room.handleSkip(client, { angle: 20, power: 0.5, dx: 1, dz: 0 }, 10_000, 0);
+  assert.deepEqual(client.sent.at(-1), ["skip_refused", { reason: "Stand at the water's edge to skip stones." }], "land ahead");
+  room.handleSkip(client, { angle: "20", power: 0.5, dx: -1, dz: 0 }, 10_000, 0);
+  assert.equal(shown.length, 0, "a broken message is ignored");
+
+  room.handleSkip(client, { angle: 20, power: 0.5, dx: -2, dz: 0 }, 10_000, 1);
+  assert.equal(shown.length, 1);
+  const [type, data] = shown[0];
+  assert.equal(type, "skipped");
+  assert.deepEqual([data.id, data.skips, data.new_best, data.x, data.z, data.dx, data.dz], ["k1", 13, true, 10.3, 0, -1, 0]);
+  assert.equal(seat.progress.bestSkips, 13);
+  assert.equal(client.sent.at(-1)![0], "progress", "the new best is sent");
+
+  room.handleSkip(client, { angle: 20, power: 0.5, dx: -1, dz: 0 }, 10_000 + SKIP_COOLDOWN_MS - 1, 1);
+  assert.equal(shown.length, 1, "too soon");
+  room.handleSkip(client, { angle: 999, power: -3, dx: -1, dz: 0 }, 10_000 + SKIP_COOLDOWN_MS, 0);
+  assert.equal(shown.length, 2);
+  assert.deepEqual([shown[1][1].skips, shown[1][1].new_best], [0, false], "out-of-range presses are clamped: plunk");
+  assert.equal(seat.progress.bestSkips, 13);
 });

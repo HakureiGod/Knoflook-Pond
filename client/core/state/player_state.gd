@@ -15,13 +15,15 @@ var appearance: Appearance = null
 var owned_cosmetics: Array[StringName] = []
 ## Fishing gear owned and in use (rods, bobbers, bait, bag upgrades).
 var gear := GearState.new()
+## Most skips of a skipped stone so far.
+var best_skips := 0
 
 
 func to_dict() -> Dictionary:
 	return {"inventory": inventory.to_dict(), "money": money, "xp": xp, "location_id": String(location_id),
 		"appearance": appearance.to_dict() if appearance != null else null,
 		"owned_cosmetics": Array(owned_cosmetics).map(func(id: StringName) -> String: return String(id)),
-		"gear": gear.to_dict()}
+		"gear": gear.to_dict(), "best_skips": best_skips}
 
 
 ## Adds the items everyone owns from the start, and forgets owned ids that no longer exist.
@@ -39,6 +41,7 @@ static func from_dict(data: Dictionary) -> PlayerState:
 		state.inventory = Inventory.from_dict(inventory_data)
 	state.money = maxi(int(data.get("money", 0)), 0)
 	state.xp = maxi(int(data.get("xp", 0)), 0)
+	state.best_skips = maxi(int(data.get("best_skips", 0)), 0)
 	state.location_id = StringName(str(data.get("location_id", "forest_pond")))
 	state.appearance = Appearance.from_dict(data.get("appearance"))
 	state.gear = GearState.from_dict(data.get("gear"))

@@ -15,6 +15,8 @@ const GRASS_COUNT := 1600
 const REED_CLUSTERS := 26
 const LILY_PADS := 40
 const STALL_ANGLE_DEGREES := 32.0
+## Piles of flat stones for skipping (angles around the lake, 0 = the dock side).
+const STONE_PILE_ANGLES: Array[float] = [120.0, 280.0]
 
 
 func _ready() -> void:
@@ -41,6 +43,8 @@ func _ready() -> void:
 	add_dock_edge_seats()
 	for spot: Vector2 in [Vector2(4.6, 18.2), Vector2(6.4, 17.2)]:  # two logs on the shore, facing the lake
 		add_seat(Seat.Kind.LOG, spot.x, spot.y, -spot.normalized())
+	for angle_degrees: float in STONE_PILE_ANGLES:  # stones for skipping, clear of the island
+		add_stone_pile(angle_degrees, LAKE_RADIUS + 1.2)
 	add_fishing_spots([[&"east_shore", 80.0], [&"north_shore", 175.0], [&"west_shore", 255.0],
 		[&"southwest_shore", 305.0]])
 
@@ -226,5 +230,9 @@ func _add_lily_pads() -> void:
 
 
 func _near_stall(spot: Vector2) -> bool:
+	for pile_degrees: float in STONE_PILE_ANGLES:  # and the stone piles
+		var pile_angle := deg_to_rad(pile_degrees)
+		if spot.distance_to(Vector2(sin(pile_angle), cos(pile_angle)) * (LAKE_RADIUS + 1.2)) < 1.8:
+			return true
 	var angle := deg_to_rad(STALL_ANGLE_DEGREES)
 	return spot.distance_to(Vector2(sin(angle), cos(angle)) * (LAKE_RADIUS + 2.9)) < 3.5

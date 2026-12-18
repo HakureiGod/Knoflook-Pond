@@ -12556,6 +12556,2696 @@
       "zone_center": 0.42731223929052387
     }
   ],
+  "skips": [
+    {
+      "angle": 0.0,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 0.0,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 4.9,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 5.0,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 10.0,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 10.0,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 10.0,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 10.0,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 10.0,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 10.0,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 1
+    },
+    {
+      "angle": 10.0,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 2
+    },
+    {
+      "angle": 10.0,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 2
+    },
+    {
+      "angle": 10.0,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 1
+    },
+    {
+      "angle": 10.0,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 2
+    },
+    {
+      "angle": 10.0,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 3
+    },
+    {
+      "angle": 10.0,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 3
+    },
+    {
+      "angle": 10.0,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 2
+    },
+    {
+      "angle": 10.0,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 3
+    },
+    {
+      "angle": 10.0,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 4
+    },
+    {
+      "angle": 10.0,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 4
+    },
+    {
+      "angle": 10.0,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 2
+    },
+    {
+      "angle": 10.0,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 3
+    },
+    {
+      "angle": 10.0,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 4
+    },
+    {
+      "angle": 10.0,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 4
+    },
+    {
+      "angle": 10.0,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 2
+    },
+    {
+      "angle": 10.0,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 3
+    },
+    {
+      "angle": 10.0,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 4
+    },
+    {
+      "angle": 10.0,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 4
+    },
+    {
+      "angle": 10.0,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 10.0,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 1
+    },
+    {
+      "angle": 10.0,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 2
+    },
+    {
+      "angle": 10.0,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 2
+    },
+    {
+      "angle": 10.0,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 10.0,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 10.0,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 10.0,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 17.75,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 17.75,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 17.75,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 17.75,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 17.75,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 1
+    },
+    {
+      "angle": 17.75,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 2
+    },
+    {
+      "angle": 17.75,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 3
+    },
+    {
+      "angle": 17.75,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 3
+    },
+    {
+      "angle": 17.75,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 4
+    },
+    {
+      "angle": 17.75,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 5
+    },
+    {
+      "angle": 17.75,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 6
+    },
+    {
+      "angle": 17.75,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 6
+    },
+    {
+      "angle": 17.75,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 9
+    },
+    {
+      "angle": 17.75,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 10
+    },
+    {
+      "angle": 17.75,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 11
+    },
+    {
+      "angle": 17.75,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 11
+    },
+    {
+      "angle": 17.75,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 10
+    },
+    {
+      "angle": 17.75,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 11
+    },
+    {
+      "angle": 17.75,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 12
+    },
+    {
+      "angle": 17.75,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 12
+    },
+    {
+      "angle": 17.75,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 9
+    },
+    {
+      "angle": 17.75,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 10
+    },
+    {
+      "angle": 17.75,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 11
+    },
+    {
+      "angle": 17.75,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 11
+    },
+    {
+      "angle": 17.75,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 2
+    },
+    {
+      "angle": 17.75,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 3
+    },
+    {
+      "angle": 17.75,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 4
+    },
+    {
+      "angle": 17.75,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 4
+    },
+    {
+      "angle": 17.75,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 17.75,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 17.75,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 17.75,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 18.5,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 18.5,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 18.5,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 18.5,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 18.5,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 1
+    },
+    {
+      "angle": 18.5,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 2
+    },
+    {
+      "angle": 18.5,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 3
+    },
+    {
+      "angle": 18.5,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 3
+    },
+    {
+      "angle": 18.5,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 5
+    },
+    {
+      "angle": 18.5,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 6
+    },
+    {
+      "angle": 18.5,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 7
+    },
+    {
+      "angle": 18.5,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 7
+    },
+    {
+      "angle": 18.5,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 9
+    },
+    {
+      "angle": 18.5,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 10
+    },
+    {
+      "angle": 18.5,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 11
+    },
+    {
+      "angle": 18.5,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 11
+    },
+    {
+      "angle": 18.5,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 10
+    },
+    {
+      "angle": 18.5,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 11
+    },
+    {
+      "angle": 18.5,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 12
+    },
+    {
+      "angle": 18.5,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 12
+    },
+    {
+      "angle": 18.5,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 9
+    },
+    {
+      "angle": 18.5,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 10
+    },
+    {
+      "angle": 18.5,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 11
+    },
+    {
+      "angle": 18.5,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 11
+    },
+    {
+      "angle": 18.5,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 2
+    },
+    {
+      "angle": 18.5,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 3
+    },
+    {
+      "angle": 18.5,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 4
+    },
+    {
+      "angle": 18.5,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 4
+    },
+    {
+      "angle": 18.5,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 18.5,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 18.5,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 18.5,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 20.0,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 20.0,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 20.0,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 20.0,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 20.0,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 1
+    },
+    {
+      "angle": 20.0,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 2
+    },
+    {
+      "angle": 20.0,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 3
+    },
+    {
+      "angle": 20.0,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 3
+    },
+    {
+      "angle": 20.0,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 5
+    },
+    {
+      "angle": 20.0,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 6
+    },
+    {
+      "angle": 20.0,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 7
+    },
+    {
+      "angle": 20.0,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 7
+    },
+    {
+      "angle": 20.0,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 10
+    },
+    {
+      "angle": 20.0,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 11
+    },
+    {
+      "angle": 20.0,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 12
+    },
+    {
+      "angle": 20.0,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 12
+    },
+    {
+      "angle": 20.0,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 11
+    },
+    {
+      "angle": 20.0,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 12
+    },
+    {
+      "angle": 20.0,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 13
+    },
+    {
+      "angle": 20.0,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 13
+    },
+    {
+      "angle": 20.0,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 10
+    },
+    {
+      "angle": 20.0,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 11
+    },
+    {
+      "angle": 20.0,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 12
+    },
+    {
+      "angle": 20.0,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 12
+    },
+    {
+      "angle": 20.0,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 3
+    },
+    {
+      "angle": 20.0,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 4
+    },
+    {
+      "angle": 20.0,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 5
+    },
+    {
+      "angle": 20.0,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 5
+    },
+    {
+      "angle": 20.0,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 20.0,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 20.0,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 20.0,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 21.5,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 21.5,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 21.5,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 21.5,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 21.5,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 1
+    },
+    {
+      "angle": 21.5,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 2
+    },
+    {
+      "angle": 21.5,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 3
+    },
+    {
+      "angle": 21.5,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 3
+    },
+    {
+      "angle": 21.5,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 5
+    },
+    {
+      "angle": 21.5,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 6
+    },
+    {
+      "angle": 21.5,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 7
+    },
+    {
+      "angle": 21.5,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 7
+    },
+    {
+      "angle": 21.5,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 9
+    },
+    {
+      "angle": 21.5,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 10
+    },
+    {
+      "angle": 21.5,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 11
+    },
+    {
+      "angle": 21.5,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 11
+    },
+    {
+      "angle": 21.5,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 10
+    },
+    {
+      "angle": 21.5,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 11
+    },
+    {
+      "angle": 21.5,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 12
+    },
+    {
+      "angle": 21.5,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 12
+    },
+    {
+      "angle": 21.5,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 9
+    },
+    {
+      "angle": 21.5,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 10
+    },
+    {
+      "angle": 21.5,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 11
+    },
+    {
+      "angle": 21.5,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 11
+    },
+    {
+      "angle": 21.5,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 2
+    },
+    {
+      "angle": 21.5,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 3
+    },
+    {
+      "angle": 21.5,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 4
+    },
+    {
+      "angle": 21.5,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 4
+    },
+    {
+      "angle": 21.5,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 21.5,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 21.5,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 21.5,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 22.25,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 22.25,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 22.25,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 22.25,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 22.25,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 1
+    },
+    {
+      "angle": 22.25,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 2
+    },
+    {
+      "angle": 22.25,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 3
+    },
+    {
+      "angle": 22.25,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 3
+    },
+    {
+      "angle": 22.25,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 4
+    },
+    {
+      "angle": 22.25,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 5
+    },
+    {
+      "angle": 22.25,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 6
+    },
+    {
+      "angle": 22.25,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 6
+    },
+    {
+      "angle": 22.25,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 9
+    },
+    {
+      "angle": 22.25,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 10
+    },
+    {
+      "angle": 22.25,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 11
+    },
+    {
+      "angle": 22.25,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 11
+    },
+    {
+      "angle": 22.25,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 10
+    },
+    {
+      "angle": 22.25,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 11
+    },
+    {
+      "angle": 22.25,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 12
+    },
+    {
+      "angle": 22.25,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 12
+    },
+    {
+      "angle": 22.25,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 9
+    },
+    {
+      "angle": 22.25,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 10
+    },
+    {
+      "angle": 22.25,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 11
+    },
+    {
+      "angle": 22.25,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 11
+    },
+    {
+      "angle": 22.25,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 2
+    },
+    {
+      "angle": 22.25,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 3
+    },
+    {
+      "angle": 22.25,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 4
+    },
+    {
+      "angle": 22.25,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 4
+    },
+    {
+      "angle": 22.25,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 22.25,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 22.25,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 22.25,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 25.0,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 25.0,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 25.0,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 25.0,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 25.0,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 25.0,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 1
+    },
+    {
+      "angle": 25.0,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 2
+    },
+    {
+      "angle": 25.0,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 2
+    },
+    {
+      "angle": 25.0,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 3
+    },
+    {
+      "angle": 25.0,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 4
+    },
+    {
+      "angle": 25.0,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 5
+    },
+    {
+      "angle": 25.0,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 5
+    },
+    {
+      "angle": 25.0,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 4
+    },
+    {
+      "angle": 25.0,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 5
+    },
+    {
+      "angle": 25.0,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 6
+    },
+    {
+      "angle": 25.0,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 6
+    },
+    {
+      "angle": 25.0,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 5
+    },
+    {
+      "angle": 25.0,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 6
+    },
+    {
+      "angle": 25.0,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 7
+    },
+    {
+      "angle": 25.0,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 7
+    },
+    {
+      "angle": 25.0,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 4
+    },
+    {
+      "angle": 25.0,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 5
+    },
+    {
+      "angle": 25.0,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 6
+    },
+    {
+      "angle": 25.0,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 6
+    },
+    {
+      "angle": 25.0,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 1
+    },
+    {
+      "angle": 25.0,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 2
+    },
+    {
+      "angle": 25.0,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 3
+    },
+    {
+      "angle": 25.0,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 3
+    },
+    {
+      "angle": 25.0,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 25.0,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 25.0,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 25.0,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 34.9,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 34.9,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 1
+    },
+    {
+      "angle": 35.0,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 35.0,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 40.0,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": -1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 0,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 1,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 5,
+      "power": 0.0,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": -1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 0,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 1,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 5,
+      "power": 0.1,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": -1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 0,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 1,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 5,
+      "power": 0.35,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": -1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 0,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 1,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 5,
+      "power": 0.425,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": -1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 0,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 1,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 5,
+      "power": 0.5,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": -1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 0,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 1,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 5,
+      "power": 0.575,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": -1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 0,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 1,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 5,
+      "power": 0.8,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": -1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 0,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 1,
+      "power": 1.0,
+      "skips": 0
+    },
+    {
+      "angle": 45.0,
+      "luck": 5,
+      "power": 1.0,
+      "skips": 0
+    }
+  ],
   "travel": [
     {
       "location": "forest_pond",

@@ -49,6 +49,11 @@ signal buy_refused(reason: String)
 signal gear_changed()
 ## The weather changed (clear, cloudy, rain or fog).
 signal weather_changed(weather: StringName)
+## Someone skipped a stone (our own throws too, `is_self`): from where (feet), which way (flat),
+## how many skips (0 = plunk), and whether it beat their best (read ours from `player.best_skips`).
+signal stone_skipped(id: String, player_name: String, skips: int, from: Vector3, direction: Vector3, is_self: bool, new_best: bool)
+## A skip was refused (online: not at the water's edge), with a reason to show.
+signal skip_refused(reason: String)
 
 ## The world's time of day. Offline it runs on this device; online the server sets it.
 var clock := WorldClock.new()
@@ -146,6 +151,12 @@ func request_buy(_item_id: StringName) -> void:
 ## "" bait = none). Answered with gear_changed.
 func request_equip(_kind: StringName, _item_id: StringName) -> void:
 	_not_implemented("request_equip")
+
+
+## Skips a stone from `from` (the player's feet) towards `direction`, with the minigame's two
+## presses: `angle` in degrees (0 to 45) and `power` (0 to 1). Answered with stone_skipped.
+func request_skip(_angle: float, _power: float, _from: Vector3, _direction: Vector3) -> void:
+	_not_implemented("request_skip")
 
 
 ## Move to another location. Answered with travel_completed or travel_refused.

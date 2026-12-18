@@ -12,7 +12,7 @@ import { checkName } from "../players/names.js";
 import { timeOfDay, weatherNow } from "../systems/worldClock.js";
 import { content } from "../content/shared.js";
 import { checkAppearance, type Appearance } from "../content/definitions.js";
-import { areaAt, isInBounds, type Layout } from "../content/layouts.js";
+import { areaAt, isInBounds, isWater, type Layout } from "../content/layouts.js";
 import { FishingSystem, type FishingHost } from "../systems/fishing.js";
 import { PlayerProgress } from "../players/progress.js";
 import { JsonProgressStore, SAVE_VERSION, type ProgressStore } from "../persistence/progressStore.js";
@@ -21,6 +21,7 @@ import { refusalReason } from "../rules/travelRules.js";
 import { buyRefusal, wearsOnlyOwned } from "../rules/cosmeticRules.js";
 import { bagCapacity, buyRefusal as gearBuyRefusal, canUse } from "../rules/gearRules.js";
 import { ChatLimiter } from "../systems/chat.js";
+import { MAX_ANGLE, skipCount } from "../rules/skipRules.js";
 
 /** The game's running speed (client/features/player/player.gd RUN_SPEED), in m/s. */
 export const RUN_SPEED = 6.5;
@@ -60,6 +61,10 @@ const chatLimiter = new ChatLimiter();
 /** Poses a player may show (client/features/social/poses.gd Poses.ALL); "" = standing. */
 export const POSES = ["", "wave", "cheer", "dance", "nap", "sit_log", "sit_bench", "sit_edge"];
 
+/** Skipping stones: one throw per player this often, and the water must start this far ahead. */
+export const SKIP_COOLDOWN_MS = 1500;
+export const SKIP_REACH = 2.5;
+
 /** Most fish one sale may name (more than any bag holds). */
 const MAX_SELL_COUNT = 200;
 
@@ -73,6 +78,14 @@ interface Seat {
   lastY: number;
   lastZ: number;
   lastMoveAt: number;
+  lastSkipAt: number;
+}
+
+export interface SkipData {
+  angle?: unknown;
+  power?: unknown;
+  dx?: unknown;
+  dz?: unknown;
 }
 
 export interface JoinOptions {
@@ -142,6 +155,9 @@ export class LocationRoom extends Room {
     },
     [Msg.pose]: (client: Client, data: { pose?: unknown }) => {
       this.handlePose(client, data);
+    },
+    [Msg.skip]: (client: Client, data: SkipData) => {
+      this.handleSkip(client, data);
     },
   };
 
@@ -239,7 +255,7 @@ export class LocationRoom extends Room {
     this.state.players.set(client.sessionId, player);
     this.seats.set(client.sessionId, {
       guestId, name: player.name, progress, roundTripMs: DEFAULT_ROUND_TRIP_MS, measured: false,
-      lastX: player.x, lastY: player.y, lastZ: player.z, lastMoveAt: Date.now(),
+      lastX: player.x, lastY: player.y, lastZ: player.z, lastMoveAt: Date.now(), lastSkipAt: 0,
     });
     client.send(Msg.progress, this.seats.get(client.sessionId)!.progress.toMessage());
     console.log(`${player.name} joined ${this.locationId} (${this.state.players.size} here)`);
@@ -422,6 +438,36 @@ export class LocationRoom extends Room {
     const player = this.state.players.get(client.sessionId);
     const pose = data?.pose;
     if (player && typeof pose === "string" && POSES.includes(pose)) player.pose = pose;
+  }
+
+  /** `skip` message: a stone thrown from where the player stands, in direction (dx, dz), with the
+   *  two presses of the skipping minigame (angle in degrees, throw 0..1). The server rolls the luck,
+   *  counts the skips (SkipRules), keeps the player's best and shows the throw to everyone. */
+  handleSkip(client: Client, data: SkipData, now = Date.now(), luck = Math.floor(Math.random() * 3) - 1): void {
+    const seat = this.seats.get(client.sessionId);
+    if (!seat) return;
+    const { angle, power, dx, dz } = data ?? {};
+    if (![angle, power, dx, dz].every((v) => typeof v === "number" && Number.isFinite(v))) return;
+    const length = Math.hypot(dx as number, dz as number);
+    if (length < 0.01 || now - seat.lastSkipAt < SKIP_COOLDOWN_MS) return;
+    const ux = (dx as number) / length;
+    const uz = (dz as number) / length;
+    if (!isWater(this.layout, seat.lastX + ux * SKIP_REACH, seat.lastZ + uz * SKIP_REACH)) {
+      client.send(Msg.skipRefused, { reason: "Stand at the water's edge to skip stones." });
+      return;
+    }
+    seat.lastSkipAt = now;
+    const skips = skipCount(Math.min(Math.max(angle as number, 0), MAX_ANGLE), Math.min(Math.max(power as number, 0), 1), luck);
+    const newBest = skips > seat.progress.bestSkips;
+    if (newBest) {
+      seat.progress.bestSkips = skips;
+      this.saveProgress(client.sessionId);
+      client.send(Msg.progress, seat.progress.toMessage());
+    }
+    this.broadcast(Msg.skipped, {
+      id: client.sessionId, name: seat.name, skips, new_best: newBest,
+      x: seat.lastX, y: seat.lastY, z: seat.lastZ, dx: ux, dz: uz,
+    });
   }
 
   /** `equip` message: use an owned rod or bobber, or a bait the player has ("" bait = none). */

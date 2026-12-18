@@ -22,6 +22,7 @@ export interface SavedProgress {
   appearance?: Appearance | null;
   owned?: string[];
   gear?: unknown;
+  bestSkips?: number;
 }
 
 export class PlayerProgress {
@@ -35,6 +36,8 @@ export class PlayerProgress {
   owned: string[] = [];
   /** Fishing gear owned and in use (rods, bobbers, bait, bag upgrades). */
   gear: Gear = { owned: [], bait: {}, rod: "", bobber: "", baitInUse: "" };
+  /** Most skips of a skipped stone so far. */
+  bestSkips = 0;
 
   constructor(public capacity: number) {}
 
@@ -78,6 +81,7 @@ export class PlayerProgress {
       appearance: this.appearance ? { ...this.appearance } : null,
       owned: [...this.owned],
       gear: gearToData(this.gear),
+      bestSkips: this.bestSkips,
     };
   }
 
@@ -99,6 +103,7 @@ export class PlayerProgress {
     progress.nextUid = Math.max(count(saved.nextUid), Math.max(0, ...seen) + 1, 1);
     progress.appearance = saved.appearance ? checkAppearance(saved.appearance) : null;
     progress.gear = gearFromData(saved.gear);
+    progress.bestSkips = count(saved.bestSkips);
     for (const id of Array.isArray(saved.owned) ? saved.owned : []) {
       if (typeof id === "string" && !progress.owned.includes(id)) progress.owned.push(id);
     }
@@ -113,6 +118,7 @@ export class PlayerProgress {
       appearance: this.appearance,
       owned_cosmetics: [...this.owned],
       gear: gearToData(this.gear),
+      best_skips: this.bestSkips,
       inventory: {
         capacity: this.capacity,
         next_uid: this.nextUid,
