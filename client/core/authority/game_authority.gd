@@ -18,10 +18,20 @@ signal inventory_changed()
 ## The player's money changed.
 signal wallet_changed(money: int)
 
+## The world's time of day. Offline it runs on this device; online the server sets it.
+var clock := WorldClock.new()
+## The location the player is in (set by request_travel).
+var location_id: StringName = &""
+
 
 ## Start fishing at a spot with a bait.
 func request_cast(_spot_id: StringName, _bait_id: StringName) -> void:
 	_not_implemented("request_cast")
+
+
+## The player reeled in before anything was caught; forget the cast.
+func cancel_cast() -> void:
+	_not_implemented("cancel_cast")
 
 
 ## The player reacted to a bite after `reaction_ms` milliseconds.

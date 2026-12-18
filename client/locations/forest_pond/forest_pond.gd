@@ -25,6 +25,8 @@ const EDGE_SEGMENTS := 72
 const CAMERA_ONLY_LAYER := 2
 ## Physics layer 3 ("water"): marks the water surface for bobbers. Bit value 4.
 const WATER_LAYER_BIT := 4
+## Physics layer 4 ("player_blockers"): invisible walls that stop the player but not the camera.
+const PLAYER_BLOCKER_LAYER_BIT := 8
 
 const WATER_SHADER: Shader = preload("res://assets/shaders/water.gdshader")
 const DAY_NIGHT_CYCLE_SCENE: PackedScene = preload("res://features/environment/day_night_cycle.tscn")
@@ -266,6 +268,8 @@ func _add_pier() -> void:
 func _add_shore_edge() -> void:
 	var edge := StaticBody3D.new()
 	edge.name = "ShoreEdge"
+	edge.collision_layer = PLAYER_BLOCKER_LAYER_BIT
+	edge.collision_mask = 0
 	add_child(edge)
 	var radius: float = POND_RADIUS + 0.6
 	var segment_length: float = TAU * radius / EDGE_SEGMENTS * 1.05

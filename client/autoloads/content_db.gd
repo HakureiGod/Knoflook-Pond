@@ -6,6 +6,7 @@ extends Node
 
 const FISH_PATH := "res://data/fish.json"
 const LOCATIONS_PATH := "res://data/locations.json"
+const FISHING_PATH := "res://data/fishing.json"
 const PLACEHOLDER_SPRITE_PATH := "res://assets/fish_sprites/_placeholder.png"
 
 ## Problems that make the data unusable. Empty means everything loaded fine.
@@ -15,6 +16,7 @@ var warnings: PackedStringArray = []
 
 var _fish: Dictionary[StringName, FishDef] = {}
 var _locations: Dictionary[StringName, LocationDef] = {}
+var _fishing_settings := FishingSettings.new()
 
 
 func _ready() -> void:
@@ -38,6 +40,8 @@ func load_all() -> void:
 		if fish_def != null:
 			_add_unique(_fish, fish_def.id, fish_def, "fish")
 
+	_fishing_settings = FishingSettings.from_dict(_read_dict(FISHING_PATH), errors)
+
 	_check_cross_references()
 
 	for problem: String in errors:
@@ -58,6 +62,10 @@ func all_fish() -> Array[FishDef]:
 
 func fish_in_location(location_id: StringName) -> Array[FishDef]:
 	return all_fish().filter(func(f: FishDef) -> bool: return location_id in f.locations)
+
+
+func fishing_settings() -> FishingSettings:
+	return _fishing_settings
 
 
 func location(id: StringName) -> LocationDef:
@@ -103,6 +111,17 @@ func _read_list(path: String, key: String) -> Array:
 		errors.append("%s is not valid JSON with a '%s' list." % [path, key])
 		return []
 	return parsed[key]
+
+
+func _read_dict(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		errors.append("Missing data file %s." % path)
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		errors.append("%s is not valid JSON." % path)
+		return {}
+	return parsed
 
 
 func _add_unique(target: Dictionary, id: StringName, value: Variant, kind: String) -> void:

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "_note": "Fishing tuning values, shared with the server. Change numbers here, not in code.",
+  "rarity_weights": { "common": 60, "uncommon": 28, "rare": 10, "legendary": 2 },
+  "bite_delay_seconds": { "min": 3.0, "max": 9.0 },
+  "reaction_window_ms": 1000,
+  "condition_hours": {
+    "dawn": { "from": 5.0, "to": 7.5 },
+    "dusk": { "from": 18.0, "to": 20.5 },
+    "night": { "from": 20.5, "to": 5.0 }
+  }
+}

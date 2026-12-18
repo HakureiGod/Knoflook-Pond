@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.3-alpha**, Milestone 0 (foundation). Nothing is playable yet.
+Status: **0.0.10-alpha**, Milestone 2 (fishing loop) in progress.
 
 ## What's in this repository
 
@@ -28,6 +28,16 @@ Status: **0.0.3-alpha**, Milestone 0 (foundation). Nothing is playable yet.
 
 You should see the boot screen listing how many fish and locations were loaded.
 If the game data has a mistake, the boot screen shows it in red and the Output panel lists every problem.
+
+## Running the tests
+
+From the `client` folder (with Godot on your PATH, or the full path to the Godot executable):
+
+```
+godot --headless --path . -s res://tests/run_tests.gd
+```
+
+It prints how many tests ran and lists any failures. Tests live in `client/tests/test_*.gd`.
 
 ## Key ideas (short version)
 

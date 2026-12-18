@@ -23,9 +23,12 @@ Read this before writing code. It is short on purpose.
 
 | Layer | Name | Used for |
 | --- | --- | --- |
-| 1 | world | Everything solid: ground, trees, rocks, buildings, invisible edges |
+| 1 | world | Everything solid: ground, trees, rocks, buildings |
 | 2 | camera_only | Shapes only the camera bumps into, such as tree crowns |
 | 3 | water | Areas marking water surfaces (where a bobber can land); not solid |
+| 4 | player_blockers | Invisible walls that stop the player but not the camera (shorelines, pier railings) |
+
+The player collides with layers 1 and 4 (mask 9); the camera with layers 1 and 2 (mask 3).
 
 ## GDScript style
 

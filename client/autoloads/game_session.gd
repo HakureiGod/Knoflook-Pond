@@ -4,11 +4,8 @@ extends Node
 ## Features send intents through GameSession.authority and listen to its signals.
 ## Switching between offline and online play means swapping the authority here.
 
-var authority: GameAuthority
-
-
-func _ready() -> void:
-	authority = LocalAuthority.new()
+## Created right away (not in _ready), so it exists before any scene asks for it.
+var authority: GameAuthority = LocalAuthority.new()
 
 
 ## True while playing online (a NetworkAuthority is active). Always false until Milestone 4.

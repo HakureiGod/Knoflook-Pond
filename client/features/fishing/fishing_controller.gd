@@ -6,8 +6,10 @@ extends Node3D
 ## release to throw the bobber 3 to 11 m. A line runs from the rod tip to the bobber. Moving
 ## or pressing cast again reels in. While the line is out, the player can't walk.
 ##
-## Milestone 2, step 1: the bobber floats until reeled in. In step 3 this controller asks
-## GameSession.authority what happens (request_cast) and shows the bite it decides.
+## Once the bobber is in the water, GameSession.authority decides what happens (request_cast).
+## This controller only shows it: the bobber dips with a "!" when a fish bites, and pressing
+## cast in time asks the authority to hook it (submit_hook). Results appear as short messages
+## through EventBus.toast_requested.
 
 ## Text for the on-screen hint ("" hides it).
 signal prompt_changed(text: String)
@@ -18,7 +20,7 @@ signal cast_landed(spot_id: StringName)
 ## True from the start of charging a cast until the line is reeled back in.
 signal fishing_changed(is_fishing: bool)
 
-enum State { IDLE, CHARGING, CASTING, WAITING, REELING }
+enum State { IDLE, CHARGING, CASTING, WAITING, BITE, REELING }
 
 const MIN_DISTANCE := 3.0
 const MAX_DISTANCE := 11.0
@@ -47,6 +49,7 @@ var _bobber: Bobber
 var _line_mesh := ImmediateMesh.new()
 var _line: MeshInstance3D
 var _prompt := ""
+var _bite_shown_ms := 0
 
 
 ## Call once after the player is in the scene.
@@ -60,6 +63,10 @@ func setup(player: Player) -> void:
 	_line.material_override = LowPoly.glow_material(Color("e8e2d0"))
 	_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_line)
+	var authority := GameSession.authority
+	authority.bite_started.connect(_on_bite_started)
+	authority.bite_missed.connect(_on_bite_missed)
+	authority.catch_resolved.connect(_on_catch_resolved)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -72,6 +79,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					_start_charging()
 			State.CASTING, State.WAITING:
 				reel_in()
+			State.BITE:
+				GameSession.authority.submit_hook(Time.get_ticks_msec() - _bite_shown_ms)
 	elif event.is_action_released("cast") and state == State.CHARGING:
 		_throw()
 
@@ -87,7 +96,7 @@ func _physics_process(delta: float) -> void:
 			_charge = minf(_charge + delta / CHARGE_TIME, 1.0)
 			_player.face_direction(_camera_forward())
 			charge_changed.emit(_charge)
-		State.CASTING, State.WAITING:
+		State.CASTING, State.WAITING, State.BITE:
 			if _wants_to_move():
 				reel_in()
 	_draw_line()
@@ -95,6 +104,8 @@ func _physics_process(delta: float) -> void:
 
 ## Pulls the bobber back to the rod and ends fishing.
 func reel_in() -> void:
+	if state == State.WAITING or state == State.BITE:
+		GameSession.authority.cancel_cast()
 	if _bobber == null:
 		_finish()
 		return
@@ -132,13 +143,45 @@ func _on_bobber_landed(in_water: bool) -> void:
 		return
 	if in_water:
 		state = State.WAITING
-		_set_prompt("Press %s to reel in" % _cast_control_name())
+		_set_prompt("Waiting for a bite... (%s to reel in)" % _cast_control_name())
 		cast_landed.emit(_cast_spot_id)
+		GameSession.authority.request_cast(_cast_spot_id, &"worm")
 	else:
-		_set_prompt("Landed on the shore")
+		EventBus.toast_requested.emit("Landed on the shore")
 		await get_tree().create_timer(SHORE_PAUSE).timeout
 		if state == State.CASTING:
 			reel_in()
+
+
+func _on_bite_started(_bite: BiteInfo) -> void:
+	if state != State.WAITING:
+		return
+	state = State.BITE
+	_bite_shown_ms = Time.get_ticks_msec()
+	_bobber.start_bite()
+	_set_prompt("A bite! Press %s now!" % _cast_control_name())
+
+
+func _on_bite_missed() -> void:
+	if state != State.BITE:
+		return
+	state = State.WAITING
+	_bobber.end_bite()
+	_set_prompt("Waiting for a bite... (%s to reel in)" % _cast_control_name())
+	EventBus.toast_requested.emit("It got away!")
+
+
+func _on_catch_resolved(result: CatchResult) -> void:
+	if state != State.BITE:
+		return
+	_bobber.end_bite()
+	if result.landed:
+		var fish_def := ContentDB.fish(result.fish_id)
+		var fish_name := fish_def.display_name if fish_def != null else String(result.fish_id)
+		EventBus.toast_requested.emit("You caught a %s! (%.2f kg)" % [fish_name, result.weight_kg])
+	else:
+		EventBus.toast_requested.emit("It got away!")
+	reel_in()
 
 
 func _on_bobber_returned() -> void:

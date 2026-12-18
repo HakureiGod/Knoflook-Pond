@@ -34,6 +34,7 @@ radial_segments = 6
 rings = 0
 
 [node name="Player" type="CharacterBody3D"]
+collision_mask = 9
 floor_snap_length = 0.3
 script = ExtResource("1_player")
 

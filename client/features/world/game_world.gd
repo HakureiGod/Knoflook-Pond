@@ -19,16 +19,23 @@ const DEBUG_FAST_TIME := 120.0
 @onready var _touch_controls: TouchControls = %TouchControls
 @onready var _prompt_label: Label = %PromptLabel
 @onready var _charge_bar: ProgressBar = %ChargeBar
+@onready var _message_label: Label = %MessageLabel
+
+## Seconds a message stays fully visible before fading out.
+const MESSAGE_SECONDS := 2.5
+var _message_tween: Tween
 
 var player: Player
 var camera: FollowCamera
 var fishing: FishingController
-var clock := WorldClock.new()
+var clock: WorldClock
 var _day_night: DayNightCycle
 
 
 func _ready() -> void:
 	_back_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(BOOT_SCENE))
+	EventBus.toast_requested.connect(_show_message)
+	clock = GameSession.authority.clock
 	load_location(location_id)
 
 
@@ -47,6 +54,7 @@ func load_location(id: StringName) -> void:
 		push_error("GameWorld: location '%s' is unknown or has no scene." % id)
 		return
 	var location: Node3D = (load(location_def.scene_path) as PackedScene).instantiate()
+	GameSession.authority.request_travel(id)
 	_pixels.add_world(location)
 	_location_label.text = location_def.display_name
 	_day_night = location.get_node_or_null("DayNightCycle") as DayNightCycle
@@ -76,3 +84,13 @@ func load_location(id: StringName) -> void:
 func _on_charge_changed(amount: float) -> void:
 	_charge_bar.visible = amount >= 0.0
 	_charge_bar.value = maxf(amount, 0.0)
+
+
+func _show_message(text: String) -> void:
+	_message_label.text = text
+	_message_label.modulate.a = 1.0
+	if _message_tween != null:
+		_message_tween.kill()
+	_message_tween = create_tween()
+	_message_tween.tween_interval(MESSAGE_SECONDS)
+	_message_tween.tween_property(_message_label, "modulate:a", 0.0, 0.6)
