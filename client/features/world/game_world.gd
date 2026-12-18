@@ -23,6 +23,7 @@ const DEBUG_FAST_TIME := 120.0
 @onready var _clock_label: Label = %ClockLabel
 @onready var _back_button: Button = %BackButton
 @onready var _bag_button: Button = %BagButton
+@onready var _character_button: Button = %CharacterButton
 @onready var _coins_label: Label = %CoinsLabel
 @onready var _level_label: Label = %LevelLabel
 @onready var _xp_bar: ProgressBar = %XpBar
@@ -43,6 +44,7 @@ var reel_minigame: ReelMinigame
 var catch_card: CatchCard
 var bag_screen: BagScreen
 var chat_box: ChatBox
+var character_creator: CharacterCreator
 var sell_screen: SellScreen
 var interaction: InteractionController
 var presence: OnlinePresence
@@ -80,24 +82,31 @@ func _ready() -> void:
 	chat_box = ChatBox.new()
 	chat_box.name = "ChatBox"
 	add_child(chat_box)
-	chat_box.can_open = func() -> bool: return not bag_screen.visible and not sell_screen.visible
+	chat_box.can_open = func() -> bool:
+		return not bag_screen.visible and not sell_screen.visible and not character_creator.visible
 	chat_box.typing_changed.connect(_on_typing_changed)
 	bag_screen = BagScreen.new()
 	bag_screen.name = "BagScreen"
 	add_child(bag_screen)
 	sell_screen = SellScreen.new()
 	sell_screen.name = "SellScreen"
-	add_child(sell_screen)  # menus last, so they cover everything while open
+	add_child(sell_screen)
+	character_creator = CharacterCreator.new()
+	character_creator.name = "CharacterCreator"
+	add_child(character_creator)  # menus last, so they cover everything while open
+	_character_button.pressed.connect(func() -> void:
+		if not character_creator.visible:
+			character_creator.open(GameSession.authority.player.appearance))
+	character_creator.open_changed.connect(_on_menu_open_changed)
+	authority.appearance_changed.connect(func() -> void:
+		if player != null:
+			player.apply_appearance(GameSession.authority.player.appearance))
 	_bag_button.pressed.connect(bag_screen.toggle)
 	# Menus pause fishing and walking while open (they look up the current location's nodes).
 	bag_screen.visibility_changed.connect(func() -> void:
 		if fishing != null:
 			fishing.input_blocked = bag_screen.visible)
-	sell_screen.open_changed.connect(func(is_open: bool) -> void:
-		if player != null:
-			player.movement_locked = is_open
-		if fishing != null:
-			fishing.input_blocked = is_open)
+	sell_screen.open_changed.connect(_on_menu_open_changed)
 	reel_minigame.finished.connect(func(summary: ReelSummary) -> void:
 		if fishing != null:
 			fishing.finish_reel(summary))
@@ -164,6 +173,7 @@ func load_location(id: StringName) -> void:
 		# (well within the server's movement check).
 		player.position += Vector3(randf_range(-0.8, 0.8), 0.0, randf_range(-0.4, 0.4))
 	_location.add_child(player)
+	player.apply_appearance(GameSession.authority.player.appearance)
 
 	camera = CAMERA_SCENE.instantiate()
 	camera.target = player
@@ -206,6 +216,14 @@ func load_location(id: StringName) -> void:
 		if _location.is_ancestor_of(node):
 			var signpost := node as Signpost
 			signpost.interaction.interacted.connect(_travel_from_signpost.bind(signpost.destination_id))
+
+
+## A full-screen menu (sell screen, character creator) opened or closed: pause walking and fishing.
+func _on_menu_open_changed(is_open: bool) -> void:
+	if player != null:
+		player.movement_locked = is_open
+	if fishing != null:
+		fishing.input_blocked = is_open
 
 
 func _unload_location() -> void:
@@ -267,6 +285,8 @@ func _on_travel_completed(id: StringName) -> void:
 		return
 	if _location == null:
 		load_location(id)  # the first location at start: no fade
+		if GameSession.authority.player.appearance == null:
+			character_creator.open(null)  # first time: make a character
 		return
 	if _fade_tween != null:
 		_fade_tween.kill()

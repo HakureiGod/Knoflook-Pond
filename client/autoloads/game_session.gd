@@ -24,6 +24,7 @@ func _ready() -> void:
 	local.wallet_changed.connect(func(_money: int) -> void: request_save())
 	local.xp_changed.connect(func(_xp: int) -> void: request_save())
 	local.travel_completed.connect(func(_id: StringName) -> void: request_save())
+	local.appearance_changed.connect(request_save)
 
 
 func _notification(what: int) -> void:

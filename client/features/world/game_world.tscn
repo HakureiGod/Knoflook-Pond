@@ -55,6 +55,14 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 20
 text = "Bag"
 
+[node name="CharacterButton" type="Button" parent="Hud/Layout/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 48)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Character"
+
 [node name="LocationLabel" type="Label" parent="Hud/Layout/TopBar"]
 unique_name_in_owner = true
 layout_mode = 2

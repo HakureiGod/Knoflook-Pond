@@ -1,0 +1,21 @@
+{
+  "_note": "Character types and colours. 'body' and 'accent' on a type are the colours picked when a player chooses it (indexes into the palettes below); players can change them.",
+  "species": [
+    { "id": "human",  "name": "Human",       "body": 0,  "accent": 3 },
+    { "id": "garlic", "name": "Garlic folk", "body": 4,  "accent": 8 },
+    { "id": "cat",    "name": "Cat",         "body": 11, "accent": 4 },
+    { "id": "frog",   "name": "Frog",        "body": 9,  "accent": 7 },
+    { "id": "fox",    "name": "Fox",         "body": 7,  "accent": 0 },
+    { "id": "dog",    "name": "Dog",         "body": 1,  "accent": 2 },
+    { "id": "wolf",   "name": "Wolf",        "body": 12, "accent": 5 },
+    { "id": "bird",   "name": "Bird",        "body": 10, "accent": 6 }
+  ],
+  "body_colors": [
+    "#f2d3b1", "#d9a07a", "#a8714f", "#6b4a35", "#f2ede0", "#e7d9b0",
+    "#f2cc8f", "#e0823d", "#c0504d", "#7fb069", "#6d9dc5", "#8d8d93", "#5f6470", "#b388eb"
+  ],
+  "accent_colors": [
+    "#fff8ee", "#2f2a28", "#7a4a2a", "#3b2a20", "#f2a8b8", "#e8e4dc",
+    "#f0a030", "#f2e6a0", "#5fa04a", "#d84a3a", "#4a7ab8", "#8a5ac8"
+  ]
+}

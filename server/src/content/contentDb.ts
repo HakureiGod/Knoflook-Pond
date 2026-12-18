@@ -6,8 +6,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  type FishDef, type FishingSettings, type LocationDef,
-  isBuilt, parseFish, parseFishingSettings, parseLocation,
+  type CharacterOptions, type FishDef, type FishingSettings, type LocationDef,
+  isBuilt, parseCharacterOptions, parseFish, parseFishingSettings, parseLocation,
 } from "./definitions.js";
 import { type Layout, loadLayout } from "./layouts.js";
 
@@ -20,6 +20,7 @@ export class ContentDb {
   /** Layouts of the built locations (client/data/layouts/). */
   readonly layouts = new Map<string, Layout>();
   settings!: FishingSettings;
+  characters!: CharacterOptions;
 
   constructor(readonly dataDir: string = process.env.KP_DATA_DIR ?? DEFAULT_DATA_DIR) {
     this.load();
@@ -39,6 +40,7 @@ export class ContentDb {
       if (fish) this.addUnique(this.fish, fish.id, fish, "fish");
     }
     this.settings = parseFishingSettings(this.readJson("fishing.json"), this.errors);
+    this.characters = parseCharacterOptions(this.readJson("characters.json"), this.errors);
     for (const location of this.locations.values()) {
       if (!isBuilt(location)) continue;
       try {

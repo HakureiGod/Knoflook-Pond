@@ -7,6 +7,7 @@ extends Node
 const FISH_PATH := "res://data/fish.json"
 const LOCATIONS_PATH := "res://data/locations.json"
 const FISHING_PATH := "res://data/fishing.json"
+const CHARACTERS_PATH := "res://data/characters.json"
 const PLACEHOLDER_SPRITE_PATH := "res://assets/fish_sprites/_placeholder.png"
 
 ## Problems that make the data unusable. Empty means everything loaded fine.
@@ -17,6 +18,7 @@ var warnings: PackedStringArray = []
 var _fish: Dictionary[StringName, FishDef] = {}
 var _locations: Dictionary[StringName, LocationDef] = {}
 var _fishing_settings := FishingSettings.new()
+var _character_options := CharacterOptions.new()
 
 
 ## Loads in _init (not _ready) so the data is there before later autoloads, like GameSession,
@@ -43,6 +45,7 @@ func load_all() -> void:
 			_add_unique(_fish, fish_def.id, fish_def, "fish")
 
 	_fishing_settings = FishingSettings.from_dict(_read_dict(FISHING_PATH), errors)
+	_character_options = CharacterOptions.from_dict(_read_dict(CHARACTERS_PATH), errors)
 
 	_check_cross_references()
 
@@ -68,6 +71,10 @@ func fish_in_location(location_id: StringName) -> Array[FishDef]:
 
 func fishing_settings() -> FishingSettings:
 	return _fishing_settings
+
+
+func character_options() -> CharacterOptions:
+	return _character_options
 
 
 func location(id: StringName) -> LocationDef:

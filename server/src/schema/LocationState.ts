@@ -11,8 +11,10 @@ export class PlayerSchema extends Schema {
   @type("number") z = 0;
   /** Facing, in radians (Godot's rotation.y of the player's visual). */
   @type("number") yaw = 0;
-  /** Index into the game's palette of player colours. */
-  @type("uint8") color = 0;
+  /** Their character: a type from data/characters.json and two palette colours. */
+  @type("string") species = "human";
+  @type("uint8") body = 0;
+  @type("uint8") accent = 0;
   /** 0 not fishing, 1 bobber out, 2 a fish is biting, 3 reeling one in (FishingState). */
   @type("uint8") fishing = 0;
   /** Where the bobber is, while fishing. */

@@ -19,6 +19,8 @@ signal catch_resolved(result: CatchResult)
 signal inventory_changed()
 ## The player's money changed.
 signal wallet_changed(money: int)
+## The player's character changed (read `player.appearance`).
+signal appearance_changed()
 ## The player's total XP changed (read the level with ProgressionRules.level_info).
 signal xp_changed(total_xp: int)
 ## The player moved to another location (GameWorld loads it).
@@ -65,6 +67,11 @@ func online_status() -> String:
 ## Lets a scene that loads after joining catch up on players who were already there.
 func other_players() -> Dictionary:
 	return {}
+
+
+## Sets the player's character (checked against data/characters.json).
+func request_appearance(_appearance: Appearance) -> void:
+	pass
 
 
 ## Online only: says something in the room's chat (the server checks it first).

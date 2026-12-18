@@ -1,5 +1,7 @@
 // What an online player owns and has earned: their bag, coins and XP, like the game's PlayerState
-// and Inventory. Saved per player by persistence/progressStore.ts.
+// and Inventory, plus their character. Saved per player by persistence/progressStore.ts.
+
+import type { Appearance } from "../content/definitions.js";
 
 export interface CaughtFish {
   uid: number;
@@ -16,6 +18,7 @@ export interface SavedProgress {
   xp: number;
   money: number;
   bag: CaughtFish[];
+  appearance?: Appearance | null;
 }
 
 export class PlayerProgress {
@@ -23,6 +26,8 @@ export class PlayerProgress {
   nextUid = 1;
   xp = 0;
   money = 0;
+  /** The player's character; null until they make one (the game then opens the creator). */
+  appearance: Appearance | null = null;
 
   constructor(public capacity: number) {}
 
@@ -47,12 +52,16 @@ export class PlayerProgress {
   }
 
   toSave(): SavedProgress {
-    return { capacity: this.capacity, nextUid: this.nextUid, xp: this.xp, money: this.money, bag: this.bag.map((f) => ({ ...f })) };
+    return {
+      capacity: this.capacity, nextUid: this.nextUid, xp: this.xp, money: this.money, bag: this.bag.map((f) => ({ ...f })),
+      appearance: this.appearance ? { ...this.appearance } : null,
+    };
   }
 
   /** Rebuilds progress from a save, skipping broken or duplicate fish. The bag is never smaller
    *  than `minCapacity` (the starting size in the data). */
-  static fromSave(saved: Partial<SavedProgress>, minCapacity: number, isKnownFish: (id: string) => boolean): PlayerProgress {
+  static fromSave(saved: Partial<SavedProgress>, minCapacity: number, isKnownFish: (id: string) => boolean,
+    checkAppearance: (value: unknown) => Appearance | null = () => null): PlayerProgress {
     const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(Math.floor(v), 0) : 0);
     const progress = new PlayerProgress(Math.max(count(saved.capacity), minCapacity));
     progress.xp = count(saved.xp);
@@ -65,6 +74,7 @@ export class PlayerProgress {
       progress.bag.push({ uid, fishId: f.fishId, weightKg: f.weightKg, caughtAt: count(f.caughtAt) });
     }
     progress.nextUid = Math.max(count(saved.nextUid), Math.max(0, ...seen) + 1, 1);
+    progress.appearance = saved.appearance ? checkAppearance(saved.appearance) : null;
     return progress;
   }
 
@@ -73,6 +83,7 @@ export class PlayerProgress {
     return {
       money: this.money,
       xp: this.xp,
+      appearance: this.appearance,
       inventory: {
         capacity: this.capacity,
         next_uid: this.nextUid,

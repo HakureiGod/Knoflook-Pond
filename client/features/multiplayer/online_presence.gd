@@ -1,8 +1,8 @@
 class_name OnlinePresence
 extends Node3D
 ## Online play inside a location: sends where the local player is (about 10 times a second while
-## moving, once a second while still), and draws the other players: a capsule in their colour
-## with their name above it. Others are drawn 0.1 s in the past, between the last two positions
+## moving, once a second while still), and draws the other players: their character
+## (CharacterModel) with their name above it. Others are drawn 0.1 s in the past, between the last two positions
 ## the server sent, so their movement looks smooth.
 ##
 ## Others' fishing shows too: their bobber on the water with a line to their hands, a "!" while a
@@ -29,10 +29,6 @@ const CATCH_LABEL_SECONDS := 2.5
 ## Speech bubbles: how long they stay, and how wide (in label pixels) before wrapping.
 const BUBBLE_SECONDS := 6.0
 const BUBBLE_WIDTH := 420.0
-const PALETTE: Array[Color] = [
-	Color("e07a5f"), Color("81b29a"), Color("f2cc8f"), Color("6d9dc5"),
-	Color("b388eb"), Color("f28fad"), Color("9bc53d"), Color("e9c46a"),
-]
 
 var _player: Player
 var _send_timer := 0.0
@@ -89,13 +85,7 @@ func _on_added(id: String, data: Dictionary) -> void:
 	add_child(node)
 	var visual := Node3D.new()
 	node.add_child(visual)
-	var color: Color = PALETTE[int(data.get("color", 0)) % PALETTE.size()]
-	_add_mesh(visual, _capsule(), color, Vector3(0, 0.7, 0))
-	var eye := BoxMesh.new()
-	eye.size = Vector3(0.07, 0.1, 0.05)
-	_add_mesh(visual, eye, Color("1f1f24"), Vector3(-0.1, 1.12, -0.28))
-	_add_mesh(visual, eye, Color("1f1f24"), Vector3(0.1, 1.12, -0.28))
-	_add_mesh(visual, LowPoly.cone(0.24, 0.3, 6), color.darkened(0.45), Vector3(0, 1.52, 0))
+	visual.add_child(CharacterModel.create(_appearance_of(data)))
 	var label := Label3D.new()
 	label.text = str(data.get("name", "?"))
 	label.font_size = 40
@@ -133,15 +123,34 @@ func _on_added(id: String, data: Dictionary) -> void:
 	line.material_override = LowPoly.solid_material(Color("f2ede0"))
 	add_child(line)
 	var entry := {"node": node, "visual": visual, "snapshots": [], "bobber": bobber, "alert": alert,
-		"line": line, "fishing": FISHING_NONE, "bobber_position": Vector3.ZERO, "time": 0.0}
+		"line": line, "fishing": FISHING_NONE, "bobber_position": Vector3.ZERO, "time": 0.0,
+		"appearance": _appearance_of(data)}
 	_others[id] = entry
 	_add_snapshot(entry, data)
 	_place(entry, _now())
 
 
 func _on_changed(id: String, data: Dictionary) -> void:
-	if _others.has(id):
-		_add_snapshot(_others[id], data)
+	if not _others.has(id):
+		return
+	var entry: Dictionary = _others[id]
+	_add_snapshot(entry, data)
+	var appearance := _appearance_of(data)
+	if not appearance.equals(entry.appearance):  # they changed their character
+		entry.appearance = appearance
+		var model := (entry.visual as Node3D).get_node_or_null("Character")
+		if model != null:
+			model.name = "CharacterOld"
+			model.queue_free()
+		(entry.visual as Node3D).add_child(CharacterModel.create(appearance))
+
+
+static func _appearance_of(data: Dictionary) -> Appearance:
+	var appearance := Appearance.new()
+	appearance.species = StringName(str(data.get("species", "human")))
+	appearance.body = int(data.get("body", 0))
+	appearance.accent = int(data.get("accent", 0))
+	return appearance
 
 
 func _on_removed(id: String) -> void:
@@ -281,13 +290,6 @@ func _keep_readable(label: Label3D) -> void:
 	label.no_depth_test = true
 
 
-func _capsule() -> CapsuleMesh:
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.3
-	mesh.height = 1.4
-	mesh.radial_segments = 8
-	mesh.rings = 2
-	return mesh
 
 
 func _add_mesh(parent: Node3D, mesh: Mesh, color: Color, position: Vector3) -> void:

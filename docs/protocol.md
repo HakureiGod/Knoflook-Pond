@@ -27,7 +27,8 @@ share a room (up to 50 players).
 | `players.*.name` | string | Display name |
 | `players.*.x`, `y`, `z` | number | Position (feet), metres |
 | `players.*.yaw` | number | Facing, radians (the player visual's `rotation.y`) |
-| `players.*.color` | uint8 | Index into the game's player colour palette (0 to 7) |
+| `players.*.species` | string | Character type from `characters.json` (human, garlic, cat, frog, fox, dog, wolf, bird) |
+| `players.*.body`, `accent` | uint8 | Indexes into `characters.json`'s body and accent palettes |
 | `players.*.fishing` | uint8 | 0 not fishing, 1 bobber out, 2 a fish is biting, 3 reeling in |
 | `players.*.bobberX`, `bobberZ` | number | Where their bobber is, while fishing |
 | `timeOfDay` | number | Hours since midnight, from the server's world clock (updated every second) |
@@ -89,6 +90,14 @@ they are.
 | `chat` | game → server | `{text}` | Tidied (control characters and extra spaces removed), then refused if empty, over 120 characters, sooner than 1 second after the last message, the 6th within 10 seconds, or containing a blocked word (checked word by word, also with look-alike digits and spaced-out letters). |
 | `chat` | server → everyone | `{id, name, text}` | Everyone in the room (the sender too) shows it in the log and as a speech bubble above `id`. |
 | `chat_refused` | server → game | `{reason}` | Shown to the sender. |
+
+## Characters (version 6)
+
+| Message | Direction | Data | What happens |
+| --- | --- | --- | --- |
+| `appearance` | game → server | `{species, body, accent}` | Checked against `characters.json` (unknown type or colour index: ignored). Saved with the player's progress and shown to everyone through the `players.*` fields. |
+
+`progress` also carries `appearance` (`{species, body, accent}`, or `null` before the player has made a character; the game then opens the character creator). Until then others see a human in a colour picked from the guest id.
 
 If the connection drops for any other reason, the game rejoins with the same name and guest key
 every 2.5 seconds for up to 20 seconds. Nothing is lost but a cast in progress.

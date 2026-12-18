@@ -36,6 +36,13 @@ func _init() -> void:
 	player.inventory.capacity = ContentDB.fishing_settings().bag_capacity
 
 
+func request_appearance(appearance: Appearance) -> void:
+	if not ContentDB.character_options().is_valid(appearance):
+		return
+	player.appearance = appearance.duplicate_appearance()
+	appearance_changed.emit()
+
+
 ## Replaces the player's progress with saved data (GameSession does this at start).
 func restore_player(state: PlayerState) -> void:
 	cancel_cast()
@@ -45,6 +52,7 @@ func restore_player(state: PlayerState) -> void:
 	inventory_changed.emit()
 	wallet_changed.emit(player.money)
 	xp_changed.emit(player.xp)
+	appearance_changed.emit()
 
 
 ## Travel needs a built location and a high enough level. In development builds GameWorld can

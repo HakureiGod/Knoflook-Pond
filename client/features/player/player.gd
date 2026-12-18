@@ -67,6 +67,19 @@ func facing() -> Vector3:
 
 
 ## The node holding the body's meshes (things like a fishing rod attach here).
+## Shows the player as `appearance` (CharacterModel) instead of the plain starting capsule.
+func apply_appearance(appearance: Appearance) -> void:
+	for part: String in ["Body", "EyeLeft", "EyeRight", "Hat"]:
+		var node := _visual.get_node_or_null(part) as Node3D
+		if node != null:
+			node.visible = false
+	var old := _visual.get_node_or_null("Character")
+	if old != null:
+		old.name = "CharacterOld"
+		old.queue_free()
+	_visual.add_child(CharacterModel.create(appearance))
+
+
 func visual_root() -> Node3D:
 	return _visual
 

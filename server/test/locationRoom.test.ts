@@ -203,3 +203,24 @@ test("travel: a development server honours the skip with a one-time pass", () =>
     /level 5/, "the pass works once");
   delete process.env.KP_DEV_UNLOCKS;
 });
+
+test("characters: valid ones are saved and shown, invalid ones ignored", () => {
+  const room = makeRoom();
+  const client = fakeClient("c1");
+  join(room, client, { guestKey: key(90) });
+  assert.equal(room.seatOf("c1")!.progress.appearance, null, "a new player has no character yet");
+  room.handleAppearance(client, { species: "unicorn", body: 0, accent: 0 });
+  room.handleAppearance(client, { species: "fox", body: 999, accent: 0 });
+  room.handleAppearance(client, { species: "fox", body: 1.5, accent: 0 });
+  assert.equal(room.seatOf("c1")!.progress.appearance, null, "nonsense is ignored");
+  room.handleAppearance(client, { species: "fox", body: 7, accent: 0, extra: "ignored" });
+  assert.deepEqual(room.seatOf("c1")!.progress.appearance, { species: "fox", body: 7, accent: 0 });
+  const shown = room.state.players.get("c1")!;
+  assert.deepEqual([shown.species, shown.body, shown.accent], ["fox", 7, 0], "everyone sees the fox");
+  room.onLeave(client);
+  const again = fakeClient("c2");
+  join(makeRoom(), again, { guestKey: key(90) });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const welcome: any = again.sent.find((entry: [string, unknown]) => entry[0] === "progress")![1];
+  assert.deepEqual(welcome.appearance, { species: "fox", body: 7, accent: 0 }, "saved and sent back on joining");
+});

@@ -52,6 +52,19 @@ export interface FishingSettings {
   reelDifficulty: ReelDifficulty[]; // by Rarity
 }
 
+/** The character types and palette sizes (data/characters.json). */
+export interface CharacterOptions {
+  species: { id: string; body: number; accent: number }[];
+  bodyColorCount: number;
+  accentColorCount: number;
+}
+
+export interface Appearance {
+  species: string;
+  body: number;
+  accent: number;
+}
+
 type Json = Record<string, unknown>;
 const num = (value: unknown, fallback: number): number => (typeof value === "number" ? value : fallback);
 // GDScript's int() truncates towards zero.
@@ -109,6 +122,28 @@ export function parseLocation(data: Json, errors: string[]): LocationDef | null 
 export function isBuilt(location: LocationDef): boolean {
   // The game also checks that the scene file exists; the server only sees the data.
   return location.scenePath.length > 0;
+}
+
+export function parseCharacterOptions(data: Json, errors: string[]): CharacterOptions {
+  const bodyColorCount = Array.isArray(data.body_colors) ? data.body_colors.length : 0;
+  const accentColorCount = Array.isArray(data.accent_colors) ? data.accent_colors.length : 0;
+  if (bodyColorCount === 0 || accentColorCount === 0) errors.push("characters.json: body_colors and accent_colors may not be empty.");
+  const species = (Array.isArray(data.species) ? data.species : []).map((s) => obj(s)).map((s) => ({
+    id: String(s.id ?? ""), body: int(s.body, 0), accent: int(s.accent, 0),
+  }));
+  if (species.length === 0) errors.push("characters.json: there are no species.");
+  return { species, bodyColorCount, accentColorCount };
+}
+
+/** A clean copy of `value` if it is a valid appearance, otherwise null. */
+export function checkAppearance(options: CharacterOptions, value: unknown): Appearance | null {
+  const v = obj(value);
+  const species = typeof v.species === "string" ? v.species : "";
+  const body = v.body, accent = v.accent;
+  if (!options.species.some((s) => s.id === species)) return null;
+  if (!Number.isInteger(body) || (body as number) < 0 || (body as number) >= options.bodyColorCount) return null;
+  if (!Number.isInteger(accent) || (accent as number) < 0 || (accent as number) >= options.accentColorCount) return null;
+  return { species, body: body as number, accent: accent as number };
 }
 
 export function parseFishingSettings(data: Json, errors: string[]): FishingSettings {

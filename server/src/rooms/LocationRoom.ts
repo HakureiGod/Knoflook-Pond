@@ -11,6 +11,7 @@ import { JoinError, KICKED_CLOSE_CODE, Msg, PROTOCOL_VERSION } from "../protocol
 import { checkName } from "../players/names.js";
 import { timeOfDay } from "../systems/worldClock.js";
 import { content } from "../content/shared.js";
+import { checkAppearance, type Appearance } from "../content/definitions.js";
 import { areaAt, isInBounds, type Layout } from "../content/layouts.js";
 import { FishingSystem, type FishingHost } from "../systems/fishing.js";
 import { PlayerProgress } from "../players/progress.js";
@@ -30,8 +31,6 @@ const MAX_Y = 30;
 const PROBE_INTERVAL_MS = 3000;
 /** Round trip assumed until the first measurement. */
 const DEFAULT_ROUND_TRIP_MS = 150;
-/** Number of player colours in the game's palette (client/features/multiplayer/remote_players.gd). */
-export const COLOR_COUNT = 8;
 
 /** Everyone online, across all rooms, by guest id. A second join with the same guest key takes
  *  over: the older connection is told and closed, and the new one carries on with the same
@@ -127,6 +126,9 @@ export class LocationRoom extends Room {
     [Msg.chat]: (client: Client, data: { text?: unknown }) => {
       this.handleChat(client, data);
     },
+    [Msg.appearance]: (client: Client, data: unknown) => {
+      this.handleAppearance(client, data);
+    },
   };
 
   onCreate(options: JoinOptions) {
@@ -215,7 +217,7 @@ export class LocationRoom extends Room {
     const player = new PlayerSchema();
     player.name = name.name;
     [player.x, player.y, player.z] = this.layout.spawn;
-    player.color = parseInt(guestId.slice(0, 2), 16) % COLOR_COUNT;
+    this.showAppearance(player, progress.appearance, guestId);
     this.state.players.set(client.sessionId, player);
     this.seats.set(client.sessionId, {
       guestId, name: player.name, progress, roundTripMs: DEFAULT_ROUND_TRIP_MS, measured: false,
@@ -249,7 +251,8 @@ export class LocationRoom extends Room {
   loadProgress(guestId: string): PlayerProgress {
     const saved = LocationRoom.store.load(guestId);
     const progress = saved
-      ? PlayerProgress.fromSave(saved.progress, content.settings.bagCapacity, (id) => content.fish.has(id))
+      ? PlayerProgress.fromSave(saved.progress, content.settings.bagCapacity, (id) => content.fish.has(id),
+        (value) => checkAppearance(content.characters, value))
       : new PlayerProgress(content.settings.bagCapacity);
     if (saved) console.log(`Loaded ${saved.name}: ${progress.bag.length} fish, ${progress.money} coins, ${progress.xp} XP`);
     return progress;
@@ -281,6 +284,30 @@ export class LocationRoom extends Room {
     this.saveProgress(client.sessionId);
     travelPasses.set(seat.guestId, { location, until: now + TRAVEL_PASS_MS });
     client.send(Msg.travelApproved, { location });
+  }
+
+  /** `appearance` message: a new character, checked against data/characters.json and saved. */
+  handleAppearance(client: Client, data: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const player = this.state.players.get(client.sessionId);
+    const appearance = checkAppearance(content.characters, data);
+    if (!seat || !player || !appearance) return;
+    seat.progress.appearance = appearance;
+    this.saveProgress(client.sessionId);
+    this.showAppearance(player, appearance, seat.guestId);
+    client.send(Msg.progress, seat.progress.toMessage());
+  }
+
+  /** Puts a character in the room state; without one yet, a human in a colour picked from the guest id. */
+  showAppearance(player: PlayerSchema, appearance: Appearance | null, guestId: string): void {
+    const look = appearance ?? {
+      species: content.characters.species[0]?.id ?? "human",
+      body: parseInt(guestId.slice(0, 2), 16) % Math.max(content.characters.bodyColorCount, 1),
+      accent: 0,
+    };
+    player.species = look.species;
+    player.body = look.body;
+    player.accent = look.accent;
   }
 
   /** `chat` message: checked, then sent to everyone in this room (`chat` with who said it). */

@@ -143,6 +143,10 @@ func submit_reel(summary: ReelSummary) -> void:
 	net.send(Protocol.REEL, {"toggles": Array(summary.toggle_ticks)})
 
 
+func request_appearance(appearance: Appearance) -> void:
+	net.send(Protocol.APPEARANCE, appearance.to_dict())
+
+
 func send_chat(text: String) -> void:
 	net.send(Protocol.CHAT, {"text": text})
 
@@ -336,9 +340,14 @@ func _apply_progress(data: Dictionary) -> void:
 	player.inventory = state.inventory
 	player.money = state.money
 	player.xp = state.xp
+	var appearance_changes := (state.appearance == null) != (player.appearance == null) \
+		or (state.appearance != null and not state.appearance.equals(player.appearance))
+	player.appearance = state.appearance
 	inventory_changed.emit()
 	wallet_changed.emit(player.money)
 	xp_changed.emit(player.xp)
+	if appearance_changes:
+		appearance_changed.emit()
 
 
 func _on_catch_result(data: Dictionary) -> void:
