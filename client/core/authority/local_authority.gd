@@ -234,11 +234,14 @@ func _resolve(landed: bool) -> void:
 		result.weight_kg = _weight
 		result.caught_fish = player.inventory.add(_fish.id, _weight, int(Time.get_unix_time_from_system()))
 		result.released_bag_full = result.caught_fish == null
+		var journal_flags := player.journal.record(_fish.id, _weight, int(Time.get_unix_time_from_system()))
+		result.new_species = journal_flags == FishJournal.NEW_SPECIES
+		result.new_record = journal_flags == FishJournal.NEW_RECORD
 		_award_xp(result)
 	cancel_cast()
 	catch_resolved.emit(result)
-	if result.caught_fish != null:
-		inventory_changed.emit()
+	if result.caught_fish != null or result.landed:
+		inventory_changed.emit()  # the journal changed too
 	if result.xp_gained > 0:
 		xp_changed.emit(player.xp)
 	if result.new_level > 0:

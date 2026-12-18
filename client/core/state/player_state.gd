@@ -17,13 +17,16 @@ var owned_cosmetics: Array[StringName] = []
 var gear := GearState.new()
 ## Most skips of a skipped stone so far.
 var best_skips := 0
+## Every kind of fish caught so far (count, heaviest, first catch).
+var journal := FishJournal.new()
 
 
 func to_dict() -> Dictionary:
 	return {"inventory": inventory.to_dict(), "money": money, "xp": xp, "location_id": String(location_id),
 		"appearance": appearance.to_dict() if appearance != null else null,
 		"owned_cosmetics": Array(owned_cosmetics).map(func(id: StringName) -> String: return String(id)),
-		"gear": gear.to_dict(), "best_skips": best_skips}
+		"gear": gear.to_dict(), "best_skips": best_skips,
+		"journal": journal.to_dict()}
 
 
 ## Adds the items everyone owns from the start, and forgets owned ids that no longer exist.
@@ -45,6 +48,10 @@ static func from_dict(data: Dictionary) -> PlayerState:
 	state.location_id = StringName(str(data.get("location_id", "forest_pond")))
 	state.appearance = Appearance.from_dict(data.get("appearance"))
 	state.gear = GearState.from_dict(data.get("gear"))
+	if data.has("journal"):
+		state.journal = FishJournal.from_dict(data.get("journal"))
+	else:  # a save from before the journal: start it from the fish in the bag
+		state.journal.fill_from(state.inventory)
 	var owned: Variant = data.get("owned_cosmetics", [])
 	if owned is Array:
 		for id: Variant in owned:

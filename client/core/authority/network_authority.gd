@@ -375,6 +375,7 @@ func _apply_progress(data: Dictionary) -> void:
 	player.money = state.money
 	player.xp = state.xp
 	player.best_skips = state.best_skips
+	player.journal = state.journal
 	player.owned_cosmetics = state.owned_cosmetics
 	var gear_changes := state.gear.to_dict() != player.gear.to_dict()
 	player.gear = state.gear
@@ -398,6 +399,8 @@ func _on_catch_result(data: Dictionary) -> void:
 		result.weight_kg = float(data.get("weight_kg", 0))
 		result.caught_fish = player.inventory.get_fish(int(data.get("uid", 0)))
 		result.released_bag_full = bool(data.get("released_bag_full", false))
+		result.new_species = bool(data.get("new_species", false))
+		result.new_record = bool(data.get("new_record", false))
 		result.xp_gained = int(data.get("xp_gained", 0))
 		result.new_level = int(data.get("new_level", 0))
 	catch_resolved.emit(result)

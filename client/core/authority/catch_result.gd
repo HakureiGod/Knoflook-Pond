@@ -12,3 +12,7 @@ var new_level := 0
 var caught_fish: CaughtFish
 ## Landed, but released because the bag was full.
 var released_bag_full := false
+## The first fish of its kind (it just went into the journal).
+var new_species := false
+## Heavier than any of its kind caught before.
+var new_record := false

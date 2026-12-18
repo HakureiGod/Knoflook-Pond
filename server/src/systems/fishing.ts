@@ -198,7 +198,9 @@ export class FishingSystem {
       return;
     }
     const settings = this.host.content.settings;
-    const caught = progress.addFish(cast.fish.id, cast.weightKg, Math.floor(this.host.now() / 1000));
+    const now = Math.floor(this.host.now() / 1000);
+    const caught = progress.addFish(cast.fish.id, cast.weightKg, now);
+    const journal = progress.recordCatch(cast.fish.id, cast.weightKg, now);
     const levelBefore = levelFor(progress.xp, settings);
     const xpGained = catchXp(cast.fish, cast.weightKg, settings);
     progress.xp += xpGained;
@@ -212,6 +214,8 @@ export class FishingSystem {
       weight_kg: cast.weightKg,
       uid: caught?.uid ?? 0,
       released_bag_full: caught === null,
+      new_species: journal.newSpecies,
+      new_record: journal.newRecord,
       xp_gained: xpGained,
       new_level: levelAfter > levelBefore ? levelAfter : 0,
     });

@@ -4,6 +4,14 @@
 import { COSMETIC_SLOTS, type Appearance, type CosmeticOptions, type FishingSettings, type Gear, type GearOptions } from "../content/definitions.js";
 import { bagCapacity, ensureGearStarters, gearFromData, gearToData } from "../rules/gearRules.js";
 
+/** One kind of fish in the journal (the game's FishJournal entry). */
+export interface JournalEntry {
+  count: number;
+  heaviest_kg: number;
+  /** Unix time, seconds. */
+  first_at: number;
+}
+
 export interface CaughtFish {
   uid: number;
   fishId: string;
@@ -23,6 +31,7 @@ export interface SavedProgress {
   owned?: string[];
   gear?: unknown;
   bestSkips?: number;
+  journal?: unknown;
 }
 
 export class PlayerProgress {
@@ -38,6 +47,8 @@ export class PlayerProgress {
   gear: Gear = { owned: [], bait: {}, rod: "", bobber: "", baitInUse: "" };
   /** Most skips of a skipped stone so far. */
   bestSkips = 0;
+  /** Every kind of fish caught so far, by fish id. */
+  journal: Record<string, JournalEntry> = {};
 
   constructor(public capacity: number) {}
 
@@ -51,6 +62,21 @@ export class PlayerProgress {
     const fish: CaughtFish = { uid: this.nextUid++, fishId, weightKg, caughtAt };
     this.bag.push(fish);
     return fish;
+  }
+
+  /** Records a catch in the journal (also one let go because the bag was full). */
+  recordCatch(fishId: string, weightKg: number, at: number): { newSpecies: boolean; newRecord: boolean } {
+    const entry = this.journal[fishId];
+    if (!entry) {
+      this.journal[fishId] = { count: 1, heaviest_kg: weightKg, first_at: at };
+      return { newSpecies: true, newRecord: false };
+    }
+    entry.count += 1;
+    if (weightKg > entry.heaviest_kg) {
+      entry.heaviest_kg = weightKg;
+      return { newSpecies: false, newRecord: true };
+    }
+    return { newSpecies: false, newRecord: false };
   }
 
   /** Removes the fish with these uids; returns the ones actually removed. */
@@ -82,6 +108,7 @@ export class PlayerProgress {
       owned: [...this.owned],
       gear: gearToData(this.gear),
       bestSkips: this.bestSkips,
+      journal: copyJournal(this.journal),
     };
   }
 
@@ -104,6 +131,15 @@ export class PlayerProgress {
     progress.appearance = saved.appearance ? checkAppearance(saved.appearance) : null;
     progress.gear = gearFromData(saved.gear);
     progress.bestSkips = count(saved.bestSkips);
+    if (saved.journal && typeof saved.journal === "object") {
+      for (const [id, e] of Object.entries(saved.journal as Record<string, Partial<JournalEntry>>)) {
+        if (!isKnownFish(id) || !e || count(e.count) < 1 || !(typeof e.heaviest_kg === "number" && e.heaviest_kg > 0)) continue;
+        progress.journal[id] = { count: count(e.count), heaviest_kg: e.heaviest_kg, first_at: count(e.first_at) };
+      }
+    } else {
+      // A save from before the journal: start it from the fish in the bag.
+      for (const f of progress.bag) progress.recordCatch(f.fishId, f.weightKg, f.caughtAt);
+    }
     for (const id of Array.isArray(saved.owned) ? saved.owned : []) {
       if (typeof id === "string" && !progress.owned.includes(id)) progress.owned.push(id);
     }
@@ -119,6 +155,7 @@ export class PlayerProgress {
       owned_cosmetics: [...this.owned],
       gear: gearToData(this.gear),
       best_skips: this.bestSkips,
+      journal: copyJournal(this.journal),
       inventory: {
         capacity: this.capacity,
         next_uid: this.nextUid,
@@ -126,4 +163,8 @@ export class PlayerProgress {
       },
     };
   }
+}
+
+function copyJournal(journal: Record<string, JournalEntry>): Record<string, JournalEntry> {
+  return Object.fromEntries(Object.entries(journal).map(([id, e]) => [id, { ...e }]));
 }

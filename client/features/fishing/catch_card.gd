@@ -36,6 +36,7 @@ var _weight_label: Label
 var _bag_label: Label
 var _xp_label: Label
 var _level_label: Label
+var _journal_label: Label
 var _tween: Tween
 
 
@@ -66,6 +67,8 @@ func show_catch(result: CatchResult) -> void:
 	_xp_label.visible = result.xp_gained > 0
 	_level_label.text = "Level up! You're now level %d" % result.new_level
 	_level_label.visible = result.new_level > 0
+	_journal_label.text = "New in your journal!" if result.new_species else "New record! Your heaviest yet"
+	_journal_label.visible = result.new_species or result.new_record
 	var inventory := GameSession.authority.player.inventory
 	if result.released_bag_full:
 		_bag_label.text = "Bag full! You let it go."
@@ -147,6 +150,8 @@ func _build() -> void:
 	column.add_child(_xp_label)
 	_level_label = _make_label("", 20, RARITY_COLORS[FishDef.Rarity.LEGENDARY])
 	column.add_child(_level_label)
+	_journal_label = _make_label("", 20, Color("b8f08a"))
+	column.add_child(_journal_label)
 	_bag_label = _make_label("", 16, COLOR_TEXT)
 	column.add_child(_bag_label)
 

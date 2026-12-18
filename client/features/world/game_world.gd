@@ -53,6 +53,7 @@ var sell_screen: SellScreen
 var clothes_shop: ClothesShop
 var tackle_shop: TackleShop
 var settings_screen: SettingsScreen
+var journal_screen: JournalScreen
 var emote_bar: EmoteBar
 var interaction: InteractionController
 var presence: OnlinePresence
@@ -104,7 +105,7 @@ func _ready() -> void:
 	chat_box.name = "ChatBox"
 	add_child(chat_box)
 	chat_box.can_open = func() -> bool:
-		return not bag_screen.visible and not sell_screen.visible and not clothes_shop.visible \
+		return not bag_screen.visible and not journal_screen.visible and not sell_screen.visible and not clothes_shop.visible \
 			and not tackle_shop.visible and not character_creator.visible and not settings_screen.visible
 	chat_box.typing_changed.connect(_on_typing_changed)
 	chat_box.emote_typed.connect(_emote)
@@ -126,6 +127,10 @@ func _ready() -> void:
 	tackle_shop = TackleShop.new()
 	tackle_shop.name = "TackleShop"
 	add_child(tackle_shop)
+	journal_screen = JournalScreen.new()
+	journal_screen.name = "JournalScreen"
+	add_child(journal_screen)
+	journal_screen.open_changed.connect(_on_menu_open_changed)
 	settings_screen = SettingsScreen.new()
 	settings_screen.name = "SettingsScreen"
 	add_child(settings_screen)
@@ -142,6 +147,9 @@ func _ready() -> void:
 		if player != null:
 			player.apply_appearance(GameSession.authority.player.appearance))
 	_bag_button.pressed.connect(bag_screen.toggle)
+	bag_screen.journal_requested.connect(func() -> void:
+		bag_screen.close()
+		journal_screen.open())
 	# Menus pause fishing and walking while open (they look up the current location's nodes).
 	bag_screen.visibility_changed.connect(func() -> void:
 		if fishing != null:
@@ -318,6 +326,7 @@ func _unload_location() -> void:
 	skip_minigame.stop()
 	catch_card.dismiss()
 	bag_screen.close()
+	journal_screen.close()
 	sell_screen.close()
 	clothes_shop.close()
 	tackle_shop.close()
@@ -454,6 +463,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif index == Poses.EMOTES.size():
 		_throw_bread()
+		get_viewport().set_input_as_handled()
+	elif key.physical_keycode == KEY_J and not character_creator.visible and not settings_screen.visible \
+			and not sell_screen.visible and not clothes_shop.visible and not tackle_shop.visible:
+		journal_screen.toggle()
 		get_viewport().set_input_as_handled()
 
 

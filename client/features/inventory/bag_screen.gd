@@ -5,6 +5,9 @@ extends Control
 ## button. Fish are sold at the market stall (SellScreen). Below the fish, three dropdowns choose
 ## the rod, bobber and bait to fish with (request_equip).
 
+## The Journal button in the header was pressed (GameWorld opens the fish journal).
+signal journal_requested()
+
 const COLUMNS := 5
 const SLOT_SIZE := Vector2(120.0, 104.0)
 const SPRITE_BOX := Vector2(96.0, 48.0)
@@ -187,6 +190,13 @@ func _build() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title)
+	var journal_button := Button.new()
+	journal_button.text = "Journal (J)"
+	journal_button.focus_mode = Control.FOCUS_NONE
+	journal_button.custom_minimum_size = Vector2(128, 40)
+	journal_button.add_theme_font_size_override("font_size", 18)
+	journal_button.pressed.connect(func() -> void: journal_requested.emit())
+	header.add_child(journal_button)
 	var close_button := Button.new()
 	close_button.text = "Close"
 	close_button.focus_mode = Control.FOCUS_NONE

@@ -111,6 +111,8 @@ test("a whole catch: cast, bite, hook in time, reel, fish in the bag with XP", (
   assert.equal(w.progress.bag.length, 1);
   assert.equal(w.progress.bag[0].fishId, result.data.fish_id);
   assert.equal(w.progress.xp, result.data.xp_gained);
+  assert.equal(result.data.new_species, true, "the first of its kind goes in the journal");
+  assert.equal(w.progress.journal[result.data.fish_id].count, 1);
   assert.ok(w.sent.some((m) => m.type === "progress"), "the game gets its new bag");
   assert.ok(w.sent.some((m) => m.to === "*" && m.type === "caught"), "everyone hears about it");
   assert.equal(w.fishing.phaseOf("a"), "idle");
@@ -201,6 +203,7 @@ test("cancelling stops everything and a full bag releases the fish but still giv
   const result = full.sent.find((m) => m.type === "catch_result")!.data;
   assert.equal(result.landed, true);
   assert.equal(result.released_bag_full, true);
+  assert.ok(full.progress.journal[result.fish_id], "a fish let go still goes in the journal");
   assert.ok(full.progress.xp > 0);
 });
 

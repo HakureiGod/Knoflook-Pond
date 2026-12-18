@@ -54,3 +54,24 @@ test("loading skips broken fish, keeps uids unique and never shrinks the bag", (
   assert.equal(progress.money, 7);
   assert.ok(progress.nextUid > 4, "new fish get fresh uids");
 });
+
+test("the fish journal: counts, records, saving, and old saves started from the bag", () => {
+  const progress = new PlayerProgress(20);
+  assert.deepEqual(progress.recordCatch("perch", 0.5, 100), { newSpecies: true, newRecord: false });
+  assert.deepEqual(progress.recordCatch("perch", 0.3, 200), { newSpecies: false, newRecord: false });
+  assert.deepEqual(progress.recordCatch("perch", 0.9, 300), { newSpecies: false, newRecord: true });
+  assert.deepEqual(progress.journal.perch, { count: 3, heaviest_kg: 0.9, first_at: 100 });
+  assert.deepEqual(progress.toMessage().journal, progress.journal);
+
+  const back = PlayerProgress.fromSave(JSON.parse(JSON.stringify(progress.toSave())), 20, () => true);
+  assert.deepEqual(back.journal, progress.journal);
+  const broken = PlayerProgress.fromSave({ journal: { kraken: { count: 1, heaviest_kg: 1, first_at: 0 }, pike: { count: 0, heaviest_kg: 1 } } },
+    20, (id) => id !== "kraken");
+  assert.deepEqual(broken.journal, {}, "unknown fish and empty entries are skipped");
+
+  const old = PlayerProgress.fromSave({ bag: [
+    { uid: 1, fishId: "bluegill", weightKg: 0.2, caughtAt: 10 },
+    { uid: 2, fishId: "bluegill", weightKg: 0.4, caughtAt: 20 },
+  ] }, 20, () => true);
+  assert.deepEqual(old.journal, { bluegill: { count: 2, heaviest_kg: 0.4, first_at: 10 } });
+});

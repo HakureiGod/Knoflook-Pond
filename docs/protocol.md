@@ -110,6 +110,10 @@ they are.
 | --- | --- | --- | --- |
 | `pose` | game → server | `{pose}` | One of the poses above; shown to everyone through `players.*.pose`. Anything else is ignored. Where the player sits comes from their normal `move` messages. |
 
+## Fish journal
+
+`progress` also carries `journal`: `{fish_id: {count, heaviest_kg, first_at}}` (first_at in Unix seconds), every kind of fish the player has caught, including fish let go because the bag was full. `catch_result` also carries `new_species` (the first of its kind) and `new_record` (heavier than any before). Saves from before the journal start it from the fish in the bag. Older games ignore these fields, so the protocol version stays 11.
+
 ## Stone skipping (version 11)
 
 | Message | Direction | Data | What happens |
