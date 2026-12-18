@@ -1,0 +1,86 @@
+// Checks the server's rules against the game's: client/tests/vectors/rule_vectors.json holds fixed
+// inputs with the exact answers the Godot code gives (rebuilt with
+// client/tests/tools/export_rule_vectors.gd). Every answer here must match, to the last decimal.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { ContentDb } from "../src/content/contentDb.js";
+import { eligibleFish, hourInRange, isHookInTime } from "../src/rules/catchRules.js";
+import { ReelSim, withSeed } from "../src/rules/reelSim.js";
+import { sellPrice } from "../src/rules/economyRules.js";
+import { catchXp, levelInfo } from "../src/rules/progressionRules.js";
+import { refusalReason } from "../src/rules/travelRules.js";
+
+const here = dirname(fileURLToPath(import.meta.url));
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const vectors: any = JSON.parse(readFileSync(resolve(here, "../../client/tests/vectors/rule_vectors.json"), "utf8"));
+const content = new ContentDb();
+const settings = content.settings;
+
+test("the shared data loads without errors", () => {
+  assert.deepEqual(content.errors, []);
+  assert.equal(content.fish.size, 25);
+});
+
+test("xorshift numbers match", () => {
+  for (const v of vectors.xorshift) {
+    const sim = new ReelSim(withSeed(settings.reelDifficulty[0], 1));
+    sim.rngState = v.seed;
+    const numbers = Array.from({ length: 10 }, () => sim.nextRandom());
+    assert.deepEqual(numbers, v.numbers, `seed ${v.seed}`);
+  }
+});
+
+test("hour ranges match", () => {
+  for (const v of vectors.hour_in_range) {
+    assert.equal(hourInRange(v.hour, [v.from, v.to]), v.expected, `${v.hour} in [${v.from}, ${v.to})`);
+  }
+});
+
+test("eligible fish match for every location, hour and weather", () => {
+  for (const v of vectors.eligible) {
+    const ids = eligibleFish(content.allFish(), v.location, v.hour, v.raining, settings).map((f) => f.id);
+    assert.deepEqual(ids, v.fish, `${v.location} at ${v.hour}, rain ${v.raining}`);
+  }
+});
+
+test("hook window matches", () => {
+  for (const v of vectors.hook) assert.equal(isHookInTime(v.ms, settings), v.expected, `${v.ms} ms`);
+});
+
+test("prices and catch XP match for every fish", () => {
+  for (const v of vectors.fish_values) {
+    const fish = content.fish.get(v.fish)!;
+    assert.equal(sellPrice(fish, v.weight, settings), v.price, `price of ${v.fish} at ${v.weight} kg`);
+    assert.equal(catchXp(fish, v.weight, settings), v.xp, `xp of ${v.fish} at ${v.weight} kg`);
+  }
+});
+
+test("levels match", () => {
+  for (const v of vectors.levels) {
+    assert.deepEqual(levelInfo(v.xp, settings), { level: v.level, into: v.into, needed: v.needed }, `${v.xp} XP`);
+  }
+});
+
+test("travel answers match", () => {
+  for (const v of vectors.travel) {
+    assert.equal(refusalReason(content, v.location, v.xp, v.skip), v.reason, `${v.location} with ${v.xp} XP, skip ${v.skip}`);
+  }
+});
+
+test("reel fights end exactly the same", () => {
+  assert.ok(vectors.reel.length >= 60);
+  for (const v of vectors.reel) {
+    const label = `rarity ${v.rarity}, seed ${v.seed}, ${v.pattern}`;
+    const sim = ReelSim.replay(withSeed(settings.reelDifficulty[v.rarity], v.seed), v.toggles);
+    assert.equal(sim.landed, v.landed, `${label}: landed`);
+    assert.equal(sim.tick, v.tick, `${label}: end tick`);
+    assert.equal(sim.progress, v.progress, `${label}: progress`);
+    assert.equal(sim.zoneCenter, v.zone_center, `${label}: zone position`);
+    assert.equal(sim.marker, v.marker, `${label}: marker position`);
+    assert.equal(sim.markerVelocity, v.marker_velocity, `${label}: marker speed`);
+  }
+});

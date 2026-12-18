@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.17-alpha**, Milestone 3 (inventory, selling, progression, second location) complete.
+Status: **0.0.18-alpha**, Milestone 4 (multiplayer) in progress.
 
 ## What's in this repository
 
@@ -38,6 +38,16 @@ godot --headless --path . -s res://tests/run_tests.gd
 ```
 
 It prints how many tests ran and lists any failures. Tests live in `client/tests/test_*.gd`.
+
+The server has its own tests, which check that its copy of the rules gives exactly the same answers
+as the game (see `docs/decisions/0005-shared-rules-and-test-vectors.md`). From the `server` folder:
+
+```
+npm test
+```
+
+After changing a rule or the data on purpose, rebuild the shared answers first, from the `client`
+folder: `godot --headless --path . -s res://tests/tools/export_rule_vectors.gd`.
 
 ## Development shortcuts
 

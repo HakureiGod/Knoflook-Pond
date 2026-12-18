@@ -1,0 +1,180 @@
+// Typed game data, mirroring client/core/definitions/*.gd. Parsed from client/data/*.json,
+// the single source of game data shared by the game and the server.
+
+export const RARITIES = ["common", "uncommon", "rare", "legendary"] as const;
+export type Rarity = 0 | 1 | 2 | 3; // index into RARITIES, like FishDef.Rarity
+export const VALID_CONDITIONS = ["dawn", "dusk", "night", "rain"] as const;
+
+export interface FishDef {
+  id: string;
+  displayName: string;
+  rarity: Rarity;
+  locations: string[];
+  conditions: string[];
+  weightKgMin: number;
+  weightKgMax: number;
+  basePrice: number;
+}
+
+export interface LocationDef {
+  id: string;
+  displayName: string;
+  unlockLevel: number;
+  /** The Godot scene path; empty while the location is planned but not built. */
+  scenePath: string;
+}
+
+/** A reel difficulty (ReelChallenge without its seed). */
+export interface ReelDifficulty {
+  zoneSize: number;
+  fishSpeed: number;
+  retargetMinTicks: number;
+  retargetMaxTicks: number;
+  fillPerSecond: number;
+  drainPerSecond: number;
+}
+
+export interface FishingSettings {
+  rarityWeights: number[]; // by Rarity
+  biteDelayMin: number;
+  biteDelayMax: number;
+  reactionWindowMs: number;
+  bagCapacity: number;
+  sellMinFactor: number;
+  sellMaxFactor: number;
+  xpPerRarity: number[]; // by Rarity
+  xpSizeBonus: number;
+  levelBaseXp: number;
+  levelStepXp: number;
+  maxLevel: number;
+  /** Condition name -> [from hour, to hour]; a range may wrap past midnight. */
+  conditionHours: Record<string, [number, number]>;
+  reelDifficulty: ReelDifficulty[]; // by Rarity
+}
+
+type Json = Record<string, unknown>;
+const num = (value: unknown, fallback: number): number => (typeof value === "number" ? value : fallback);
+// GDScript's int() truncates towards zero.
+const int = (value: unknown, fallback: number): number => Math.trunc(num(value, fallback));
+const obj = (value: unknown): Json => (value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Json) : {});
+
+export function parseFish(data: Json, errors: string[]): FishDef | null {
+  const id = String(data.id ?? "");
+  const label = `fish '${id || "?"}'`;
+  if (!id) {
+    errors.push("A fish entry has no id.");
+    return null;
+  }
+  const rarityIndex = RARITIES.indexOf(String(data.rarity ?? "").toLowerCase() as (typeof RARITIES)[number]);
+  if (rarityIndex < 0) errors.push(`${label} has unknown rarity '${data.rarity}'.`);
+  const locations = Array.isArray(data.locations) ? data.locations.map(String) : [];
+  if (locations.length === 0) errors.push(`${label} is not placed in any location.`);
+  const conditions = Array.isArray(data.conditions) ? data.conditions.map(String) : [];
+  for (const c of conditions) {
+    if (!(VALID_CONDITIONS as readonly string[]).includes(c)) errors.push(`${label} has unknown condition '${c}'.`);
+  }
+  const fish: FishDef = {
+    id,
+    displayName: String(data.name ?? ""),
+    rarity: (rarityIndex < 0 ? 0 : rarityIndex) as Rarity,
+    locations,
+    conditions,
+    weightKgMin: num(data.weight_kg_min, 0),
+    weightKgMax: num(data.weight_kg_max, 0),
+    basePrice: int(data.base_price, 0),
+  };
+  if (!fish.displayName) errors.push(`${label} has no name.`);
+  if (fish.weightKgMin <= 0 || fish.weightKgMax < fish.weightKgMin) errors.push(`${label} has an invalid weight range.`);
+  if (fish.basePrice <= 0) errors.push(`${label} needs a base_price above 0.`);
+  return fish;
+}
+
+export function parseLocation(data: Json, errors: string[]): LocationDef | null {
+  const id = String(data.id ?? "");
+  if (!id) {
+    errors.push("A location entry has no id.");
+    return null;
+  }
+  const location: LocationDef = {
+    id,
+    displayName: String(data.name ?? ""),
+    unlockLevel: int(data.unlock_level, 0),
+    scenePath: String(data.scene ?? ""),
+  };
+  if (!location.displayName) errors.push(`location '${id}' has no name.`);
+  if (location.unlockLevel < 1) errors.push(`location '${id}' needs an unlock_level of 1 or more.`);
+  return location;
+}
+
+export function isBuilt(location: LocationDef): boolean {
+  // The game also checks that the scene file exists; the server only sees the data.
+  return location.scenePath.length > 0;
+}
+
+export function parseFishingSettings(data: Json, errors: string[]): FishingSettings {
+  const weights = obj(data.rarity_weights);
+  const rarityWeights = RARITIES.map((name) => {
+    const w = num(weights[name], -1);
+    if (w < 0) errors.push(`fishing.json: rarity_weights is missing '${name}'.`);
+    return Math.max(w, 0);
+  });
+  const delay = obj(data.bite_delay_seconds);
+  const biteDelayMin = num(delay.min, 0);
+  const biteDelayMax = num(delay.max, 0);
+  if (biteDelayMin <= 0 || biteDelayMax < biteDelayMin) errors.push("fishing.json: bite_delay_seconds needs 0 < min <= max.");
+  const reactionWindowMs = int(data.reaction_window_ms, 0);
+  if (reactionWindowMs <= 0) errors.push("fishing.json: reaction_window_ms must be above 0.");
+  const bagCapacity = int(data.bag_capacity, 0);
+  if (bagCapacity <= 0) errors.push("fishing.json: bag_capacity must be above 0.");
+  const sell = obj(data.sell_price);
+  const sellMinFactor = num(sell.min_weight_factor, 0);
+  const sellMaxFactor = num(sell.max_weight_factor, 0);
+  if (sellMinFactor <= 0 || sellMaxFactor < sellMinFactor) errors.push("fishing.json: sell_price needs 0 < min_weight_factor <= max_weight_factor.");
+  const xp = obj(data.xp);
+  const xpRarity = obj(xp.per_rarity);
+  const xpPerRarity = RARITIES.map((name) => {
+    const amount = int(xpRarity[name], 0);
+    if (amount <= 0) errors.push(`fishing.json: xp.per_rarity needs '${name}' above 0.`);
+    return amount;
+  });
+  const xpSizeBonus = num(xp.size_bonus, -1);
+  if (xpSizeBonus < 0) errors.push("fishing.json: xp.size_bonus must be 0 or more.");
+  const levels = obj(data.levels);
+  const levelBaseXp = int(levels.base_xp, 0);
+  const levelStepXp = int(levels.step_xp, -1);
+  const maxLevel = int(levels.max_level, 0);
+  if (levelBaseXp <= 0 || levelStepXp < 0 || maxLevel < 2) errors.push("fishing.json: levels needs base_xp > 0, step_xp >= 0 and max_level >= 2.");
+  const hours = obj(data.condition_hours);
+  const conditionHours: Record<string, [number, number]> = {};
+  for (const condition of VALID_CONDITIONS) {
+    if (condition === "rain") continue;
+    const range = obj(hours[condition]);
+    if (!("from" in range) || !("to" in range)) {
+      errors.push(`fishing.json: condition_hours is missing '${condition}'.`);
+      continue;
+    }
+    conditionHours[condition] = [num(range.from, 0), num(range.to, 0)];
+  }
+  const reel = obj(data.reel);
+  const reelDifficulty = RARITIES.map((name) => {
+    if (!(name in reel)) errors.push(`fishing.json: reel is missing '${name}'.`);
+    const r = obj(reel[name]);
+    const d: ReelDifficulty = {
+      zoneSize: num(r.zone_size, 0),
+      fishSpeed: num(r.fish_speed, 0),
+      retargetMinTicks: int(r.retarget_min_ticks, 0),
+      retargetMaxTicks: int(r.retarget_max_ticks, 0),
+      fillPerSecond: num(r.fill_per_second, 0),
+      drainPerSecond: num(r.drain_per_second, 0),
+    };
+    if (d.zoneSize <= 0.05 || d.zoneSize >= 0.9) errors.push(`fishing.json: reel.${name}.zone_size must be between 0.05 and 0.9.`);
+    if (d.fishSpeed <= 0) errors.push(`fishing.json: reel.${name}.fish_speed must be above 0.`);
+    if (d.retargetMinTicks <= 0 || d.retargetMaxTicks < d.retargetMinTicks) errors.push(`fishing.json: reel.${name} needs 0 < retarget_min_ticks <= retarget_max_ticks.`);
+    if (d.fillPerSecond <= 0 || d.drainPerSecond <= 0) errors.push(`fishing.json: reel.${name} fill and drain must be above 0.`);
+    return d;
+  });
+  return {
+    rarityWeights, biteDelayMin, biteDelayMax, reactionWindowMs, bagCapacity, sellMinFactor, sellMaxFactor,
+    xpPerRarity, xpSizeBonus, levelBaseXp, levelStepXp, maxLevel, conditionHours, reelDifficulty,
+  };
+}

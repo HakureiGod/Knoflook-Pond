@@ -1,0 +1,73 @@
+// Loads and validates the shared game data (client/data/*.json), like the game's ContentDB.
+// By default it reads ../client/data next to this server folder; set KP_DATA_DIR to point elsewhere
+// (for example when the server runs on the Raspberry Pi with a copy of the data).
+
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  type FishDef, type FishingSettings, type LocationDef,
+  parseFish, parseFishingSettings, parseLocation,
+} from "./definitions.js";
+
+const DEFAULT_DATA_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../../../client/data");
+
+export class ContentDb {
+  readonly errors: string[] = [];
+  readonly fish = new Map<string, FishDef>(); // in fish.json order
+  readonly locations = new Map<string, LocationDef>();
+  settings!: FishingSettings;
+
+  constructor(readonly dataDir: string = process.env.KP_DATA_DIR ?? DEFAULT_DATA_DIR) {
+    this.load();
+  }
+
+  load(): void {
+    this.errors.length = 0;
+    this.fish.clear();
+    this.locations.clear();
+    for (const entry of this.readList("locations.json", "locations")) {
+      const location = parseLocation(entry, this.errors);
+      if (location) this.addUnique(this.locations, location.id, location, "location");
+    }
+    for (const entry of this.readList("fish.json", "fish")) {
+      const fish = parseFish(entry, this.errors);
+      if (fish) this.addUnique(this.fish, fish.id, fish, "fish");
+    }
+    this.settings = parseFishingSettings(this.readJson("fishing.json"), this.errors);
+    for (const fish of this.fish.values()) {
+      for (const id of fish.locations) {
+        if (!this.locations.has(id)) this.errors.push(`fish '${fish.id}' is placed in unknown location '${id}'.`);
+      }
+    }
+  }
+
+  allFish(): FishDef[] {
+    return [...this.fish.values()];
+  }
+
+  private readJson(file: string): Record<string, unknown> {
+    try {
+      const parsed: unknown = JSON.parse(readFileSync(join(this.dataDir, file), "utf8"));
+      if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
+      this.errors.push(`${file}: the top level must be an object.`);
+    } catch (error) {
+      this.errors.push(`${file}: ${(error as Error).message}`);
+    }
+    return {};
+  }
+
+  private readList(file: string, key: string): Record<string, unknown>[] {
+    const list = this.readJson(file)[key];
+    if (!Array.isArray(list)) {
+      this.errors.push(`${file}: '${key}' must be a list.`);
+      return [];
+    }
+    return list.filter((e): e is Record<string, unknown> => e !== null && typeof e === "object");
+  }
+
+  private addUnique<T>(target: Map<string, T>, id: string, value: T, kind: string): void {
+    if (target.has(id)) this.errors.push(`Duplicate ${kind} id '${id}'.`);
+    else target.set(id, value);
+  }
+}
