@@ -231,6 +231,28 @@ def buy():
     return normalize(out, 0.6)
 
 
+def quack():
+    out = np.zeros(int(0.5 * RATE))
+    for i, d in enumerate([0.16, 0.13]):
+        n = int(d * RATE)
+        f = np.linspace(520, 380, n)
+        x = tone(f, d, (1.0, 0.8, 0.6, 0.5, 0.35, 0.25, 0.15))  # buzzy, many harmonics
+        x = filt(x, "band", (500, 2500)) * env(n, 0.01, d * 0.5)
+        place(out, x, i * 0.2)
+    return normalize(out, 0.6)
+
+
+def bird_flap():
+    s = 0.45
+    n = int(s * RATE)
+    out = np.zeros(n)
+    for i in range(7):  # quick wing beats, fading
+        m = int(0.04 * RATE)
+        beat = filt(noise(m), "band", (600, 3000)) * env(m, 0.005, 0.03)
+        place(out, beat * (1.0 - i / 8), i * 0.055)
+    return normalize(out, 0.45)
+
+
 # --- Ambience loops --------------------------------------------------------------------------
 
 def birds(seconds=24.0):
@@ -311,7 +333,7 @@ def main(out_dir):
         "hook": hook_snap(), "reel_click": reel_click(), "catch": catch_jingle(), "catch_lost": catch_lost(),
         "coins": coins(), "buy": buy(), "level_up": level_up(), "step_grass": footstep("grass"),
         "step_wood": footstep("wood"), "jump": jump(), "land": land(), "ui_click": ui_click(),
-        "ui_open": ui_open(), "chat_pop": chat_pop(),
+        "ui_open": ui_open(), "chat_pop": chat_pop(), "quack": quack(), "bird_flap": bird_flap(),
     }
     for name, x in effects.items():
         write_wav(os.path.join(out_dir, "sfx", name + ".wav"), x)

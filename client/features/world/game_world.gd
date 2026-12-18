@@ -61,6 +61,7 @@ var _fishing_prompt := ""
 var _interaction_prompt := ""
 var _day_night: DayNightCycle
 var _rain: RainEffect
+var _wildlife: Wildlife
 var _location: Node3D
 var _fade: ColorRect
 var _fade_tween: Tween
@@ -103,6 +104,7 @@ func _ready() -> void:
 	emote_bar.position = Vector2(24, 76)
 	add_child(emote_bar)
 	emote_bar.emote_chosen.connect(_emote)
+	emote_bar.bread_chosen.connect(_throw_bread)
 	bag_screen = BagScreen.new()
 	bag_screen.name = "BagScreen"
 	add_child(bag_screen)
@@ -235,6 +237,11 @@ func load_location(id: StringName) -> void:
 	_rain.target_intensity = 1.0 if WeatherRules.is_raining(GameSession.authority.weather) else 0.0
 	_rain.snap()
 
+	_wildlife = Wildlife.new()
+	_wildlife.name = "Wildlife"
+	_location.add_child(_wildlife)
+	_wildlife.setup(id, player)
+
 	fishing = FishingController.new()
 	_location.add_child(fishing)
 	fishing.setup(player)
@@ -314,6 +321,7 @@ func _unload_location() -> void:
 	presence = null
 	_day_night = null
 	_rain = null
+	_wildlife = null
 
 
 ## While typing in chat: no walking, casting or camera keys (letters and arrows are for the text).
@@ -355,13 +363,25 @@ func _emote(emote_name: StringName) -> void:
 		player.emote(emote_name)
 
 
+## Throws a piece of bread ahead (the ducks come if it lands in the water).
+func _throw_bread() -> void:
+	if player == null or _wildlife == null or player.movement_locked or (fishing != null and fishing.is_busy()):
+		return
+	if not Poses.is_sitting(player.pose):
+		player.set_pose(&"")
+	_wildlife.throw_bread(player.global_position, player.facing())
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or chat_box.is_typing():
 		return
-	var index := [KEY_1, KEY_2, KEY_3, KEY_4].find(key.physical_keycode)
-	if index >= 0:
+	var index := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5].find(key.physical_keycode)
+	if index >= 0 and index < Poses.EMOTES.size():
 		_emote(Poses.EMOTES[index])
+		get_viewport().set_input_as_handled()
+	elif index == Poses.EMOTES.size():
+		_throw_bread()
 		get_viewport().set_input_as_handled()
 
 
