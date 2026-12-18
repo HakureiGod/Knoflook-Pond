@@ -1,0 +1,90 @@
+class_name Player
+extends CharacterBody3D
+## The local player's body: walks relative to the camera, runs, jumps, and turns to face
+## the direction it moves.
+##
+## Reads only named input actions (move_*, run, jump), so keyboard, gamepad and, later,
+## touch controls all drive it the same way. Movement is local and instant; online, the
+## server will only sanity-check positions (see the blueprint's multiplayer plan).
+
+const WALK_SPEED := 3.5
+const RUN_SPEED := 6.5
+## How quickly the player reaches full speed and stops, in m/s per second.
+const ACCELERATION := 28.0
+const DECELERATION := 36.0
+## Share of normal control the player keeps while in the air.
+const AIR_CONTROL := 0.35
+const JUMP_VELOCITY := 5.0
+## How quickly the body turns towards the movement direction. Higher = snappier.
+const TURN_SPEED := 12.0
+## A jump still works this long after walking off an edge (seconds).
+const COYOTE_TIME := 0.12
+## A jump pressed this long before landing still happens on landing (seconds).
+const JUMP_BUFFER := 0.12
+
+@onready var _visual: Node3D = $Visual
+
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _time_since_floor := 0.0
+var _time_since_jump_pressed := INF
+
+
+func _physics_process(delta: float) -> void:
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var direction := _camera_relative(input)
+	_apply_horizontal(direction, delta)
+	_apply_vertical(delta)
+	move_and_slide()
+	if direction.length() > 0.1:
+		_turn_towards(direction, delta)
+
+
+## True while moving faster than a slow shuffle (useful for animations later).
+func is_moving() -> bool:
+	return Vector2(velocity.x, velocity.z).length() > 0.3
+
+
+func _apply_horizontal(direction: Vector3, delta: float) -> void:
+	var speed: float = RUN_SPEED if Input.is_action_pressed("run") else WALK_SPEED
+	var rate: float = ACCELERATION if direction != Vector3.ZERO else DECELERATION
+	if not is_on_floor():
+		rate *= AIR_CONTROL
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(direction * speed, rate * delta)
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+
+
+func _apply_vertical(delta: float) -> void:
+	if is_on_floor():
+		_time_since_floor = 0.0
+	else:
+		_time_since_floor += delta
+		velocity.y -= _gravity * delta
+
+	if Input.is_action_just_pressed("jump"):
+		_time_since_jump_pressed = 0.0
+	else:
+		_time_since_jump_pressed += delta
+
+	if _time_since_jump_pressed <= JUMP_BUFFER and _time_since_floor <= COYOTE_TIME:
+		velocity.y = JUMP_VELOCITY
+		_time_since_jump_pressed = INF
+		_time_since_floor = INF
+
+
+## Turns the 2D input into a flat 3D direction, where "forward" is wherever the camera looks.
+func _camera_relative(input: Vector2) -> Vector3:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return Vector3(input.x, 0.0, input.y).limit_length(1.0)
+	var forward := -camera.global_basis.z
+	forward.y = 0.0
+	var right := camera.global_basis.x
+	right.y = 0.0
+	return (right.normalized() * input.x - forward.normalized() * input.y).limit_length(1.0)
+
+
+## Rotates only the visual model, so the collision capsule never turns into walls.
+func _turn_towards(direction: Vector3, delta: float) -> void:
+	var target_yaw := atan2(-direction.x, -direction.z)
+	_visual.rotation.y = lerp_angle(_visual.rotation.y, target_yaw, 1.0 - exp(-TURN_SPEED * delta))

@@ -1,0 +1,75 @@
+class_name FollowCamera
+extends Node3D
+## Third-person camera that follows a target.
+##
+## Rotate: hold the right mouse button and drag, use Q/E, or the gamepad's right stick.
+## Zoom: mouse wheel. A SpringArm3D pulls the camera closer instead of clipping through
+## trees and walls. Reads only named input actions (camera_*, zoom_*).
+
+## The node to follow, usually the Player.
+@export var target: Node3D
+## Height of the point the camera looks at, above the target's feet (metres).
+@export var look_height := 1.2
+@export var follow_smoothing := 12.0
+## Radians of rotation per pixel of mouse drag.
+@export var mouse_sensitivity := 0.008
+## Radians per second when rotating with keys or the right stick.
+@export var turn_speed := 2.2
+@export_range(-89.0, 0.0) var min_pitch_degrees := -65.0
+@export_range(-89.0, 30.0) var max_pitch_degrees := 10.0
+@export var min_distance := 2.5
+@export var max_distance := 10.0
+@export var zoom_step := 0.75
+@export var zoom_smoothing := 10.0
+
+@onready var _pivot: Node3D = $Pivot
+@onready var _arm: SpringArm3D = $Pivot/SpringArm3D
+
+var _yaw := 0.0
+var _pitch := deg_to_rad(-22.0)
+var _distance := 5.5
+
+
+func _ready() -> void:
+	# Move independently of the parent, so the camera can lag behind the target smoothly.
+	top_level = true
+	_arm.spring_length = _distance
+	if target != null:
+		global_position = _look_point()
+		if target is CollisionObject3D:
+			_arm.add_excluded_object((target as CollisionObject3D).get_rid())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null and Input.is_action_pressed("camera_drag"):
+		_yaw -= motion.relative.x * mouse_sensitivity
+		_pitch -= motion.relative.y * mouse_sensitivity
+	elif event.is_action_pressed("zoom_in"):
+		_distance -= zoom_step
+	elif event.is_action_pressed("zoom_out"):
+		_distance += zoom_step
+	_pitch = clampf(_pitch, deg_to_rad(min_pitch_degrees), deg_to_rad(max_pitch_degrees))
+	_distance = clampf(_distance, min_distance, max_distance)
+
+
+func _process(delta: float) -> void:
+	var look := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
+	_yaw -= look.x * turn_speed * delta
+	_pitch = clampf(_pitch - look.y * turn_speed * delta,
+		deg_to_rad(min_pitch_degrees), deg_to_rad(max_pitch_degrees))
+
+	if target != null:
+		global_position = global_position.lerp(_look_point(), 1.0 - exp(-follow_smoothing * delta))
+	rotation = Vector3(0.0, _yaw, 0.0)
+	_pivot.rotation = Vector3(_pitch, 0.0, 0.0)
+	_arm.spring_length = lerpf(_arm.spring_length, _distance, 1.0 - exp(-zoom_smoothing * delta))
+
+
+## Points the camera so it looks the same way as `direction` (used to start behind the player).
+func face(direction: Vector3) -> void:
+	_yaw = atan2(-direction.x, -direction.z)
+
+
+func _look_point() -> Vector3:
+	return target.global_position + Vector3.UP * look_height

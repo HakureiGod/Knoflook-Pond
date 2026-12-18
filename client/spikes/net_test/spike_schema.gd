@@ -4,7 +4,7 @@ extends RefCounted
 ## Field names and types must match the server exactly.
 
 
-class Player extends Colyseus.Schema:
+class PlayerState extends Colyseus.Schema:
 	static func definition() -> Array:
 		return [
 			Colyseus.Schema.Field.new("name", Colyseus.Schema.STRING),
@@ -16,5 +16,5 @@ class Player extends Colyseus.Schema:
 class RoomState extends Colyseus.Schema:
 	static func definition() -> Array:
 		return [
-			Colyseus.Schema.Field.new("players", Colyseus.Schema.MAP, Player),
+			Colyseus.Schema.Field.new("players", Colyseus.Schema.MAP, PlayerState),
 		]
