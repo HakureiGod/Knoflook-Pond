@@ -54,6 +54,7 @@ func _ready() -> void:
 	_add_shore_edge()
 	_add_campfire()
 	_add_market_stall()
+	_add_signpost()
 	_add_fishing_spots()
 
 
@@ -342,6 +343,16 @@ func _add_market_stall() -> void:
 	stall.position = Vector3(spot.x, height_at(spot.x, spot.y) - 0.05, spot.y)
 	stall.rotation.y = angle  # its counter (-Z) then faces the middle of the pond
 	add_child(stall)
+
+
+## A signpost to Quiet Lake beside the path from the spawn to the pier, facing the path.
+func _add_signpost() -> void:
+	var post := Signpost.new()
+	post.name = "Signpost_quiet_lake"
+	post.destination_id = &"quiet_lake"
+	post.position = Vector3(-2.2, height_at(-2.2, 15.5) - 0.05, 15.5)
+	post.rotation.y = atan2(-1.0, 0.3)  # the board faces the path (+X, slightly towards the pond)
+	add_child(post)
 
 
 ## Where the player can fish: the end of the pier and four stretches of shore.

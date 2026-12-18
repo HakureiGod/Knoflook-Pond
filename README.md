@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.16-alpha**, Milestone 3 (inventory, selling, progression) in progress.
+Status: **0.0.17-alpha**, Milestone 3 (inventory, selling, progression, second location) complete.
 
 ## What's in this repository
 
@@ -38,6 +38,12 @@ godot --headless --path . -s res://tests/run_tests.gd
 ```
 
 It prints how many tests ran and lists any failures. Tests live in `client/tests/test_*.gd`.
+
+## Development shortcuts
+
+Only in development builds (running from the Godot editor):
+- Hold **T** to speed up time (a whole day in about 12 seconds).
+- **Shift+E** at a signpost travels even if your level is too low.
 
 ## Save file
 

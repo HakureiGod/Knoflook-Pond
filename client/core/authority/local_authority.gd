@@ -19,6 +19,8 @@ const REEL_TIME_TOLERANCE_MS := 400
 const REEL_TIMEOUT_EXTRA_SECONDS := 5.0
 
 var rng := RandomNumberGenerator.new()
+## Development only: lets the next request_travel ignore the level requirement.
+var debug_skip_unlocks := false
 
 var _cast_state := CastState.NONE
 ## Goes up with every cast or cancel, so timers from an older cast know to do nothing.
@@ -47,9 +49,19 @@ func restore_player(state: PlayerState) -> void:
 	xp_changed.emit(player.xp)
 
 
+## Travel needs a built location and a high enough level. In development builds GameWorld can
+## set debug_skip_unlocks for one request (Shift+E) to try locked places early.
 func request_travel(new_location_id: StringName) -> void:
+	var reason := TravelRules.refusal_reason(new_location_id, player.xp, ContentDB.fishing_settings(),
+		debug_skip_unlocks)
+	debug_skip_unlocks = false
+	if not reason.is_empty():
+		travel_refused.emit(new_location_id, reason)
+		return
 	cancel_cast()
 	location_id = new_location_id
+	player.location_id = new_location_id
+	travel_completed.emit(new_location_id)
 
 
 func request_cast(spot_id: StringName, _bait_id: StringName) -> void:

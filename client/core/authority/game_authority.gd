@@ -21,6 +21,10 @@ signal inventory_changed()
 signal wallet_changed(money: int)
 ## The player's total XP changed (read the level with ProgressionRules.level_info).
 signal xp_changed(total_xp: int)
+## The player moved to another location (GameWorld loads it).
+signal travel_completed(location_id: StringName)
+## A travel request was refused, with a reason to show the player.
+signal travel_refused(location_id: StringName, reason: String)
 ## Fish were sold: how many, and how many coins they brought in.
 signal fish_sold(count: int, coins: int)
 
@@ -62,7 +66,7 @@ func request_buy(_item_id: StringName) -> void:
 	_not_implemented("request_buy")
 
 
-## Move to another location.
+## Move to another location. Answered with travel_completed or travel_refused.
 func request_travel(_location_id: StringName) -> void:
 	_not_implemented("request_travel")
 

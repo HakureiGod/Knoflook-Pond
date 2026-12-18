@@ -4,7 +4,7 @@ extends Node
 ## Features send intents through GameSession.authority and listen to its signals.
 ## Switching between offline and online play means swapping the authority here.
 ##
-## Offline, the player's progress (bag, coins, XP) is loaded from SaveStore at start, saved
+## Offline, the player's progress (bag, coins, XP, location) is loaded from SaveStore at start, saved
 ## whenever it changes (at most once per frame) and saved once more when the game closes.
 ## Online, the server keeps progress and nothing is saved here.
 
@@ -20,6 +20,7 @@ func _ready() -> void:
 	authority.inventory_changed.connect(request_save)
 	authority.wallet_changed.connect(func(_money: int) -> void: request_save())
 	authority.xp_changed.connect(func(_xp: int) -> void: request_save())
+	authority.travel_completed.connect(func(_id: StringName) -> void: request_save())
 
 
 func _notification(what: int) -> void:

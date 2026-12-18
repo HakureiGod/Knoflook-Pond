@@ -2,13 +2,19 @@ extends Control
 ## The play screen: loads a location into the low-resolution viewport, places the player at the
 ## location's SpawnPoint and sets up the camera. It also runs the world clock and passes the time
 ## to the location's DayNightCycle. UI (HUD, menus) sits on top at full resolution.
+##
+## Locations change when the authority says so (travel_completed, e.g. after using a Signpost):
+## the old location is removed and the new one built, behind a short fade to black.
 
 const BOOT_SCENE := "res://features/menus/boot.tscn"
 const PLAYER_SCENE: PackedScene = preload("res://features/player/player.tscn")
 const CAMERA_SCENE: PackedScene = preload("res://features/camera/follow_camera.tscn")
 
-## Which location to load (an id from data/locations.json).
-@export var location_id: StringName = &"forest_pond"
+## The location shown right now (an id from data/locations.json).
+var location_id: StringName = &""
+## Where a new player starts, and the fallback if the saved location can't be used.
+const START_LOCATION := &"forest_pond"
+const FADE_SECONDS := 0.35
 ## In development builds, holding T runs the clock this many times faster.
 const DEBUG_FAST_TIME := 120.0
 
@@ -41,6 +47,9 @@ var interaction: InteractionController
 var _fishing_prompt := ""
 var _interaction_prompt := ""
 var _day_night: DayNightCycle
+var _location: Node3D
+var _fade: ColorRect
+var _fade_tween: Tween
 
 
 func _ready() -> void:
@@ -71,7 +80,31 @@ func _ready() -> void:
 	sell_screen.name = "SellScreen"
 	add_child(sell_screen)  # menus last, so they cover everything while open
 	_bag_button.pressed.connect(bag_screen.toggle)
-	load_location(location_id)
+	# Menus pause fishing and walking while open (they look up the current location's nodes).
+	bag_screen.visibility_changed.connect(func() -> void:
+		if fishing != null:
+			fishing.input_blocked = bag_screen.visible)
+	sell_screen.open_changed.connect(func(is_open: bool) -> void:
+		if player != null:
+			player.movement_locked = is_open
+		if fishing != null:
+			fishing.input_blocked = is_open)
+	reel_minigame.finished.connect(func(summary: ReelSummary) -> void:
+		if fishing != null:
+			fishing.finish_reel(summary))
+	_fade = ColorRect.new()
+	_fade.name = "Fade"
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fade.visible = false
+	add_child(_fade)
+
+	authority.travel_completed.connect(_on_travel_completed)
+	authority.travel_refused.connect(_on_travel_refused)
+	# Start where the player was last (saved), or at the first location.
+	var start := authority.player.location_id
+	authority.request_travel(start if not String(start).is_empty() else START_LOCATION)
 
 
 func _process(delta: float) -> void:
@@ -83,60 +116,121 @@ func _process(delta: float) -> void:
 	_clock_label.text = clock.formatted()
 
 
+## Builds a location and everything that lives in it (player, camera, fishing, interaction).
+## The old location, if any, is removed first. One-time UI wiring happens in _ready instead.
 func load_location(id: StringName) -> void:
 	var location_def := ContentDB.location(id)
 	if location_def == null or not location_def.is_built():
 		push_error("GameWorld: location '%s' is unknown or has no scene." % id)
 		return
-	var location: Node3D = (load(location_def.scene_path) as PackedScene).instantiate()
-	GameSession.authority.request_travel(id)
-	_pixels.add_world(location)
+	_unload_location()
+	location_id = id
+	_location = (load(location_def.scene_path) as PackedScene).instantiate()
+	_pixels.add_world(_location)
 	_location_label.text = location_def.display_name
-	_day_night = location.get_node_or_null("DayNightCycle") as DayNightCycle
+	_day_night = _location.get_node_or_null("DayNightCycle") as DayNightCycle
 	if _day_night != null:
 		_day_night.time_of_day = clock.time_of_day
 
-	var spawn := location.get_node_or_null("SpawnPoint") as Node3D
+	var spawn := _location.get_node_or_null("SpawnPoint") as Node3D
 	player = PLAYER_SCENE.instantiate()
 	player.position = spawn.global_position if spawn != null else Vector3.ZERO
-	location.add_child(player)
+	_location.add_child(player)
 
 	camera = CAMERA_SCENE.instantiate()
 	camera.target = player
 	if spawn != null:
 		camera.face(-spawn.global_basis.z)
-	location.add_child(camera)
+	_location.add_child(camera)
 	_touch_controls.camera_dragged.connect(camera.add_touch_drag)
 
 	fishing = FishingController.new()
-	location.add_child(fishing)
+	_location.add_child(fishing)
 	fishing.setup(player)
 	fishing.prompt_changed.connect(func(text: String) -> void:
 		_fishing_prompt = text
 		_update_prompt())
 	fishing.charge_changed.connect(_on_charge_changed)
 	fishing.fishing_changed.connect(camera.set_over_shoulder)
+	fishing.fishing_changed.connect(func(is_fishing: bool) -> void:
+		if is_fishing:
+			catch_card.dismiss())
 	fishing.reel_began.connect(reel_minigame.start)
 	fishing.reel_ended.connect(reel_minigame.stop)
-	reel_minigame.finished.connect(fishing.finish_reel)
-	bag_screen.visibility_changed.connect(func() -> void: fishing.input_blocked = bag_screen.visible)
+	fishing.fish_landed.connect(catch_card.show_catch)
 
 	interaction = InteractionController.new()
 	interaction.name = "InteractionController"
-	location.add_child(interaction)
+	_location.add_child(interaction)
 	interaction.setup(player)
 	interaction.prompt_changed.connect(func(text: String) -> void:
 		_interaction_prompt = text
 		_update_prompt())
 	for node: Node in get_tree().get_nodes_in_group(MarketStall.GROUP):
-		(node as MarketStall).interaction.interacted.connect(sell_screen.open)
-	sell_screen.open_changed.connect(func(is_open: bool) -> void:
-		player.movement_locked = is_open
-		fishing.input_blocked = is_open)
-	fishing.fish_landed.connect(catch_card.show_catch)
-	fishing.fishing_changed.connect(func(is_fishing: bool) -> void:
-		if is_fishing:
-			catch_card.dismiss())
+		if _location.is_ancestor_of(node):
+			(node as MarketStall).interaction.interacted.connect(sell_screen.open)
+	for node: Node in get_tree().get_nodes_in_group(Signpost.GROUP):
+		if _location.is_ancestor_of(node):
+			var signpost := node as Signpost
+			signpost.interaction.interacted.connect(_travel_from_signpost.bind(signpost.destination_id))
+
+
+func _unload_location() -> void:
+	if _location == null:
+		return
+	reel_minigame.stop()
+	catch_card.dismiss()
+	bag_screen.close()
+	sell_screen.close()
+	_fishing_prompt = ""
+	_interaction_prompt = ""
+	_update_prompt()
+	_on_charge_changed(-1.0)
+	_location.get_parent().remove_child(_location)
+	_location.queue_free()
+	_location = null
+	player = null
+	camera = null
+	fishing = null
+	interaction = null
+	_day_night = null
+
+
+## A signpost was used. In development builds, holding Shift skips the level check.
+func _travel_from_signpost(destination_id: StringName) -> void:
+	var local := GameSession.authority as LocalAuthority
+	if local != null and OS.is_debug_build() and Input.is_key_pressed(KEY_SHIFT):
+		local.debug_skip_unlocks = true
+	GameSession.authority.request_travel(destination_id)
+
+
+## The authority allowed a trip: fade out, swap the location, fade back in.
+func _on_travel_completed(id: StringName) -> void:
+	if id == location_id and _location != null:
+		return
+	if _location == null:
+		load_location(id)  # the first location at start: no fade
+		return
+	if _fade_tween != null:
+		_fade_tween.kill()
+	_fade.visible = true
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade, "color:a", 1.0, FADE_SECONDS)
+	_fade_tween.tween_callback(load_location.bind(id))
+	_fade_tween.tween_callback(func() -> void:
+		EventBus.toast_requested.emit(ContentDB.location(id).display_name))
+	_fade_tween.tween_interval(0.1)
+	_fade_tween.tween_property(_fade, "color:a", 0.0, FADE_SECONDS)
+	_fade_tween.tween_callback(func() -> void: _fade.visible = false)
+
+
+func _on_travel_refused(id: StringName, reason: String) -> void:
+	EventBus.toast_requested.emit(reason)
+	if _location == null:
+		# The saved location can't be used (e.g. it was locked again); start at the first one.
+		push_warning("GameWorld: can't start at '%s' (%s)." % [id, reason])
+		if id != START_LOCATION:
+			GameSession.authority.request_travel(START_LOCATION)
 
 
 ## One hint line at the bottom: a nearby interaction (like the stall) wins over fishing hints.
