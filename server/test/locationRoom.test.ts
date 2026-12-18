@@ -314,3 +314,17 @@ test("the room shows the server's weather", () => {
   const room = makeRoom();
   assert.ok(["clear", "cloudy", "rain", "fog"].includes(room.state.weather));
 });
+
+test("poses: known ones are shown to everyone, others ignored", () => {
+  const room = makeRoom();
+  const client = fakeClient("p1");
+  join(room, client, { guestKey: key(97) });
+  const shown = room.state.players.get("p1")!;
+  room.handlePose(client, { pose: "sit_log" });
+  assert.equal(shown.pose, "sit_log");
+  room.handlePose(client, { pose: "backflip" });
+  room.handlePose(client, { pose: 42 });
+  assert.equal(shown.pose, "sit_log", "unknown poses are ignored");
+  room.handlePose(client, { pose: "" });
+  assert.equal(shown.pose, "");
+});

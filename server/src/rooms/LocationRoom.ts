@@ -57,6 +57,9 @@ export function devUnlocksAllowed(): boolean {
 /** Chat rate limits per guest, across rooms (travelling doesn't reset them). */
 const chatLimiter = new ChatLimiter();
 
+/** Poses a player may show (client/features/social/poses.gd Poses.ALL); "" = standing. */
+export const POSES = ["", "wave", "cheer", "dance", "nap", "sit_log", "sit_bench", "sit_edge"];
+
 /** Most fish one sale may name (more than any bag holds). */
 const MAX_SELL_COUNT = 200;
 
@@ -136,6 +139,9 @@ export class LocationRoom extends Room {
     },
     [Msg.equip]: (client: Client, data: { kind?: unknown; item?: unknown }) => {
       this.handleEquip(client, data);
+    },
+    [Msg.pose]: (client: Client, data: { pose?: unknown }) => {
+      this.handlePose(client, data);
     },
   };
 
@@ -409,6 +415,13 @@ export class LocationRoom extends Room {
     this.saveProgress(client.sessionId);
     client.send(Msg.progress, progress.toMessage());
     client.send(Msg.bought, { item: item.id });
+  }
+
+  /** `pose` message: sitting or an emote, shown to everyone; unknown poses are ignored. */
+  handlePose(client: Client, data: { pose?: unknown }): void {
+    const player = this.state.players.get(client.sessionId);
+    const pose = data?.pose;
+    if (player && typeof pose === "string" && POSES.includes(pose)) player.pose = pose;
   }
 
   /** `equip` message: use an owned rod or bobber, or a bait the player has ("" bait = none). */

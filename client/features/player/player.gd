@@ -42,6 +42,10 @@ var _time_since_floor := 0.0
 var _stride := 0.0
 var _was_on_floor := true
 var _fall_speed := 0.0
+## What the player is doing besides walking ("" = nothing; see Poses), and since when.
+var pose: StringName = &""
+var _pose_time := 0.0
+var _bubble: Label3D
 var _time_since_jump_pressed := INF
 
 
@@ -49,6 +53,11 @@ func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	if not movement_locked:
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if not pose.is_empty() and not movement_locked and (input.length() > 0.2 or Input.is_action_just_pressed("jump")):
+		set_pose(&"")  # moving ends sitting and emotes
+	if Poses.is_sitting(pose):
+		velocity = Vector3.ZERO
+		return  # stays put on the seat (no sliding, no gravity)
 	var direction := _camera_relative(input)
 	_apply_horizontal(direction, delta)
 	_apply_vertical(delta)
@@ -70,6 +79,42 @@ func facing() -> Vector3:
 	var forward := -_visual.global_basis.z
 	forward.y = 0.0
 	return forward.normalized()
+
+
+func _process(delta: float) -> void:
+	_pose_time += delta
+	if Poses.ONE_SHOT_SECONDS.has(pose) and _pose_time >= Poses.ONE_SHOT_SECONDS[pose]:
+		set_pose(&"")
+	var model := _visual.get_node_or_null("Character") as Node3D
+	if model != null:
+		Poses.apply(model, pose, _pose_time)
+	if _bubble == null:
+		_bubble = Poses.make_bubble()
+		add_child(_bubble)
+	Poses.show_bubble(_bubble, pose, _pose_time)
+
+
+## Starts a pose ("" = stand normally) and tells the authority, so others see it online.
+func set_pose(new_pose: StringName) -> void:
+	if new_pose == pose or not new_pose in Poses.ALL:
+		return
+	pose = new_pose
+	_pose_time = 0.0
+	GameSession.authority.request_pose(pose)
+
+
+## Sits down on `seat`: moves to its spot and faces the way it faces.
+func sit(seat: Seat) -> void:
+	velocity = Vector3.ZERO
+	global_position = seat.global_position
+	face_direction(-seat.global_basis.z)
+	set_pose(seat.pose())
+
+
+## Plays an emote (wave, cheer, dance or nap); not while sitting.
+func emote(emote_name: StringName) -> void:
+	if emote_name in Poses.EMOTES and not Poses.is_sitting(pose):
+		set_pose(emote_name)
 
 
 ## The node holding the body's meshes (things like a fishing rod attach here).

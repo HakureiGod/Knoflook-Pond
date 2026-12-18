@@ -22,6 +22,10 @@ const EDGE_HEIGHT := 3.0
 ## Where the market stall stands: angle around the pond (0 = the pier) and distance from the middle.
 const STALL_ANGLE_DEGREES := 40.0
 const STALL_DISTANCE := 11.9
+## Where the campfire burns, with logs around it to sit on.
+const CAMPFIRE_SPOT := Vector2(-POND_RADIUS - 2.5, 3.0)
+## A bench by the path from the spawn, looking out over the pond.
+const BENCH_SPOT := Vector2(4.0, 13.4)
 ## The clothes stall, mirrored on the other side of the pier.
 const CLOTHES_STALL_ANGLE_DEGREES := -40.0
 ## The tackle stall, on the far side between the east and north shores.
@@ -59,6 +63,7 @@ func _ready() -> void:
 	_add_campfire()
 	_add_market_stall()
 	_add_signpost()
+	_add_seats()
 	_add_fishing_spots()
 
 
@@ -322,7 +327,7 @@ func _add_shore_edge() -> void:
 
 
 func _add_campfire() -> void:
-	var spot := Vector2(-POND_RADIUS - 2.5, 3.0)
+	var spot := CAMPFIRE_SPOT
 	var ground_y: float = height_at(spot.x, spot.y)
 	var campfire := StaticBody3D.new()
 	campfire.name = "Campfire"
@@ -370,6 +375,36 @@ func _add_stall(stall_name: String, goods: MarketStall.Goods, angle_degrees: flo
 	add_child(stall)
 
 
+## Places to sit: three logs around the campfire (facing the fire), a bench by the path looking
+## at the pond, and two spots at the end of the pier with legs over the water.
+func _add_seats() -> void:
+	var index := 0
+	for angle_degrees: float in [125.0, 180.0, 235.0]:  # on the side away from the pond
+		var angle := deg_to_rad(angle_degrees)
+		var out := Vector2(cos(angle), sin(angle))
+		var spot := CAMPFIRE_SPOT + out * 1.45
+		_add_seat("CampfireLog_%d" % index, Seat.Kind.LOG, spot, -out)
+		index += 1
+	_add_seat("Bench", Seat.Kind.BENCH, BENCH_SPOT, -BENCH_SPOT.normalized())
+	var pier_end: float = POND_RADIUS + 1.5 - PIER_LENGTH
+	for x: float in [-0.42, 0.42]:
+		var seat := Seat.new()
+		seat.name = "PierEdge_%s" % ("left" if x < 0.0 else "right")
+		seat.kind = Seat.Kind.EDGE
+		seat.position = Vector3(x, PIER_DECK_TOP, pier_end + 0.35)
+		add_child(seat)
+
+
+## A seat on the ground at `spot`, the sitter facing `facing` (a flat direction).
+func _add_seat(seat_name: String, kind: Seat.Kind, spot: Vector2, facing: Vector2) -> void:
+	var seat := Seat.new()
+	seat.name = seat_name
+	seat.kind = kind
+	seat.position = Vector3(spot.x, height_at(spot.x, spot.y), spot.y)
+	seat.rotation.y = atan2(-facing.x, -facing.y)
+	add_child(seat)
+
+
 ## A signpost to Quiet Lake beside the path from the spawn to the pier, facing the path.
 func _add_signpost() -> void:
 	var post := Signpost.new()
@@ -408,7 +443,8 @@ func _add_fishing_spot(id: StringName, center: Vector3, size: Vector3, yaw: floa
 
 # --- Helpers --------------------------------------------------------------------------------
 
-## True within `radius` of a stall or the space in front of it, so no tree or rock grows there.
+## True within `radius` of a stall or the space in front of it (or near the campfire circle or the
+## bench), so no tree or rock grows there.
 func _near_stall(spot: Vector2, radius: float) -> bool:
 	for angle_degrees: float in [STALL_ANGLE_DEGREES, CLOTHES_STALL_ANGLE_DEGREES, TACKLE_STALL_ANGLE_DEGREES]:
 		var angle := deg_to_rad(angle_degrees)
@@ -416,7 +452,8 @@ func _near_stall(spot: Vector2, radius: float) -> bool:
 		var front := Vector2(sin(angle), cos(angle)) * (STALL_DISTANCE - 1.6)
 		if spot.distance_to(stall) < radius or spot.distance_to(front) < radius * 0.6:
 			return true
-	return false
+	# The campfire circle and the bench stay clear too.
+	return spot.distance_to(CAMPFIRE_SPOT) < 3.2 or spot.distance_to(BENCH_SPOT) < 1.8
 
 
 ## True near the path from the spawn area to the pier, so nothing blocks the way.

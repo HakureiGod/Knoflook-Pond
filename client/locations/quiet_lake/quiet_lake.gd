@@ -38,6 +38,9 @@ func _ready() -> void:
 	add_shore_edge(120)
 	add_market_stall(STALL_ANGLE_DEGREES, LAKE_RADIUS + 2.9)
 	add_signpost(&"forest_pond", -2.2, LAKE_RADIUS + 5.0, Vector2(1.0, 0.3).normalized())
+	add_dock_edge_seats()
+	for spot: Vector2 in [Vector2(4.6, 18.2), Vector2(6.4, 17.2)]:  # two logs on the shore, facing the lake
+		add_seat(Seat.Kind.LOG, spot.x, spot.y, -spot.normalized())
 	add_fishing_spots([[&"east_shore", 80.0], [&"north_shore", 175.0], [&"west_shore", 255.0],
 		[&"southwest_shore", 305.0]])
 

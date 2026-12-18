@@ -56,7 +56,13 @@ func _process(delta: float) -> void:
 	_send_position(delta)
 	var render_time := _now() - INTERPOLATION_DELAY
 	for id: String in _others:
-		_place(_others[id], render_time)
+		var entry: Dictionary = _others[id]
+		_place(entry, render_time)
+		entry.pose_time += delta
+		var model := (entry.visual as Node3D).get_node_or_null("Character") as Node3D
+		if model != null:
+			Poses.apply(model, entry.pose, entry.pose_time)
+		Poses.show_bubble(entry.bubble, entry.pose, entry.pose_time)
 
 
 func other_count() -> int:
@@ -122,9 +128,12 @@ func _on_added(id: String, data: Dictionary) -> void:
 	line.mesh = line_mesh
 	line.material_override = LowPoly.solid_material(Color("f2ede0"))
 	add_child(line)
+	var bubble := Poses.make_bubble()
+	node.add_child(bubble)
 	var entry := {"node": node, "visual": visual, "snapshots": [], "bobber": bobber, "alert": alert,
 		"line": line, "fishing": FISHING_NONE, "bobber_position": Vector3.ZERO, "time": 0.0,
-		"appearance": _appearance_of(data)}
+		"appearance": _appearance_of(data), "pose": StringName(str(data.get("pose", ""))), "pose_time": 0.0,
+		"bubble": bubble}
 	_others[id] = entry
 	_add_snapshot(entry, data)
 	_place(entry, _now())
@@ -136,6 +145,10 @@ func _on_changed(id: String, data: Dictionary) -> void:
 	var entry: Dictionary = _others[id]
 	_add_snapshot(entry, data)
 	var appearance := _appearance_of(data)
+	var new_pose := StringName(str(data.get("pose", "")))
+	if new_pose != entry.pose:  # they sat down, stood up or started an emote
+		entry.pose = new_pose
+		entry.pose_time = 0.0
 	var bobber_mesh := (entry.bobber as Node3D).get_child(0) as MeshInstance3D
 	var color := _bobber_color(data)
 	if (bobber_mesh.material_override as StandardMaterial3D).albedo_color != color:  # they use another bobber

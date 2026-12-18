@@ -52,6 +52,7 @@ var sell_screen: SellScreen
 var clothes_shop: ClothesShop
 var tackle_shop: TackleShop
 var settings_screen: SettingsScreen
+var emote_bar: EmoteBar
 var interaction: InteractionController
 var presence: OnlinePresence
 var _status_timer := 0.0
@@ -96,6 +97,12 @@ func _ready() -> void:
 		return not bag_screen.visible and not sell_screen.visible and not clothes_shop.visible \
 			and not tackle_shop.visible and not character_creator.visible and not settings_screen.visible
 	chat_box.typing_changed.connect(_on_typing_changed)
+	chat_box.emote_typed.connect(_emote)
+	emote_bar = EmoteBar.new()
+	emote_bar.name = "EmoteBar"
+	emote_bar.position = Vector2(24, 76)
+	add_child(emote_bar)
+	emote_bar.emote_chosen.connect(_emote)
 	bag_screen = BagScreen.new()
 	bag_screen.name = "BagScreen"
 	add_child(bag_screen)
@@ -174,6 +181,7 @@ func _process(delta: float) -> void:
 		_day_night.time_of_day = clock.time_of_day
 	var weather := GameSession.authority.weather
 	_update_ambience(weather)
+	_update_prompt()
 	_clock_label.text = clock.formatted() if weather == &"clear" else "%s · %s" % [clock.formatted(), WEATHER_NAMES.get(weather, "")]
 	_status_timer -= delta
 	if _status_timer <= 0.0:
@@ -259,6 +267,12 @@ func load_location(id: StringName) -> void:
 			var stall := node as MarketStall
 			var screens: Array[Callable] = [sell_screen.open, clothes_shop.open, tackle_shop.open]
 			stall.interaction.interacted.connect(screens[stall.goods])
+	for node: Node in get_tree().get_nodes_in_group(Seat.GROUP):
+		if _location.is_ancestor_of(node):
+			var seat := node as Seat
+			seat.interaction.interacted.connect(func() -> void:
+				if player != null and not player.movement_locked:
+					player.sit(seat))
 	for node: Node in get_tree().get_nodes_in_group(Signpost.GROUP):
 		if _location.is_ancestor_of(node):
 			var signpost := node as Signpost
@@ -333,6 +347,22 @@ func _update_ambience(weather: StringName) -> void:
 
 func _exit_tree() -> void:
 	Sound.set_ambience({})  # quiet on the menus
+
+
+## Plays an emote (from the emote bar, keys 1 to 4, or "/wave" in chat).
+func _emote(emote_name: StringName) -> void:
+	if player != null and not player.movement_locked and fishing != null and not fishing.is_busy():
+		player.emote(emote_name)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or chat_box.is_typing():
+		return
+	var index := [KEY_1, KEY_2, KEY_3, KEY_4].find(key.physical_keycode)
+	if index >= 0:
+		_emote(Poses.EMOTES[index])
+		get_viewport().set_input_as_handled()
 
 
 func _back_to_menu() -> void:
@@ -412,6 +442,10 @@ func _on_travel_refused(id: StringName, reason: String) -> void:
 
 ## One hint line at the bottom: a nearby interaction (like the stall) wins over fishing hints.
 func _update_prompt() -> void:
+	if player != null and Poses.is_sitting(player.pose):
+		# Seated: fishing hints still show (the pier edge is a fishing spot), else how to get up.
+		_prompt_label.text = _fishing_prompt if not _fishing_prompt.is_empty() else "Move to stand up"
+		return
 	_prompt_label.text = _interaction_prompt if not _interaction_prompt.is_empty() else _fishing_prompt
 
 

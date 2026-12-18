@@ -101,7 +101,7 @@ func other_players() -> Dictionary:
 
 func online_status() -> String:
 	var ping := " · %d ms" % ping_ms if ping_ms >= 0 else ""
-	return "Online · %d here%s" % [_players_here, ping]
+	return "%d online%s" % [_players_here, ping]
 
 
 func tick(delta: float) -> void:
@@ -157,6 +157,10 @@ func send_chat(text: String) -> void:
 
 func request_sell(fish_uids: Array[int]) -> void:
 	net.send(Protocol.SELL, {"uids": Array(fish_uids)})
+
+
+func request_pose(pose: StringName) -> void:
+	net.send(Protocol.POSE, {"pose": String(pose)})
 
 
 func request_buy(item_id: StringName) -> void:

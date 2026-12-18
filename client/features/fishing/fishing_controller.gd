@@ -118,6 +118,11 @@ func _physics_process(delta: float) -> void:
 
 
 ## The reel minigame ended on this device; let the authority decide the catch.
+## True while casting, waiting for a bite or reeling (emotes wait until fishing is over).
+func is_busy() -> bool:
+	return state != State.IDLE
+
+
 func finish_reel(summary: ReelSummary) -> void:
 	if state == State.FIGHTING:
 		_set_prompt("")
@@ -138,6 +143,8 @@ func reel_in() -> void:
 
 
 func _start_charging() -> void:
+	if not Poses.is_sitting(_player.pose):
+		_player.set_pose(&"")  # casting ends an emote (you can fish while sitting, though)
 	state = State.CHARGING
 	_cast_spot_id = _spot.spot_id
 	_charge = 0.0

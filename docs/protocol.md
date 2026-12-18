@@ -33,6 +33,7 @@ share a room (up to 50 players).
 | `players.*.bobberX`, `bobberZ` | number | Where their bobber is, while fishing |
 | `players.*.hat`, `face`, `neck` | string | Cosmetic item ids from `cosmetics.json` they wear ("" = nothing) |
 | `players.*.bobberStyle` | string | The bobber they use, from `gear.json` (others draw it in its colour) |
+| `players.*.pose` | string | Sitting or an emote (version 10): `wave`, `cheer`, `dance`, `nap`, `sit_log`, `sit_bench`, `sit_edge`, or "" when standing |
 | `timeOfDay` | number | Hours since midnight, from the server's world clock (updated every second) |
 | `weather` | string | `clear`, `cloudy`, `rain` or `fog` (version 9), from `WeatherRules` with the server's seed and world time, updated every second. In rain, fish with the `rain` condition can bite. |
 
@@ -102,6 +103,12 @@ they are.
 | `buy` | game → server | `{item}` | Buys a cosmetic. Refused unless the player stands in a `clothes_stall` area, then checked with `CosmeticRules` (known, not a starter, not owned, enough coins). |
 | `bought` | server → game | `{item}` | After a `progress` with the new coins and `owned_cosmetics`. |
 | `buy_refused` | server → game | `{reason}` | Shown to the player. |
+
+## Sitting and emotes (version 10)
+
+| Message | Direction | Data | What happens |
+| --- | --- | --- | --- |
+| `pose` | game → server | `{pose}` | One of the poses above; shown to everyone through `players.*.pose`. Anything else is ignored. Where the player sits comes from their normal `move` messages. |
 
 ## Fishing gear (version 8)
 

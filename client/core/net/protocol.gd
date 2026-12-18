@@ -4,7 +4,7 @@ extends RefCounted
 ## Every message is described in docs/protocol.md.
 
 ## Must equal PROTOCOL_VERSION on the server; a mismatch is refused with "please update".
-const VERSION := 9
+const VERSION := 10
 const LOCATION_ROOM := "location"
 
 # game -> server
@@ -21,6 +21,7 @@ const CHAT := "chat"
 const APPEARANCE := "appearance"
 const BUY := "buy"
 const EQUIP := "equip"
+const POSE := "pose"
 # server -> game
 const PONG := "pong"
 const MOVE_REJECTED := "move_rejected"

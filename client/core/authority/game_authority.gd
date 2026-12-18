@@ -74,7 +74,7 @@ func has_progress() -> bool:
 	return true
 
 
-## A short status for the top bar while online, e.g. "Online · 2 here · 35 ms" ("" offline).
+## A short status for the top bar while online, e.g. "2 online · 35 ms" ("" offline).
 func online_status() -> String:
 	return ""
 
@@ -91,6 +91,11 @@ func request_appearance(_appearance: Appearance) -> void:
 
 
 ## Online only: says something in the room's chat (the server checks it first).
+## Our pose changed (sitting or an emote, "" = standing). Online the server shows it to others.
+func request_pose(_pose: StringName) -> void:
+	pass
+
+
 func send_chat(_text: String) -> void:
 	pass
 

@@ -7,6 +7,8 @@ extends Control
 
 ## Typing started (true) or ended (false).
 signal typing_changed(is_typing: bool)
+## "/wave", "/cheer", "/dance" or "/nap" was typed: an emote, not a message.
+signal emote_typed(emote_name: StringName)
 
 const MAX_LINES := 6
 const LINE_SECONDS := 12.0
@@ -61,7 +63,10 @@ func _close() -> void:
 
 func _on_submitted(text: String) -> void:
 	var message := text.strip_edges()
-	if not message.is_empty():
+	var command := StringName(message.substr(1).to_lower())
+	if message.begins_with("/") and command in Poses.EMOTES:
+		emote_typed.emit(command)
+	elif not message.is_empty():
 		GameSession.authority.send_chat(message)
 	_close()
 

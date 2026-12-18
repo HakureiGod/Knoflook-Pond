@@ -221,6 +221,27 @@ func add_market_stall(angle_degrees: float, distance: float) -> void:
 
 
 ## A signpost to another location, at (x, z), its sign facing `facing` (a direction on the ground).
+## A seat (log or bench) on the ground at (x, z), the sitter facing `facing` (a flat direction).
+func add_seat(kind: Seat.Kind, x: float, z: float, facing: Vector2) -> void:
+	var seat := Seat.new()
+	seat.name = "Seat_%d" % get_children().filter(func(n: Node) -> bool: return n is Seat).size()
+	seat.kind = kind
+	seat.position = Vector3(x, height_at(x, z), z)
+	seat.rotation.y = atan2(-facing.x, -facing.y)
+	add_child(seat)
+
+
+## Two places to sit at the end of the dock, legs over the water.
+func add_dock_edge_seats() -> void:
+	var dock_end: float = lake_radius + 1.5 - dock_length
+	for x: float in [-0.42, 0.42]:
+		var seat := Seat.new()
+		seat.name = "DockEdge_%s" % ("left" if x < 0.0 else "right")
+		seat.kind = Seat.Kind.EDGE
+		seat.position = Vector3(x, dock_deck_top, dock_end + 0.35)
+		add_child(seat)
+
+
 func add_signpost(destination_id: StringName, x: float, z: float, facing: Vector2) -> void:
 	var post := Signpost.new()
 	post.name = "Signpost_%s" % destination_id
