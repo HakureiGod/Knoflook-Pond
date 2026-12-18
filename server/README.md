@@ -7,7 +7,8 @@ clock, and fishing decided in `src/systems/fishing.ts`; see `docs/protocol.md`),
 game's rules in `src/rules/` (a TypeScript copy of `client/core/rules/`, reading `client/data/`),
 and location layouts in `src/content/layouts.ts` (where spots, stalls and water are, from
 `client/data/layouts/`).
-Saving online progress, selling and travel inside rooms arrive in the next steps of Milestone 4.
+Online progress (bag, coins, XP) is saved per player in `saves/` (one JSON file each; git ignores the
+folder), and selling happens at the stall. Travel between location rooms arrives in the next step.
 
 ## Run (easiest)
 

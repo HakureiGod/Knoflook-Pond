@@ -1,6 +1,5 @@
 // What an online player owns and has earned: their bag, coins and XP, like the game's PlayerState
-// and Inventory. For now it lives only as long as the player is connected; step 5 of Milestone 4
-// saves it per player.
+// and Inventory. Saved per player by persistence/progressStore.ts.
 
 export interface CaughtFish {
   uid: number;
@@ -8,6 +7,15 @@ export interface CaughtFish {
   weightKg: number;
   /** Unix time, seconds. */
   caughtAt: number;
+}
+
+/** The saved form of PlayerProgress. */
+export interface SavedProgress {
+  capacity: number;
+  nextUid: number;
+  xp: number;
+  money: number;
+  bag: CaughtFish[];
 }
 
 export class PlayerProgress {
@@ -36,6 +44,28 @@ export class PlayerProgress {
     const removed = this.bag.filter((f) => wanted.has(f.uid));
     this.bag = this.bag.filter((f) => !wanted.has(f.uid));
     return removed;
+  }
+
+  toSave(): SavedProgress {
+    return { capacity: this.capacity, nextUid: this.nextUid, xp: this.xp, money: this.money, bag: this.bag.map((f) => ({ ...f })) };
+  }
+
+  /** Rebuilds progress from a save, skipping broken or duplicate fish. The bag is never smaller
+   *  than `minCapacity` (the starting size in the data). */
+  static fromSave(saved: Partial<SavedProgress>, minCapacity: number, isKnownFish: (id: string) => boolean): PlayerProgress {
+    const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(Math.floor(v), 0) : 0);
+    const progress = new PlayerProgress(Math.max(count(saved.capacity), minCapacity));
+    progress.xp = count(saved.xp);
+    progress.money = count(saved.money);
+    const seen = new Set<number>();
+    for (const f of Array.isArray(saved.bag) ? saved.bag : []) {
+      const uid = count(f?.uid);
+      if (uid <= 0 || seen.has(uid) || typeof f.fishId !== "string" || !isKnownFish(f.fishId) || !(f.weightKg > 0)) continue;
+      seen.add(uid);
+      progress.bag.push({ uid, fishId: f.fishId, weightKg: f.weightKg, caughtAt: count(f.caughtAt) });
+    }
+    progress.nextUid = Math.max(count(saved.nextUid), Math.max(0, ...seen) + 1, 1);
+    return progress;
   }
 
   /** The `progress` message: the same layout as the game's PlayerState.to_dict(). */

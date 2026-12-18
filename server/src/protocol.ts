@@ -2,7 +2,7 @@
 // Every message is described in docs/protocol.md.
 
 /** Bump when a message or the room state changes in a way old games can't handle. */
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
 /** The room the game joins, one per location (split by the `location` join option). */
 export const LOCATION_ROOM = "location";
@@ -16,6 +16,7 @@ export const Msg = {
   hook: "hook",
   reel: "reel",
   probeReply: "probe_reply",
+  sell: "sell",
   // server -> game
   pong: "pong",
   moveRejected: "move_rejected",
@@ -26,15 +27,22 @@ export const Msg = {
   reelStarted: "reel_started",
   catchResult: "catch_result",
   progress: "progress",
+  sold: "sold",
+  sellRefused: "sell_refused",
+  kicked: "kicked",
   // server -> everyone in the room
   caught: "caught",
 } as const;
+
+/** Close code for a connection replaced by a newer join with the same guest key. 4000 is Colyseus's
+ *  normal "left" code; 4010 would mean "may try to reconnect" and make the SDK retry. */
+export const KICKED_CLOSE_CODE = 4000;
 
 /** Join refusals (the game shows the message). */
 export const JoinError = {
   outdated: 4001,
   badName: 4002,
-  alreadyPlaying: 4003,
+  alreadyPlaying: 4003, // no longer used: a second join takes over (see LocationRoom)
   badGuestKey: 4004,
   unknownLocation: 4005,
 } as const;

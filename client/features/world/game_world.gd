@@ -106,6 +106,10 @@ func _ready() -> void:
 	var online := authority as NetworkAuthority
 	if online != null:
 		online.left.connect(_on_connection_lost)
+		online.connection_lost.connect(func() -> void:
+			EventBus.toast_requested.emit("Connection lost, reconnecting..."))
+		online.reconnected.connect(func() -> void:
+			EventBus.toast_requested.emit("Reconnected"))
 	authority.travel_completed.connect(_on_travel_completed)
 	authority.travel_refused.connect(_on_travel_refused)
 	# Start where the player was last (saved), or at the first location.
@@ -224,9 +228,9 @@ func _back_to_menu() -> void:
 	get_tree().change_scene_to_file(BOOT_SCENE)
 
 
-## The server connection was lost: say so and go back to the menu.
-func _on_connection_lost(_reason: String) -> void:
-	EventBus.toast_requested.emit("Lost the connection to the server.")
+## The server connection is gone for good: say why and go back to the menu.
+func _on_connection_lost(reason: String) -> void:
+	EventBus.toast_requested.emit(reason if not reason.is_empty() else "Lost the connection to the server.")
 	await get_tree().create_timer(2.0).timeout
 	if is_inside_tree():
 		_back_to_menu()

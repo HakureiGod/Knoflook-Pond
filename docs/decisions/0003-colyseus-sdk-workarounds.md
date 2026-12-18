@@ -28,3 +28,15 @@ other, movement updates, ping messages and leaving all work through `NetworkClie
 - Report both clashes upstream (colyseus/native-sdk). When a fixed SDK is released, the
   workarounds can be removed from `network_client.gd` without touching anything else.
 - The state comparison is fine for small rooms (tens of players). Revisit if rooms grow large.
+
+## Close codes and dropped connections (added 18 December 2026)
+
+- The SDK treats close code **4010** as "may try to reconnect": it emits `dropped` (not `left`) and
+  retries on its own, but only on native builds and only while the room still exists. A server
+  shutdown is reported the same way, and the retries then never succeed.
+- So the server closes a replaced connection with **4000** (a normal leave, reported as `left`),
+  and the game handles every `dropped` itself: `NetworkAuthority` leaves that connection and
+  rejoins with the same name and guest key for up to 20 seconds. This works the same on the web
+  and after a server restart; the server keeps the player's progress either way.
+- `NetworkClient` ignores signals from a room it already left, so a late `left` from an abandoned
+  connection can't disturb the new one.

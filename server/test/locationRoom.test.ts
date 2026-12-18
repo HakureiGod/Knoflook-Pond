@@ -6,11 +6,20 @@ import assert from "node:assert/strict";
 import { LocationRoom, guestIdFor, RUN_SPEED } from "../src/rooms/LocationRoom.js";
 import { PROTOCOL_VERSION } from "../src/protocol.js";
 import { setTimeOfDay, timeOfDay } from "../src/systems/worldClock.js";
+import { JsonProgressStore } from "../src/persistence/progressStore.js";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join as joinPath } from "node:path";
+
+// Saves go to a throwaway folder, never to server/saves.
+LocationRoom.store = new JsonProgressStore(mkdtempSync(joinPath(tmpdir(), "kp-saves-")));
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function fakeClient(sessionId: string): any {
   const sent: Array<[string, unknown]> = [];
-  return { sessionId, sent, send: (type: string, data: unknown) => sent.push([type, data]) };
+  const client = { sessionId, sent, left: 0 as number, send: (type: string, data: unknown) => sent.push([type, data]),
+    leave: (code: number) => { client.left = code; } };
+  return client;
 }
 
 function makeRoom(): LocationRoom {
@@ -37,16 +46,11 @@ test("joining puts the player at the spawn point", () => {
   assert.equal(room.state.players.size, 0);
 });
 
-test("joins are refused for old games, bad names, bad keys and double logins", () => {
+test("joins are refused for old games, bad names and bad keys", () => {
   const room = makeRoom();
   assert.throws(() => join(room, fakeClient("b"), { protocol: PROTOCOL_VERSION - 1, guestKey: key(20) }), /out of date/);
   assert.throws(() => join(room, fakeClient("c"), { name: "x", guestKey: key(21) }), /3 to 16/);
   assert.throws(() => join(room, fakeClient("d"), { guestKey: "short" }), /guest key/);
-  const first = fakeClient("e");
-  join(room, first, { guestKey: key(22) });
-  assert.throws(() => join(room, fakeClient("f"), { guestKey: key(22) }), /already playing/);
-  room.onLeave(first);
-  join(room, fakeClient("g"), { guestKey: key(22) }); // free again after leaving
 });
 
 test("unknown locations can't be created", () => {
@@ -83,4 +87,64 @@ test("the world clock", () => {
   setTimeOfDay(23.5, 1_000_000);
   assert.ok(Math.abs(timeOfDay(1_000_000) - 23.5) < 1e-9);
   assert.ok(Math.abs(timeOfDay(1_000_000 + 60_000) - 0.5) < 1e-9, "one real minute later wraps past midnight");
+});
+
+test("joining again with the same key takes over and keeps the same bag", () => {
+  const room = makeRoom();
+  const first = fakeClient("t1");
+  join(room, first, { guestKey: key(40) });
+  room.seatOf("t1")!.progress.addFish("perch", 0.5, 0);
+  const second = fakeClient("t2");
+  join(room, second, { guestKey: key(40) });
+  assert.equal(first.sent.at(-1)![0], "kicked", "the old window is told");
+  assert.ok(first.left > 0, "and disconnected");
+  room.onLeave(first); // the old connection's leave arrives after the new join
+  assert.equal(room.seatOf("t2")!.progress.bag.length, 1, "the new connection has the same bag");
+  room.onLeave(second);
+});
+
+test("progress is saved on leaving and loaded on the next join (also in a new room)", () => {
+  const room = makeRoom();
+  const client = fakeClient("s1");
+  join(room, client, { guestKey: key(50) });
+  const progress = room.seatOf("s1")!.progress;
+  progress.addFish("pike", 3.1, 1700000000);
+  progress.xp = 345;
+  progress.money = 12;
+  room.onLeave(client);
+  const restarted = makeRoom(); // like a server restart: nothing kept in memory but the store
+  const again = fakeClient("s2");
+  join(restarted, again, { guestKey: key(50) });
+  const loaded = restarted.seatOf("s2")!.progress;
+  assert.equal(loaded.bag.length, 1);
+  assert.equal(loaded.bag[0].fishId, "pike");
+  assert.equal(loaded.xp, 345);
+  assert.equal(loaded.money, 12);
+  const welcome = again.sent.find((entry: [string, unknown]) => entry[0] === "progress")!;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  assert.equal((welcome[1] as any).xp, 345, "the game is told on joining");
+  restarted.onLeave(again);
+});
+
+test("selling works only at the stall and pays the server's prices", () => {
+  const room = makeRoom();
+  const client = fakeClient("m1");
+  join(room, client, { guestKey: key(60) });
+  const seat = room.seatOf("m1")!;
+  const pike = seat.progress.addFish("pike", 3.0, 0)!;
+  seat.progress.addFish("perch", 0.5, 0);
+  room.handleSell(client, { uids: [pike.uid] });
+  assert.deepEqual(client.sent.at(-1), ["sell_refused", { reason: "Walk up to the fish stall to sell." }]);
+  assert.equal(seat.progress.bag.length, 2, "nothing sold away from the stall");
+  const stall = room.layout.areas.find((a) => a.kind === "stall")!;
+  seat.lastX = stall.center[0];
+  seat.lastZ = stall.center[2];
+  room.handleSell(client, { uids: [pike.uid, pike.uid, 9999, "x"] });
+  const [type, data] = client.sent.at(-1)!;
+  assert.equal(type, "sold");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  assert.equal((data as any).count, 1, "a fish sells once, unknown ones are ignored");
+  assert.ok(seat.progress.money > 0);
+  assert.equal(seat.progress.bag.length, 1, "the perch is still there");
+  room.onLeave(client);
 });

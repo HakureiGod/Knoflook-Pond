@@ -4,7 +4,7 @@ Every message between the game and the server, one row each. Names live in
 `client/core/net/protocol.gd` and `server/src/protocol.ts`; the room state layout in
 `client/core/net/location_schema.gd` and `server/src/schema/LocationState.ts`.
 
-Protocol version: **2** (2: fishing added). Bump it on both sides when a message or the state changes in a way an
+Protocol version: **3** (2: fishing; 3: saved progress, selling, takeover). Bump it on both sides when a message or the state changes in a way an
 older game can't handle; the server then refuses older games with "please update".
 
 ## Joining
@@ -16,7 +16,7 @@ share a room (up to 50 players).
 | --- | --- | --- |
 | `location` | string | A built location from `locations.json` (refused: 4005) |
 | `name` | string | 3 to 16 letters, numbers and spaces, no slurs (refused: 4002) |
-| `guestKey` | string | 16 to 64 of `A-Z a-z 0-9 _ -`, a secret made once per device (refused: 4004); one game per key (refused: 4003) |
+| `guestKey` | string | 16 to 64 of `A-Z a-z 0-9 _ -`, a secret made once per device (refused: 4004). Joining again with a key that is already online takes over: the older connection gets `kicked` and is closed (code 4000, a normal leave), and the new one continues with the same progress. |
 | `protocol` | number | Must equal the server's protocol version (refused: 4001) |
 
 ## Room state (everyone in the room sees it)
@@ -47,7 +47,9 @@ share a room (up to 50 players).
 ### Fishing
 
 The server keeps the secrets (which fish, how heavy, when it bites) and decides every step.
-The player's bag and XP online live on the server; `progress` tells the game what they are.
+The player's bag, coins and XP online live on the server, saved per player (one JSON file each in
+`server/saves/`, right after every catch or sale and on leaving); `progress` tells the game what
+they are.
 
 | Message | Direction | Data | What happens |
 | --- | --- | --- | --- |
@@ -62,5 +64,17 @@ The player's bag and XP online live on the server; `progress` tells the game wha
 | `catch_result` | server → game | `{landed, fish_id, weight_kg, uid, released_bag_full, xp_gained, new_level}` | How the fight ended (`landed: false` has no other fields). |
 | `cancel_cast` | game → server | `{}` | Stops fishing (reeling in early). |
 | `caught` | server → everyone | `{id, name, fish_id, weight_kg, rarity}` | Someone landed a fish; others show it above them, and announce rare and legendary ones. |
+
+### Selling and connection
+
+| Message | Direction | Data | What happens |
+| --- | --- | --- | --- |
+| `sell` | game → server | `{uids}` | Sells those fish from the bag. Refused unless the player stands in a stall area; unknown uids are ignored; prices from the server's data. |
+| `sold` | server → game | `{count, coins}` | After a `progress` with the new bag and coins. |
+| `sell_refused` | server → game | `{reason}` | Shown to the player. |
+| `kicked` | server → game | `{reason}` | Sent just before closing a connection replaced by a newer join; the game shows the reason and returns to the menu instead of reconnecting. |
+
+If the connection drops for any other reason, the game rejoins with the same name and guest key
+every 2.5 seconds for up to 20 seconds. Nothing is lost but a cast in progress.
 
 The server disconnects a game that sends more than 40 messages per second.

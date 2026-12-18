@@ -5,16 +5,23 @@ extends GameAuthority
 ##
 ## Joining a location room, other players, our position, the world clock, and fishing: the
 ## server picks the fish and decides bites, hooks and reel fights; our bag and XP come from it
-## (`progress`). Selling and travel online arrive in the next steps; until then those requests just
-## show a short message.
+## (`progress`) and are saved there. Selling happens at the stall (the server checks). If the
+## connection drops, it rejoins with the same name and guest key for up to 20 seconds; the bag and
+## XP are safe on the server, only a cast in progress is lost. Travel online arrives in step 6.
 
 ## Joined the room (or failed to); the online menu waits for one of these.
 signal joined()
 signal join_failed(message: String)
-## The connection was lost or closed.
+## The connection was lost or closed for good (after reconnecting failed, or by leaving).
 signal left(reason: String)
+## The connection dropped unexpectedly and reconnecting has started / succeeded.
+signal connection_lost()
+signal reconnected()
 
 const PING_INTERVAL := 2.0
+## How long to keep trying to rejoin after a dropped connection, and how often.
+const RECONNECT_SECONDS := 20.0
+const RECONNECT_INTERVAL := 2.5
 const NOT_YET := "%s online arrives in a coming update."
 
 var net := NetworkClient.new()
@@ -22,12 +29,21 @@ var ping_ms := -1
 var _players_here := 0
 var _others: Dictionary = {}
 var _ping_timer := 0.0
+var _endpoint := ""
+var _player_name := ""
+var _guest_key := ""
+var _leaving := false
+var _kicked_reason := ""
+var _reconnecting := false
+var _reconnect_time_left := 0.0
+var _reconnect_timer := 0.0
 
 
 func _init() -> void:
 	net.connected.connect(_on_connected)
 	net.connection_failed.connect(_on_connection_failed)
 	net.disconnected.connect(_on_disconnected)
+	net.connection_dropped.connect(_on_dropped)
 	net.entity_added.connect(_on_entity_added)
 	net.entity_changed.connect(_on_entity_changed)
 	net.entity_removed.connect(_on_entity_removed)
@@ -37,6 +53,16 @@ func _init() -> void:
 
 ## Connects to `endpoint` and joins the room for `new_location_id`.
 func join(endpoint: String, player_name: String, guest_key: String, new_location_id: StringName) -> void:
+	_endpoint = endpoint
+	_player_name = player_name
+	_guest_key = guest_key
+	_join_room(new_location_id)
+
+
+func _join_room(new_location_id: StringName) -> void:
+	var endpoint := _endpoint
+	var player_name := _player_name
+	var guest_key := _guest_key
 	location_id = new_location_id
 	player.location_id = new_location_id
 	net.join(endpoint, Protocol.LOCATION_ROOM, LocationSchema.RoomState, [&"players"], {
@@ -48,7 +74,13 @@ func join(endpoint: String, player_name: String, guest_key: String, new_location
 
 
 func leave() -> void:
+	_leaving = true
+	_reconnecting = false
 	net.leave()
+
+
+func is_reconnecting() -> bool:
+	return _reconnecting
 
 
 func is_online() -> bool:
@@ -65,6 +97,9 @@ func online_status() -> String:
 
 
 func tick(delta: float) -> void:
+	if _reconnecting:
+		_tick_reconnect(delta)
+		return
 	if not net.is_room_connected():
 		return
 	_ping_timer -= delta
@@ -102,8 +137,8 @@ func submit_reel(summary: ReelSummary) -> void:
 	net.send(Protocol.REEL, {"toggles": Array(summary.toggle_ticks)})
 
 
-func request_sell(_fish_uids: Array[int]) -> void:
-	EventBus.toast_requested.emit(NOT_YET % "Selling")
+func request_sell(fish_uids: Array[int]) -> void:
+	net.send(Protocol.SELL, {"uids": Array(fish_uids)})
 
 
 func request_buy(_item_id: StringName) -> void:
@@ -111,18 +146,58 @@ func request_buy(_item_id: StringName) -> void:
 
 
 func _on_connected(_session_id: String) -> void:
-	joined.emit()
+	if _reconnecting:
+		_reconnecting = false
+		reconnected.emit()
+	else:
+		joined.emit()
 
 
 func _on_connection_failed(message: String) -> void:
+	if _reconnecting:
+		return  # the next attempt follows in _tick_reconnect
 	# The SDK adds " (code 4002)"; players only need the server's sentence.
 	join_failed.emit(RegEx.create_from_string(" \\(code -?\\d+\\)$").sub(message, ""))
 
 
 func _on_disconnected(reason: String) -> void:
 	_players_here = 0
+	for id: String in _others.keys():
+		other_player_removed.emit(id)
 	_others.clear()
-	left.emit(reason)
+	if _leaving:
+		left.emit(reason)
+		return
+	# Whatever cast was going on is gone on the server; let the fishing screen reset.
+	cast_refused.emit("Connection lost.")
+	catch_resolved.emit(CatchResult.new())
+	if not _kicked_reason.is_empty():
+		left.emit(_kicked_reason)
+	elif not _reconnecting:
+		_reconnecting = true
+		_reconnect_time_left = RECONNECT_SECONDS
+		_reconnect_timer = 0.5
+		connection_lost.emit()
+
+
+## The SDK reports a drop and would retry on its own (native only, and only while the room still
+## exists). We use one way for every case instead: drop that connection and rejoin ourselves, which
+## also works on the web and after a server restart. The server keeps the bag and XP either way.
+func _on_dropped() -> void:
+	net.leave()
+	_on_disconnected("The connection dropped.")
+
+
+func _tick_reconnect(delta: float) -> void:
+	_reconnect_time_left -= delta
+	if _reconnect_time_left <= 0.0:
+		_reconnecting = false
+		left.emit("Couldn't reconnect to the server.")
+		return
+	_reconnect_timer -= delta
+	if _reconnect_timer <= 0.0 and not net.is_room_connected():
+		_reconnect_timer = RECONNECT_INTERVAL
+		_join_room(location_id)
 
 
 func _on_entity_added(collection: StringName, key: String, data: Dictionary) -> void:
@@ -183,6 +258,13 @@ func _on_message(type: String, data: Variant) -> void:
 		Protocol.CATCH_RESULT:
 			if data is Dictionary:
 				_on_catch_result(data)
+		Protocol.SOLD:
+			if data is Dictionary:
+				fish_sold.emit(int(data.get("count", 0)), int(data.get("coins", 0)))
+		Protocol.SELL_REFUSED:
+			EventBus.toast_requested.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
+		Protocol.KICKED:
+			_kicked_reason = str((data as Dictionary).get("reason", "Disconnected.")) if data is Dictionary else "Disconnected."
 		Protocol.CAUGHT:
 			if data is Dictionary:
 				other_player_caught.emit(str(data.get("id", "")), str(data.get("name", "")),

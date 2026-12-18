@@ -1,18 +1,20 @@
 // One fishing location shared by up to 50 players: who is here, where they stand, and the time
 // of day. Joining checks the game version, the player's name and their guest key; moving checks
-// speed and the location's edges. Fishing runs in FishingSystem (systems/fishing.ts); selling and
-// travel join this room in later steps.
+// speed and the location's edges. Fishing runs in FishingSystem (systems/fishing.ts); selling
+// happens at the stall; progress is saved per player (persistence/). Travel joins in step 6.
 
 import { createHash } from "node:crypto";
 import { Room, ServerError, type Client } from "colyseus";
 import { LocationState, PlayerSchema } from "../schema/LocationState.js";
-import { JoinError, Msg, PROTOCOL_VERSION } from "../protocol.js";
+import { JoinError, KICKED_CLOSE_CODE, Msg, PROTOCOL_VERSION } from "../protocol.js";
 import { checkName } from "../players/names.js";
 import { timeOfDay } from "../systems/worldClock.js";
 import { content } from "../content/shared.js";
-import { isInBounds, type Layout } from "../content/layouts.js";
+import { areaAt, isInBounds, type Layout } from "../content/layouts.js";
 import { FishingSystem, type FishingHost } from "../systems/fishing.js";
 import { PlayerProgress } from "../players/progress.js";
+import { JsonProgressStore, SAVE_VERSION, type ProgressStore } from "../persistence/progressStore.js";
+import { sellPrice } from "../rules/economyRules.js";
 
 /** The game's running speed (client/features/player/player.gd RUN_SPEED), in m/s. */
 export const RUN_SPEED = 6.5;
@@ -28,11 +30,21 @@ const DEFAULT_ROUND_TRIP_MS = 150;
 /** Number of player colours in the game's palette (client/features/multiplayer/remote_players.gd). */
 export const COLOR_COUNT = 8;
 
-/** Guest ids of everyone online, across all rooms (one game per guest key). */
-const onlineGuests = new Set<string>();
+/** Everyone online, across all rooms, by guest id. A second join with the same guest key takes
+ *  over: the older connection is told and closed, and the new one carries on with the same
+ *  (live) progress, so nothing is lost or loaded twice. */
+interface OnlineGuest {
+  sessionId: string;
+  progress: PlayerProgress;
+  kick: (reason: string) => void;
+}
+const onlineGuests = new Map<string, OnlineGuest>();
+/** Most fish one sale may name (more than any bag holds). */
+const MAX_SELL_COUNT = 200;
 
 interface Seat {
   guestId: string;
+  name: string;
   progress: PlayerProgress;
   roundTripMs: number;
   measured: boolean;
@@ -55,6 +67,9 @@ export function guestIdFor(guestKey: string): string {
 }
 
 export class LocationRoom extends Room {
+  /** Where progress is saved; tests swap in their own store. */
+  static store: ProgressStore = new JsonProgressStore();
+
   maxClients = 50;
   maxMessagesPerSecond = 40;
   state = new LocationState();
@@ -85,6 +100,9 @@ export class LocationRoom extends Room {
     },
     [Msg.reel]: (client: Client, data: { toggles?: unknown }) => {
       this.fishing.reel(client.sessionId, data);
+    },
+    [Msg.sell]: (client: Client, data: { uids?: unknown }) => {
+      this.handleSell(client, data);
     },
   };
 
@@ -118,6 +136,7 @@ export class LocationRoom extends Room {
         return seat ? { x: seat.lastX, z: seat.lastZ } : undefined;
       },
       progressOf: (id) => this.seats.get(id)?.progress,
+      saveProgress: (id) => this.saveProgress(id),
       roundTripOf: (id) => this.seats.get(id)?.roundTripMs ?? DEFAULT_ROUND_TRIP_MS,
       send: (id, type, data) => this.clients.getById(id)?.send(type, data),
       broadcast: (type, data) => this.broadcast(type, data),
@@ -151,8 +170,17 @@ export class LocationRoom extends Room {
     const key = typeof options?.guestKey === "string" ? options.guestKey : "";
     if (!/^[A-Za-z0-9_-]{16,64}$/.test(key)) throw new ServerError(JoinError.badGuestKey, "Your guest key is invalid.");
     const guestId = guestIdFor(key);
-    if (onlineGuests.has(guestId)) throw new ServerError(JoinError.alreadyPlaying, "You are already playing in another window.");
-    onlineGuests.add(guestId);
+    const earlier = onlineGuests.get(guestId);
+    earlier?.kick("You joined from somewhere else.");
+    const progress = earlier?.progress ?? this.loadProgress(guestId);
+    onlineGuests.set(guestId, {
+      sessionId: client.sessionId,
+      progress,
+      kick: (reason) => {
+        client.send(Msg.kicked, { reason });
+        client.leave(KICKED_CLOSE_CODE);
+      },
+    });
 
     const player = new PlayerSchema();
     player.name = name.name;
@@ -160,7 +188,7 @@ export class LocationRoom extends Room {
     player.color = parseInt(guestId.slice(0, 2), 16) % COLOR_COUNT;
     this.state.players.set(client.sessionId, player);
     this.seats.set(client.sessionId, {
-      guestId, progress: new PlayerProgress(content.settings.bagCapacity), roundTripMs: DEFAULT_ROUND_TRIP_MS, measured: false,
+      guestId, name: player.name, progress, roundTripMs: DEFAULT_ROUND_TRIP_MS, measured: false,
       lastX: player.x, lastY: player.y, lastZ: player.z, lastMoveAt: Date.now(),
     });
     client.send(Msg.progress, this.seats.get(client.sessionId)!.progress.toMessage());
@@ -170,12 +198,63 @@ export class LocationRoom extends Room {
   onLeave(client: Client) {
     this.fishing?.cancel(client.sessionId);
     const seat = this.seats.get(client.sessionId);
-    if (seat) onlineGuests.delete(seat.guestId);
+    if (seat) {
+      this.saveProgress(client.sessionId);
+      // Only forget the guest if this connection is still theirs (not replaced by a newer join).
+      if (onlineGuests.get(seat.guestId)?.sessionId === client.sessionId) onlineGuests.delete(seat.guestId);
+    }
     this.seats.delete(client.sessionId);
     const player = this.state.players.get(client.sessionId);
     if (!player) return; // the join was refused, so there is nothing to clean up
     this.state.players.delete(client.sessionId);
     console.log(`${player.name} left ${this.locationId} (${this.state.players.size} here)`);
+  }
+
+  /** For tests: the server-side record of a connected player. */
+  seatOf(sessionId: string): (Seat & { progress: PlayerProgress }) | undefined {
+    return this.seats.get(sessionId);
+  }
+
+  /** The saved progress for this guest, or a fresh start. */
+  loadProgress(guestId: string): PlayerProgress {
+    const saved = LocationRoom.store.load(guestId);
+    const progress = saved
+      ? PlayerProgress.fromSave(saved.progress, content.settings.bagCapacity, (id) => content.fish.has(id))
+      : new PlayerProgress(content.settings.bagCapacity);
+    if (saved) console.log(`Loaded ${saved.name}: ${progress.bag.length} fish, ${progress.money} coins, ${progress.xp} XP`);
+    return progress;
+  }
+
+  saveProgress(sessionId: string): void {
+    const seat = this.seats.get(sessionId);
+    if (!seat) return;
+    try {
+      LocationRoom.store.save({ version: SAVE_VERSION, guestId: seat.guestId, name: seat.name, progress: seat.progress.toSave(), savedAt: Date.now() });
+    } catch (error) {
+      console.error(`Saving ${seat.name} failed: ${(error as Error).message}`);
+    }
+  }
+
+  /** `sell` message: sells the listed fish if the player stands at a fish stall. */
+  handleSell(client: Client, data: { uids?: unknown }): void {
+    const seat = this.seats.get(client.sessionId);
+    if (!seat) return;
+    if (!areaAt(this.layout, "stall", seat.lastX, seat.lastZ)) {
+      client.send(Msg.sellRefused, { reason: "Walk up to the fish stall to sell." });
+      return;
+    }
+    const uids = Array.isArray(data?.uids) ? data.uids.filter((u): u is number => Number.isInteger(u)).slice(0, MAX_SELL_COUNT) : [];
+    const sold = seat.progress.removeFish(uids);
+    if (sold.length === 0) return;
+    let coins = 0;
+    for (const fish of sold) {
+      const def = content.fish.get(fish.fishId);
+      if (def) coins += sellPrice(def, fish.weightKg, content.settings);
+    }
+    seat.progress.money += coins;
+    this.saveProgress(client.sessionId);
+    client.send(Msg.progress, seat.progress.toMessage());
+    client.send(Msg.sold, { count: sold.length, coins });
   }
 
   /** Accepts a position if it is reachable at running speed and inside the location. */

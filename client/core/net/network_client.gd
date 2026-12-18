@@ -63,13 +63,23 @@ func join(endpoint: String, room_name: String, state_type: Variant,
 		return
 	_state = State.JOINING
 	_room.set_state_type(state_type)
-	_room.joined.connect(_on_joined)
-	_room.state_changed.connect(_on_state_changed)
-	_room.error.connect(_on_error)
-	_room.left.connect(_on_left)
-	_room.dropped.connect(_on_dropped)
-	_room.reconnected.connect(_on_reconnected)
-	_room.message_received.connect(_on_message)
+	# Each handler checks the signal comes from the current room: a room we already left (for
+	# example after a drop) can still send a late `left` that must not touch the new connection.
+	var room: Variant = _room
+	room.joined.connect(func() -> void:
+		if room == _room: _on_joined())
+	room.state_changed.connect(func() -> void:
+		if room == _room: _on_state_changed())
+	room.error.connect(func(code: int, message: String) -> void:
+		if room == _room: _on_error(code, message))
+	room.left.connect(func(code: int, reason: String) -> void:
+		if room == _room: _on_left(code, reason))
+	room.dropped.connect(func(code: int, reason: String) -> void:
+		if room == _room: _on_dropped(code, reason))
+	room.reconnected.connect(func() -> void:
+		if room == _room: _on_reconnected())
+	room.message_received.connect(func(type: Variant, data: Variant) -> void:
+		if room == _room: _on_message(type, data))
 
 
 ## Sends a message to the server. `data` must be a Dictionary, Array, number, string or null.

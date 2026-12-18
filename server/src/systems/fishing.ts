@@ -42,6 +42,8 @@ export interface FishingHost {
   /** Where the server last accepted this player's position. */
   positionOf(sessionId: string): { x: number; z: number } | undefined;
   progressOf(sessionId: string): PlayerProgress | undefined;
+  /** Stores the player's progress (after a catch). */
+  saveProgress(sessionId: string): void;
   /** The player's measured round trip in ms. */
   roundTripOf(sessionId: string): number;
   send(sessionId: string, type: string, data: unknown): void;
@@ -185,6 +187,7 @@ export class FishingSystem {
     const xpGained = catchXp(cast.fish, cast.weightKg, settings);
     progress.xp += xpGained;
     const levelAfter = levelFor(progress.xp, settings);
+    this.host.saveProgress(sessionId);
     // The new bag first, so the catch card can already show it.
     this.host.send(sessionId, Msg.progress, progress.toMessage());
     this.host.send(sessionId, Msg.catchResult, {

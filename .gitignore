@@ -22,6 +22,8 @@ server/dist/
 server/*.sqlite
 server/*.sqlite-journal
 server/.env
+# Online players' saved progress (personal data, and changes constantly)
+server/saves/
 
 # Secrets: never commit these
 *.keystore

@@ -22,6 +22,7 @@ function makeWorld(hour = 12) {
   const progress = new PlayerProgress(content.settings.bagCapacity);
   const position = { x: pierEnd.center[0], z: pierEnd.center[2] };
   let seed = 7;
+  let saves = 0;
   const host: FishingHost = {
     content, layout: pond, locationId: "forest_pond",
     now: () => now,
@@ -34,6 +35,7 @@ function makeWorld(hour = 12) {
     rand: () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; },
     positionOf: () => position,
     progressOf: () => progress,
+    saveProgress: () => { saves += 1; },
     roundTripOf: () => ROUND_TRIP,
     send: (to, type, data) => sent.push({ to, type, data }),
     broadcast: (type, data) => sent.push({ to: "*", type, data }),
@@ -69,7 +71,7 @@ function makeWorld(hour = 12) {
   };
   const fishing = new FishingSystem(host);
   const castAt = (x: number, z: number) => fishing.cast("a", { spot: "pier_end", x, z });
-  return { fishing, sent, shown, progress, position, advance, waitFor, castAt, last: () => sent.at(-1) };
+  return { fishing, sent, shown, progress, position, advance, waitFor, castAt, last: () => sent.at(-1), saves: () => saves };
 }
 
 /** Good presses for a fight (the same "decent player" as the game's tests). */
@@ -109,6 +111,7 @@ test("a whole catch: cast, bite, hook in time, reel, fish in the bag with XP", (
   assert.ok(w.sent.some((m) => m.type === "progress"), "the game gets its new bag");
   assert.ok(w.sent.some((m) => m.to === "*" && m.type === "caught"), "everyone hears about it");
   assert.equal(w.fishing.phaseOf("a"), "idle");
+  assert.equal(w.saves(), 1, "the catch is saved right away");
 });
 
 test("casts are refused away from a spot, onto land and beyond reach", () => {
