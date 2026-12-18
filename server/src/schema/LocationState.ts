@@ -20,6 +20,10 @@ export class PlayerSchema extends Schema {
   /** Where the bobber is, while fishing. */
   @type("number") bobberX = 0;
   @type("number") bobberZ = 0;
+  /** Cosmetic item ids worn ("" = nothing), from data/cosmetics.json. */
+  @type("string") hat = "";
+  @type("string") face = "";
+  @type("string") neck = "";
 }
 
 export class LocationState extends Schema {

@@ -1,7 +1,7 @@
 // One fishing location shared by up to 50 players: who is here, where they stand, and the time
 // of day. Joining checks the game version, the player's name and their guest key; moving checks
 // speed and the location's edges. Fishing runs in FishingSystem (systems/fishing.ts); selling
-// happens at the stall; progress is saved per player (persistence/). Travel: the `travel` message
+// happens at the fish stall, buying clothes at the clothes stall; progress is saved per player (persistence/). Travel: the `travel` message
 // checks the level, then the game leaves this room and joins the destination's room.
 
 import { createHash } from "node:crypto";
@@ -18,6 +18,7 @@ import { PlayerProgress } from "../players/progress.js";
 import { JsonProgressStore, SAVE_VERSION, type ProgressStore } from "../persistence/progressStore.js";
 import { sellPrice } from "../rules/economyRules.js";
 import { refusalReason } from "../rules/travelRules.js";
+import { buyRefusal, wearsOnlyOwned } from "../rules/cosmeticRules.js";
 import { ChatLimiter } from "../systems/chat.js";
 
 /** The game's running speed (client/features/player/player.gd RUN_SPEED), in m/s. */
@@ -128,6 +129,9 @@ export class LocationRoom extends Room {
     },
     [Msg.appearance]: (client: Client, data: unknown) => {
       this.handleAppearance(client, data);
+    },
+    [Msg.buy]: (client: Client, data: { item?: unknown }) => {
+      this.handleBuy(client, data);
     },
   };
 
@@ -252,8 +256,9 @@ export class LocationRoom extends Room {
     const saved = LocationRoom.store.load(guestId);
     const progress = saved
       ? PlayerProgress.fromSave(saved.progress, content.settings.bagCapacity, (id) => content.fish.has(id),
-        (value) => checkAppearance(content.characters, value))
+        (value) => checkAppearance(content.characters, value, content.cosmetics))
       : new PlayerProgress(content.settings.bagCapacity);
+    progress.ensureStarters(content.cosmetics);
     if (saved) console.log(`Loaded ${saved.name}: ${progress.bag.length} fish, ${progress.money} coins, ${progress.xp} XP`);
     return progress;
   }
@@ -286,12 +291,13 @@ export class LocationRoom extends Room {
     client.send(Msg.travelApproved, { location });
   }
 
-  /** `appearance` message: a new character, checked against data/characters.json and saved. */
+  /** `appearance` message: a new character, checked against data/characters.json and
+   *  data/cosmetics.json (only owned clothes), then saved. */
   handleAppearance(client: Client, data: unknown): void {
     const seat = this.seats.get(client.sessionId);
     const player = this.state.players.get(client.sessionId);
-    const appearance = checkAppearance(content.characters, data);
-    if (!seat || !player || !appearance) return;
+    const appearance = checkAppearance(content.characters, data, content.cosmetics);
+    if (!seat || !player || !appearance || !wearsOnlyOwned(appearance, seat.progress.owned)) return;
     seat.progress.appearance = appearance;
     this.saveProgress(client.sessionId);
     this.showAppearance(player, appearance, seat.guestId);
@@ -303,11 +309,36 @@ export class LocationRoom extends Room {
     const look = appearance ?? {
       species: content.characters.species[0]?.id ?? "human",
       body: parseInt(guestId.slice(0, 2), 16) % Math.max(content.characters.bodyColorCount, 1),
-      accent: 0,
+      accent: 0, hat: "", face: "", neck: "",
     };
     player.species = look.species;
     player.body = look.body;
     player.accent = look.accent;
+    player.hat = look.hat;
+    player.face = look.face;
+    player.neck = look.neck;
+  }
+
+  /** `buy` message: buys a cosmetic if the player stands at a clothes stall (CosmeticRules). */
+  handleBuy(client: Client, data: { item?: unknown }): void {
+    const seat = this.seats.get(client.sessionId);
+    if (!seat) return;
+    if (!areaAt(this.layout, "clothes_stall", seat.lastX, seat.lastZ)) {
+      client.send(Msg.buyRefused, { reason: "Walk up to the clothes stall to buy." });
+      return;
+    }
+    const id = typeof data?.item === "string" ? data.item : "";
+    const item = content.cosmetics.items.get(id);
+    const reason = buyRefusal(item, seat.progress.money, seat.progress.owned);
+    if (reason || !item) {
+      client.send(Msg.buyRefused, { reason });
+      return;
+    }
+    seat.progress.money -= item.price;
+    seat.progress.owned.push(item.id);
+    this.saveProgress(client.sessionId);
+    client.send(Msg.progress, seat.progress.toMessage());
+    client.send(Msg.bought, { item: item.id });
   }
 
   /** `chat` message: checked, then sent to everyone in this room (`chat` with who said it). */

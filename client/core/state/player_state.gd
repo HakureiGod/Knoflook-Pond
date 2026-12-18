@@ -11,11 +11,22 @@ var xp := 0
 var location_id: StringName = &"forest_pond"
 ## The player's character, or null if they haven't made one yet (the creator opens then).
 var appearance: Appearance = null
+## Cosmetic item ids the player owns (starter items are added by the authority).
+var owned_cosmetics: Array[StringName] = []
 
 
 func to_dict() -> Dictionary:
 	return {"inventory": inventory.to_dict(), "money": money, "xp": xp, "location_id": String(location_id),
-		"appearance": appearance.to_dict() if appearance != null else null}
+		"appearance": appearance.to_dict() if appearance != null else null,
+		"owned_cosmetics": Array(owned_cosmetics).map(func(id: StringName) -> String: return String(id))}
+
+
+## Adds the items everyone owns from the start, and forgets owned ids that no longer exist.
+func ensure_starters(options: CosmeticOptions) -> void:
+	owned_cosmetics = owned_cosmetics.filter(func(id: StringName) -> bool: return not options.item(id).is_empty())
+	for id: StringName in options.starter_ids():
+		if not id in owned_cosmetics:
+			owned_cosmetics.append(id)
 
 
 static func from_dict(data: Dictionary) -> PlayerState:
@@ -27,4 +38,9 @@ static func from_dict(data: Dictionary) -> PlayerState:
 	state.xp = maxi(int(data.get("xp", 0)), 0)
 	state.location_id = StringName(str(data.get("location_id", "forest_pond")))
 	state.appearance = Appearance.from_dict(data.get("appearance"))
+	var owned: Variant = data.get("owned_cosmetics", [])
+	if owned is Array:
+		for id: Variant in owned:
+			if not StringName(str(id)) in state.owned_cosmetics:
+				state.owned_cosmetics.append(StringName(str(id)))
 	return state

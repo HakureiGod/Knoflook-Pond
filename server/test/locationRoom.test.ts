@@ -214,7 +214,7 @@ test("characters: valid ones are saved and shown, invalid ones ignored", () => {
   room.handleAppearance(client, { species: "fox", body: 1.5, accent: 0 });
   assert.equal(room.seatOf("c1")!.progress.appearance, null, "nonsense is ignored");
   room.handleAppearance(client, { species: "fox", body: 7, accent: 0, extra: "ignored" });
-  assert.deepEqual(room.seatOf("c1")!.progress.appearance, { species: "fox", body: 7, accent: 0 });
+  assert.deepEqual(room.seatOf("c1")!.progress.appearance, { species: "fox", body: 7, accent: 0, hat: "", face: "", neck: "" });
   const shown = room.state.players.get("c1")!;
   assert.deepEqual([shown.species, shown.body, shown.accent], ["fox", 7, 0], "everyone sees the fox");
   room.onLeave(client);
@@ -222,5 +222,47 @@ test("characters: valid ones are saved and shown, invalid ones ignored", () => {
   join(makeRoom(), again, { guestKey: key(90) });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const welcome: any = again.sent.find((entry: [string, unknown]) => entry[0] === "progress")![1];
-  assert.deepEqual(welcome.appearance, { species: "fox", body: 7, accent: 0 }, "saved and sent back on joining");
+  assert.deepEqual(welcome.appearance, { species: "fox", body: 7, accent: 0, hat: "", face: "", neck: "" }, "saved and sent back on joining");
+});
+
+test("clothes: bought at the clothes stall only, and only owned clothes can be worn", () => {
+  const room = makeRoom();
+  const client = fakeClient("k1");
+  join(room, client, { guestKey: key(95) });
+  const seat = room.seatOf("k1")!;
+  assert.deepEqual(seat.progress.owned, ["cap_red", "bandana_red"], "starter items");
+  const last = () => client.sent.at(-1)!;
+  room.handleBuy(client, { item: "beanie" });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  assert.deepEqual(last(), ["buy_refused", { reason: "Walk up to the clothes stall to buy." }], "not at the stall");
+  const stall = room.layout.areas.find((a) => a.kind === "clothes_stall")!;
+  [seat.lastX, seat.lastZ] = [stall.center[0], stall.center[2]];
+  room.handleBuy(client, { item: "beanie" });
+  assert.deepEqual(last(), ["buy_refused", { reason: "You need 60 more coins." }]);
+  room.handleBuy(client, { item: "cap_red" });
+  assert.deepEqual(last(), ["buy_refused", { reason: "You already own that." }]);
+  room.handleBuy(client, { item: "nonsense" });
+  assert.deepEqual(last(), ["buy_refused", { reason: "That item isn't sold here." }]);
+
+  room.handleAppearance(client, { species: "frog", body: 9, accent: 7, hat: "beanie" });
+  assert.equal(seat.progress.appearance, null, "can't wear a beanie you don't own");
+  seat.progress.money = 100;
+  room.handleBuy(client, { item: "beanie" });
+  assert.deepEqual(last(), ["bought", { item: "beanie" }]);
+  assert.equal(seat.progress.money, 40);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const progress: any = client.sent.at(-2)![1];
+  assert.deepEqual(progress.owned_cosmetics, ["cap_red", "bandana_red", "beanie"], "progress tells the game");
+  room.handleAppearance(client, { species: "frog", body: 9, accent: 7, hat: "beanie", face: "sunglasses", neck: "cap_red" });
+  assert.equal(seat.progress.appearance, null, "unowned sunglasses refuse the whole change");
+  room.handleAppearance(client, { species: "frog", body: 9, accent: 7, hat: "beanie", neck: "cap_red" });
+  assert.deepEqual(seat.progress.appearance, { species: "frog", body: 9, accent: 7, hat: "beanie", face: "", neck: "" },
+    "a hat in the neck slot is dropped");
+  assert.equal(room.state.players.get("k1")!.hat, "beanie", "everyone sees the beanie");
+  room.onLeave(client);
+  const again = fakeClient("k2");
+  join(makeRoom(), again, { guestKey: key(95) });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const welcome: any = again.sent.find((entry: [string, unknown]) => entry[0] === "progress")![1];
+  assert.deepEqual([welcome.money, welcome.owned_cosmetics, welcome.appearance.hat], [40, ["cap_red", "bandana_red", "beanie"], "beanie"], "saved");
 });

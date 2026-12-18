@@ -42,6 +42,46 @@
       ]
     },
     {
+      "id": "ClothesStall",
+      "inside": true,
+      "kind": "clothes_stall",
+      "point": [
+        -6.653,
+        1.488,
+        7.929
+      ]
+    },
+    {
+      "id": "ClothesStall",
+      "inside": true,
+      "kind": "clothes_stall",
+      "point": [
+        -6.07,
+        1.488,
+        9.723
+      ]
+    },
+    {
+      "id": "ClothesStall",
+      "inside": false,
+      "kind": "clothes_stall",
+      "point": [
+        -5.121,
+        1.488,
+        9.214
+      ]
+    },
+    {
+      "id": "ClothesStall",
+      "inside": false,
+      "kind": "clothes_stall",
+      "point": [
+        -5.753,
+        1.488,
+        6.856
+      ]
+    },
+    {
       "id": "quiet_lake",
       "inside": true,
       "kind": "signpost",
@@ -300,6 +340,21 @@
     },
     {
       "center": [
+        -6.653,
+        1.488,
+        7.929
+      ],
+      "id": "ClothesStall",
+      "kind": "clothes_stall",
+      "size": [
+        3.4,
+        2.0,
+        2.2
+      ],
+      "yaw": -0.6981
+    },
+    {
+      "center": [
         -1.051,
         1.227,
         15.155
@@ -396,7 +451,7 @@
     "min_z": -30.0
   },
   "location": "forest_pond",
-  "source_hash": "e3b017cf2605905173d538c23c9dfd9e",
+  "source_hash": "21b15d5c3c17a00900121bc18038667e",
   "spawn": [
     1.5,
     1.0,

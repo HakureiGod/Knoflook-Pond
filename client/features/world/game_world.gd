@@ -46,6 +46,7 @@ var bag_screen: BagScreen
 var chat_box: ChatBox
 var character_creator: CharacterCreator
 var sell_screen: SellScreen
+var clothes_shop: ClothesShop
 var interaction: InteractionController
 var presence: OnlinePresence
 var _status_timer := 0.0
@@ -83,7 +84,8 @@ func _ready() -> void:
 	chat_box.name = "ChatBox"
 	add_child(chat_box)
 	chat_box.can_open = func() -> bool:
-		return not bag_screen.visible and not sell_screen.visible and not character_creator.visible
+		return not bag_screen.visible and not sell_screen.visible and not clothes_shop.visible \
+			and not character_creator.visible
 	chat_box.typing_changed.connect(_on_typing_changed)
 	bag_screen = BagScreen.new()
 	bag_screen.name = "BagScreen"
@@ -91,6 +93,9 @@ func _ready() -> void:
 	sell_screen = SellScreen.new()
 	sell_screen.name = "SellScreen"
 	add_child(sell_screen)
+	clothes_shop = ClothesShop.new()
+	clothes_shop.name = "ClothesShop"
+	add_child(clothes_shop)
 	character_creator = CharacterCreator.new()
 	character_creator.name = "CharacterCreator"
 	add_child(character_creator)  # menus last, so they cover everything while open
@@ -107,6 +112,10 @@ func _ready() -> void:
 		if fishing != null:
 			fishing.input_blocked = bag_screen.visible)
 	sell_screen.open_changed.connect(_on_menu_open_changed)
+	clothes_shop.open_changed.connect(_on_menu_open_changed)
+	authority.buy_refused.connect(func(reason: String) -> void:
+		if not clothes_shop.visible:
+			EventBus.toast_requested.emit(reason))
 	reel_minigame.finished.connect(func(summary: ReelSummary) -> void:
 		if fishing != null:
 			fishing.finish_reel(summary))
@@ -211,14 +220,16 @@ func load_location(id: StringName) -> void:
 		presence.setup(player)
 	for node: Node in get_tree().get_nodes_in_group(MarketStall.GROUP):
 		if _location.is_ancestor_of(node):
-			(node as MarketStall).interaction.interacted.connect(sell_screen.open)
+			var stall := node as MarketStall
+			stall.interaction.interacted.connect(
+				clothes_shop.open if stall.goods == MarketStall.Goods.CLOTHES else sell_screen.open)
 	for node: Node in get_tree().get_nodes_in_group(Signpost.GROUP):
 		if _location.is_ancestor_of(node):
 			var signpost := node as Signpost
 			signpost.interaction.interacted.connect(_travel_from_signpost.bind(signpost.destination_id))
 
 
-## A full-screen menu (sell screen, character creator) opened or closed: pause walking and fishing.
+## A full-screen menu (sell screen, clothes shop, character creator) opened or closed: pause walking and fishing.
 func _on_menu_open_changed(is_open: bool) -> void:
 	if player != null:
 		player.movement_locked = is_open
@@ -233,6 +244,8 @@ func _unload_location() -> void:
 	catch_card.dismiss()
 	bag_screen.close()
 	sell_screen.close()
+	clothes_shop.close()
+	character_creator.close()
 	_fishing_prompt = ""
 	_interaction_prompt = ""
 	_update_prompt()

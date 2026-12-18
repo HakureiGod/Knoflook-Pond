@@ -4,10 +4,22 @@ extends Node3D
 ## (human, garlic folk, cat, frog, fox, dog, wolf, bird), in the player's body and accent colours.
 ## Faces -Z, stands on y = 0, about 1.5 m tall. Used for our own player and for others online,
 ## so a modelled character (a .glb from Blender) can later replace this in one place.
+## Clothes (data/cosmetics.json) are placed using anchor points each type sets: the top of the
+## head, the eyes and the neck, so one hat fits every type.
 
 const EYE_COLOR := Color("1f1f24")
 const WHITE := Color("fffaf0")
 const BEAK := Color("f0a030")
+
+## Where clothes go, set by each type's builder: top of the head (y), head radius, eye height,
+## how far in front the eyes are, half the distance between them, and the neck (height, radius).
+var _top := 1.4
+var _head_radius := 0.3
+var _eye_y := 1.12
+var _eye_front := 0.28
+var _eye_apart := 0.1
+var _neck_y := 0.8
+var _neck_radius := 0.3
 
 
 ## A new model for `appearance` (an unknown type falls back to the first one in the data).
@@ -34,11 +46,15 @@ func build(appearance: Appearance) -> void:
 		&"wolf": _wolf(body, accent)
 		&"bird": _bird(body, accent)
 		_: _human(body, accent)
+	if look == appearance:
+		for slot: StringName in ContentDB.cosmetic_options().slot_ids():
+			_wear(ContentDB.cosmetic_options().item(appearance.worn(slot)))
 
 
 # --- Types ----------------------------------------------------------------------------------
 
 func _human(skin: Color, hair: Color) -> void:
+	_anchors(1.4, 0.3, 0.8, 0.3)
 	_capsule(skin, 0.3, 1.4)
 	_eyes(1.12, 0.28)
 	# Hair: a cap over the top of the head and a fringe at the front
@@ -48,6 +64,8 @@ func _human(skin: Color, hair: Color) -> void:
 
 
 func _garlic(bulb: Color, sprout: Color) -> void:
+	_anchors(1.22, 0.24, 0.95, 0.25)  # hats sit on the pointed top, the sprout peeks through;
+	# the "neck" is where the bulb narrows into its top
 	# A plump bulb with faint cloves, a pointed top and a green sprout
 	var bulb_mesh := _sphere(0.42, 1.0)
 	bulb_mesh.radial_segments = 8
@@ -68,6 +86,7 @@ func _garlic(bulb: Color, sprout: Color) -> void:
 
 
 func _cat(fur: Color, inner: Color) -> void:
+	_anchors(1.35, 0.3, 0.78, 0.3)
 	_capsule(fur, 0.3, 1.35)
 	_eyes(1.08, 0.28)
 	for side: float in [-1.0, 1.0]:
@@ -78,6 +97,7 @@ func _cat(fur: Color, inner: Color) -> void:
 
 
 func _frog(skin: Color, belly: Color) -> void:
+	_anchors(1.2, 0.24, 0.66, 0.39)  # a small hat perched between the big eyes
 	var body := _capsule(skin, 0.36, 1.1)
 	body.scale = Vector3(1.15, 1.0, 1.0)
 	_mesh(_sphere(0.26, 0.6), belly, Vector3(0, 0.5, -0.16))
@@ -85,10 +105,14 @@ func _frog(skin: Color, belly: Color) -> void:
 		_mesh(_sphere(0.12, 0.24), skin, Vector3(side * 0.17, 1.08, -0.08))
 		_mesh(_sphere(0.07, 0.14), WHITE, Vector3(side * 0.17, 1.12, -0.17))
 		_mesh(_box(Vector3(0.05, 0.07, 0.04)), EYE_COLOR, Vector3(side * 0.17, 1.12, -0.24))
+	_eye_y = 1.12
+	_eye_front = 0.25
+	_eye_apart = 0.17
 	_mesh(_box(Vector3(0.32, 0.03, 0.04)), EYE_COLOR, Vector3(0, 0.86, -0.34))  # wide smile
 
 
 func _fox(fur: Color, tip: Color) -> void:
+	_anchors(1.38, 0.3, 0.8, 0.3)
 	_capsule(fur, 0.3, 1.38)
 	_eyes(1.1, 0.28)
 	for side: float in [-1.0, 1.0]:
@@ -100,6 +124,7 @@ func _fox(fur: Color, tip: Color) -> void:
 
 
 func _dog(fur: Color, ears: Color) -> void:
+	_anchors(1.36, 0.31, 0.8, 0.31)
 	_capsule(fur, 0.31, 1.36)
 	_eyes(1.1, 0.29)
 	for side: float in [-1.0, 1.0]:  # floppy ears hanging at the sides
@@ -111,6 +136,7 @@ func _dog(fur: Color, ears: Color) -> void:
 
 
 func _wolf(fur: Color, light: Color) -> void:
+	_anchors(1.42, 0.32, 0.8, 0.32)
 	_capsule(fur, 0.32, 1.42)
 	_eyes(1.14, 0.3)
 	for side: float in [-1.0, 1.0]:
@@ -121,6 +147,7 @@ func _wolf(fur: Color, light: Color) -> void:
 
 
 func _bird(feathers: Color, crest: Color) -> void:
+	_anchors(1.3, 0.32, 0.76, 0.33)
 	var body := _capsule(feathers, 0.32, 1.3)
 	body.scale = Vector3(1.0, 1.0, 1.1)
 	_eyes(1.06, 0.29)
@@ -136,6 +163,110 @@ func _bird(feathers: Color, crest: Color) -> void:
 	tail.rotation.x = -0.4
 
 
+# --- Clothes --------------------------------------------------------------------------------
+
+func _anchors(top: float, head_radius: float, neck_y: float, neck_radius: float) -> void:
+	_top = top
+	_head_radius = head_radius
+	_neck_y = neck_y
+	_neck_radius = neck_radius
+
+
+## Draws one cosmetic item ({} = nothing) at the anchors.
+func _wear(item: Dictionary) -> void:
+	if item.is_empty():
+		return
+	var color: Color = item.color
+	match item.shape:
+		&"cap", &"beanie", &"wide_hat", &"bucket_hat", &"top_hat", &"crown":
+			_hat(item.shape, color)
+		&"glasses", &"sunglasses":
+			_glasses(item.shape, color)
+		&"bandana", &"scarf", &"bow_tie":
+			_neckwear(item.shape, color)
+
+
+## Hats are built for a head of radius 0.3 at the origin, then scaled and moved onto the head.
+func _hat(shape: StringName, color: Color) -> void:
+	var hat := Node3D.new()
+	hat.name = "Hat"
+	hat.position = Vector3(0, _top, 0)
+	hat.scale = Vector3.ONE * (_head_radius / 0.3)
+	add_child(hat)
+	match shape:
+		&"cap":
+			_mesh(_sphere(0.315, 0.3), color, Vector3(0, -0.07, 0), hat)
+			_mesh(_box(Vector3(0.36, 0.035, 0.24)), color.darkened(0.15), Vector3(0, -0.08, -0.3), hat)
+			_mesh(_box(Vector3(0.05, 0.04, 0.05)), color.lightened(0.3), Vector3(0, 0.08, 0), hat)
+		&"beanie":
+			_mesh(_sphere(0.325, 0.4), color, Vector3(0, -0.04, 0), hat)
+			_mesh(LowPoly.cylinder(0.33, 0.33, 0.1, 8), color.darkened(0.18), Vector3(0, -0.13, 0), hat)
+			_mesh(_sphere(0.07, 0.14), color.lightened(0.35), Vector3(0, 0.17, 0), hat)
+		&"wide_hat":
+			_mesh(LowPoly.cylinder(0.55, 0.55, 0.03, 10), color, Vector3(0, -0.06, 0), hat)
+			_mesh(LowPoly.cylinder(0.22, 0.27, 0.22, 8), color, Vector3(0, 0.05, 0), hat)
+			_mesh(LowPoly.cylinder(0.275, 0.275, 0.05, 8), Color("a0412f"), Vector3(0, -0.02, 0), hat)
+		&"bucket_hat":
+			_mesh(LowPoly.cylinder(0.27, 0.32, 0.24, 8), color, Vector3(0, 0.0, 0), hat)
+			_mesh(LowPoly.cylinder(0.32, 0.42, 0.06, 8), color.darkened(0.1), Vector3(0, -0.13, 0), hat)
+		&"top_hat":
+			_mesh(LowPoly.cylinder(0.42, 0.42, 0.03, 10), color, Vector3(0, -0.04, 0), hat)
+			_mesh(LowPoly.cylinder(0.23, 0.23, 0.44, 8), color, Vector3(0, 0.19, 0), hat)
+			_mesh(LowPoly.cylinder(0.235, 0.235, 0.07, 8), Color("8a2a3a"), Vector3(0, 0.02, 0), hat)
+		&"crown":
+			_mesh(LowPoly.cylinder(0.23, 0.23, 0.12, 8), color, Vector3(0, 0.0, 0), hat)
+			for i: int in 5:
+				var angle := TAU * i / 5.0
+				_mesh(LowPoly.cone(0.05, 0.12, 4), color, Vector3(sin(angle) * 0.2, 0.12, cos(angle) * 0.2), hat)
+			_mesh(_box(Vector3(0.06, 0.06, 0.03)), Color("d0343a"), Vector3(0, 0.0, -0.235), hat)
+
+
+func _glasses(shape: StringName, color: Color) -> void:
+	var front := -_eye_front - 0.035
+	for side: float in [-1.0, 1.0]:
+		var x := side * _eye_apart
+		if shape == &"sunglasses":
+			_mesh(_box(Vector3(0.15, 0.1, 0.025)), color, Vector3(x, _eye_y, front))
+		else:
+			var ring := TorusMesh.new()
+			ring.inner_radius = 0.055
+			ring.outer_radius = 0.075
+			ring.rings = 8
+			ring.ring_segments = 4
+			var lens := _mesh(ring, color, Vector3(x, _eye_y, front))
+			lens.rotation.x = PI / 2.0
+		# The arm going back over the ear
+		_mesh(_box(Vector3(0.02, 0.02, _eye_front)), color, Vector3(side * (_eye_apart + 0.075), _eye_y + 0.02, front + _eye_front / 2.0))
+	_mesh(_box(Vector3(_eye_apart * 2.0 - 0.12, 0.02, 0.02)), color, Vector3(0, _eye_y + 0.02, front))
+
+
+func _neckwear(shape: StringName, color: Color) -> void:
+	var front := -_neck_radius - 0.02
+	match shape:
+		&"bandana":
+			_neck_ring(color, 0.035)
+			var flap := _mesh(LowPoly.cone(0.13, 0.22, 3), color, Vector3(0, _neck_y - 0.1, front + 0.01))
+			flap.rotation.x = PI  # pointing down
+		&"scarf":
+			_neck_ring(color, 0.06)
+			var end := _mesh(_box(Vector3(0.1, 0.32, 0.05)), color.darkened(0.08), Vector3(0.12, _neck_y - 0.17, front - 0.02))
+			end.rotation.z = 0.12
+		&"bow_tie":
+			for side: float in [-1.0, 1.0]:
+				var wing := _mesh(LowPoly.cone(0.06, 0.12, 4), color, Vector3(side * 0.06, _neck_y, front))
+				wing.rotation.z = side * PI / 2.0
+			_mesh(_box(Vector3(0.05, 0.06, 0.05)), color.darkened(0.2), Vector3(0, _neck_y, front))
+
+
+func _neck_ring(color: Color, thickness: float) -> void:
+	var ring := TorusMesh.new()
+	ring.inner_radius = _neck_radius - 0.01
+	ring.outer_radius = _neck_radius + thickness
+	ring.rings = 10
+	ring.ring_segments = 4
+	_mesh(ring, color, Vector3(0, _neck_y, 0))
+
+
 # --- Parts ----------------------------------------------------------------------------------
 
 func _capsule(color: Color, radius: float, height: float) -> MeshInstance3D:
@@ -148,6 +279,8 @@ func _capsule(color: Color, radius: float, height: float) -> MeshInstance3D:
 
 
 func _eyes(height: float, forward: float) -> void:
+	_eye_y = height
+	_eye_front = forward
 	for side: float in [-1.0, 1.0]:
 		_mesh(_box(Vector3(0.07, 0.1, 0.05)), EYE_COLOR, Vector3(side * 0.1, height, -forward))
 

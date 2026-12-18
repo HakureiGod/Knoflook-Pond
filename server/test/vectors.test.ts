@@ -13,6 +13,7 @@ import { ReelSim, withSeed } from "../src/rules/reelSim.js";
 import { sellPrice } from "../src/rules/economyRules.js";
 import { catchXp, levelInfo } from "../src/rules/progressionRules.js";
 import { refusalReason } from "../src/rules/travelRules.js";
+import { buyRefusal } from "../src/rules/cosmeticRules.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -82,5 +83,12 @@ test("reel fights end exactly the same", () => {
     assert.equal(sim.zoneCenter, v.zone_center, `${label}: zone position`);
     assert.equal(sim.marker, v.marker, `${label}: marker position`);
     assert.equal(sim.markerVelocity, v.marker_velocity, `${label}: marker speed`);
+  }
+});
+
+test("buying clothes matches for every item, amount of money and owned state", () => {
+  assert.ok(vectors.cosmetic_buy.length > 0);
+  for (const v of vectors.cosmetic_buy) {
+    assert.equal(buyRefusal(content.cosmetics.items.get(v.item), v.money, v.owned), v.reason, `${v.item} with ${v.money} coins, owning ${v.owned}`);
   }
 });

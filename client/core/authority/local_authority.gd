@@ -9,7 +9,7 @@ extends GameAuthority
 ## recorded presses are replayed with ReelSim to decide landed or lost (catch_resolved).
 ## Landed fish go into player.inventory and earn XP (ProgressionRules); request_sell turns them
 ## into money (EconomyRules).
-## Buying arrives later in Milestone 3.
+## request_buy buys clothes (CosmeticRules); request_appearance only allows owned clothes.
 
 enum CastState { NONE, WAITING, BITING, REELING }
 
@@ -34,11 +34,15 @@ var _reel_started_ms := -1
 func _init() -> void:
 	rng.randomize()
 	player.inventory.capacity = ContentDB.fishing_settings().bag_capacity
+	player.ensure_starters(ContentDB.cosmetic_options())
 
 
 func request_appearance(appearance: Appearance) -> void:
 	if not ContentDB.character_options().is_valid(appearance):
 		return
+	for slot: StringName in ContentDB.cosmetic_options().slot_ids():
+		if not CosmeticRules.can_wear(appearance.worn(slot), slot, player.owned_cosmetics, ContentDB.cosmetic_options()):
+			return
 	player.appearance = appearance.duplicate_appearance()
 	appearance_changed.emit()
 
@@ -48,6 +52,7 @@ func restore_player(state: PlayerState) -> void:
 	cancel_cast()
 	# A bag never shrinks below the starting size, even if the data's starting size went up.
 	state.inventory.capacity = maxi(state.inventory.capacity, ContentDB.fishing_settings().bag_capacity)
+	state.ensure_starters(ContentDB.cosmetic_options())
 	player = state
 	inventory_changed.emit()
 	wallet_changed.emit(player.money)
@@ -109,6 +114,19 @@ func request_sell(fish_uids: Array[int]) -> void:
 	inventory_changed.emit()
 	wallet_changed.emit(player.money)
 	fish_sold.emit(sold.size(), coins)
+
+
+## Buys a cosmetic. Offline we trust that the player stands at the clothes stall.
+func request_buy(item_id: StringName) -> void:
+	var item := ContentDB.cosmetic_options().item(item_id)
+	var reason := CosmeticRules.buy_refusal(item, player.money, player.owned_cosmetics)
+	if not reason.is_empty():
+		buy_refused.emit(reason)
+		return
+	player.money -= int(item.price)
+	player.owned_cosmetics.append(item_id)
+	wallet_changed.emit(player.money)
+	item_bought.emit(item_id)
 
 
 func submit_reel(summary: ReelSummary) -> void:

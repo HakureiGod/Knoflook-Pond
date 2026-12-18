@@ -150,6 +150,9 @@ static func _appearance_of(data: Dictionary) -> Appearance:
 	appearance.species = StringName(str(data.get("species", "human")))
 	appearance.body = int(data.get("body", 0))
 	appearance.accent = int(data.get("accent", 0))
+	appearance.hat = StringName(str(data.get("hat", "")))
+	appearance.face = StringName(str(data.get("face", "")))
+	appearance.neck = StringName(str(data.get("neck", "")))
 	return appearance
 
 

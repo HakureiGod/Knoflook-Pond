@@ -1,15 +1,21 @@
 class_name Appearance
 extends RefCounted
-## What a player's character looks like: a type from data/characters.json and two palette colours.
+## What a player's character looks like: a type from data/characters.json, two palette colours,
+## and what they wear in each slot of data/cosmetics.json ("" = nothing).
 
 var species: StringName = &"human"
 ## Indexes into CharacterOptions.body_colors / accent_colors.
 var body := 0
 var accent := 0
+## Cosmetic item ids, one per slot ("" = nothing worn there).
+var hat: StringName = &""
+var face: StringName = &""
+var neck: StringName = &""
 
 
 func to_dict() -> Dictionary:
-	return {"species": String(species), "body": body, "accent": accent}
+	return {"species": String(species), "body": body, "accent": accent,
+		"hat": String(hat), "face": String(face), "neck": String(neck)}
 
 
 static func from_dict(data: Variant) -> Appearance:
@@ -19,7 +25,26 @@ static func from_dict(data: Variant) -> Appearance:
 	appearance.species = StringName(str(data.get("species", "human")))
 	appearance.body = int(data.get("body", 0))
 	appearance.accent = int(data.get("accent", 0))
+	appearance.hat = StringName(str(data.get("hat", "")))
+	appearance.face = StringName(str(data.get("face", "")))
+	appearance.neck = StringName(str(data.get("neck", "")))
 	return appearance
+
+
+## The item worn in `slot` ("hat", "face" or "neck").
+func worn(slot: StringName) -> StringName:
+	match slot:
+		&"hat": return hat
+		&"face": return face
+		&"neck": return neck
+	return &""
+
+
+func set_worn(slot: StringName, item_id: StringName) -> void:
+	match slot:
+		&"hat": hat = item_id
+		&"face": face = item_id
+		&"neck": neck = item_id
 
 
 func duplicate_appearance() -> Appearance:
@@ -27,4 +52,4 @@ func duplicate_appearance() -> Appearance:
 
 
 func equals(other: Appearance) -> bool:
-	return other != null and other.species == species and other.body == body and other.accent == accent
+	return other != null and other.to_dict() == to_dict()

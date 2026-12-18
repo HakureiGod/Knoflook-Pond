@@ -1,0 +1,23 @@
+{
+  "_note": "Clothes players can wear. 'slot' is where it goes (one item per slot). 'shape' is how CharacterModel draws it; items can share a shape in different colours. Starter items are owned by everyone from the start and can't be bought.",
+  "slots": [
+    { "id": "hat",  "name": "Hat" },
+    { "id": "face", "name": "Face" },
+    { "id": "neck", "name": "Neck" }
+  ],
+  "items": [
+    { "id": "cap_red",       "name": "Red cap",       "slot": "hat",  "shape": "cap",        "color": "#c9413a", "price": 0,    "starter": true },
+    { "id": "cap_blue",      "name": "Blue cap",      "slot": "hat",  "shape": "cap",        "color": "#3f6fb5", "price": 40 },
+    { "id": "beanie",        "name": "Beanie",        "slot": "hat",  "shape": "beanie",     "color": "#4f8a4a", "price": 60 },
+    { "id": "straw_hat",     "name": "Straw hat",     "slot": "hat",  "shape": "wide_hat",   "color": "#e3c77a", "price": 80 },
+    { "id": "bucket_hat",    "name": "Bucket hat",    "slot": "hat",  "shape": "bucket_hat", "color": "#b8a07a", "price": 120 },
+    { "id": "top_hat",       "name": "Top hat",       "slot": "hat",  "shape": "top_hat",    "color": "#2a2a30", "price": 400 },
+    { "id": "crown",         "name": "Golden crown",  "slot": "hat",  "shape": "crown",      "color": "#f2c230", "price": 1500 },
+    { "id": "round_glasses", "name": "Round glasses", "slot": "face", "shape": "glasses",    "color": "#3a3230", "price": 90 },
+    { "id": "sunglasses",    "name": "Sunglasses",    "slot": "face", "shape": "sunglasses", "color": "#1c1c22", "price": 150 },
+    { "id": "bandana_red",   "name": "Red bandana",   "slot": "neck", "shape": "bandana",    "color": "#c9413a", "price": 0,    "starter": true },
+    { "id": "scarf_yellow",  "name": "Yellow scarf",  "slot": "neck", "shape": "scarf",      "color": "#f0c040", "price": 70 },
+    { "id": "scarf_blue",    "name": "Blue scarf",    "slot": "neck", "shape": "scarf",      "color": "#4a78c0", "price": 70 },
+    { "id": "bow_tie",       "name": "Bow tie",       "slot": "neck", "shape": "bow_tie",    "color": "#8a2a5a", "price": 200 }
+  ]
+}

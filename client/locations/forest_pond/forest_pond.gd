@@ -22,6 +22,8 @@ const EDGE_HEIGHT := 3.0
 ## Where the market stall stands: angle around the pond (0 = the pier) and distance from the middle.
 const STALL_ANGLE_DEGREES := 40.0
 const STALL_DISTANCE := 11.9
+## The clothes stall, mirrored on the other side of the pier.
+const CLOTHES_STALL_ANGLE_DEGREES := -40.0
 const EDGE_SEGMENTS := 72
 
 ## Physics layer 2 ("camera_only"): solid for the camera, not for the player.
@@ -335,11 +337,18 @@ func _add_campfire() -> void:
 
 ## The fish stall, in the open strip between the shore and the trees, north-east of the pier,
 ## with its counter facing the pond.
+## The clothes stall stands the same way on the other side (north-west of the pier).
 func _add_market_stall() -> void:
-	var angle := deg_to_rad(STALL_ANGLE_DEGREES)
+	_add_stall("MarketStall", MarketStall.Goods.FISH, STALL_ANGLE_DEGREES)
+	_add_stall("ClothesStall", MarketStall.Goods.CLOTHES, CLOTHES_STALL_ANGLE_DEGREES)
+
+
+func _add_stall(stall_name: String, goods: MarketStall.Goods, angle_degrees: float) -> void:
+	var angle := deg_to_rad(angle_degrees)
 	var spot := Vector2(sin(angle), cos(angle)) * STALL_DISTANCE
 	var stall := MarketStall.new()
-	stall.name = "MarketStall"
+	stall.name = stall_name
+	stall.goods = goods
 	stall.position = Vector3(spot.x, height_at(spot.x, spot.y) - 0.05, spot.y)
 	stall.rotation.y = angle  # its counter (-Z) then faces the middle of the pond
 	add_child(stall)

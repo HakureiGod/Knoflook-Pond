@@ -6,8 +6,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  type CharacterOptions, type FishDef, type FishingSettings, type LocationDef,
-  isBuilt, parseCharacterOptions, parseFish, parseFishingSettings, parseLocation,
+  type CharacterOptions, type CosmeticOptions, type FishDef, type FishingSettings, type LocationDef,
+  isBuilt, parseCharacterOptions, parseCosmeticOptions, parseFish, parseFishingSettings, parseLocation,
 } from "./definitions.js";
 import { type Layout, loadLayout } from "./layouts.js";
 
@@ -21,6 +21,7 @@ export class ContentDb {
   readonly layouts = new Map<string, Layout>();
   settings!: FishingSettings;
   characters!: CharacterOptions;
+  cosmetics!: CosmeticOptions;
 
   constructor(readonly dataDir: string = process.env.KP_DATA_DIR ?? DEFAULT_DATA_DIR) {
     this.load();
@@ -41,6 +42,7 @@ export class ContentDb {
     }
     this.settings = parseFishingSettings(this.readJson("fishing.json"), this.errors);
     this.characters = parseCharacterOptions(this.readJson("characters.json"), this.errors);
+    this.cosmetics = parseCosmeticOptions(this.readJson("cosmetics.json"), this.errors);
     for (const location of this.locations.values()) {
       if (!isBuilt(location)) continue;
       try {

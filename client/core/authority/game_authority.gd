@@ -41,6 +41,10 @@ signal chat_received(id: String, player_name: String, text: String, is_self: boo
 signal position_corrected(position: Vector3)
 ## Fish were sold: how many, and how many coins they brought in.
 signal fish_sold(count: int, coins: int)
+## Something was bought (read `player.owned_cosmetics` and `player.money`).
+signal item_bought(item_id: StringName)
+## A purchase was refused, with a reason to show.
+signal buy_refused(reason: String)
 
 ## The world's time of day. Offline it runs on this device; online the server sets it.
 var clock := WorldClock.new()

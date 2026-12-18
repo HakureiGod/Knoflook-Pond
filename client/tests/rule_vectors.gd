@@ -26,6 +26,7 @@ static func build() -> Dictionary:
 		"levels": _levels(settings),
 		"travel": _travel(settings),
 		"reel": _reel(settings),
+		"cosmetic_buy": _cosmetic_buy(),
 	}
 
 
@@ -116,6 +117,26 @@ static func _travel(settings: FishingSettings) -> Array:
 
 
 ## Whole reel fights: per rarity and seed, a good player, doing nothing, and a fixed press pattern.
+## Every item (and an unknown one) at several amounts of money, owned and not owned.
+static func _cosmetic_buy() -> Array:
+	var options := ContentDB.cosmetic_options()
+	var result: Array = []
+	var ids: Array[StringName] = [&"no_such_item"]
+	for item: Dictionary in options.items:
+		ids.append(item.id)
+	for id: StringName in ids:
+		var item := options.item(id)
+		var price := int(item.get("price", 10))
+		for money: int in [0, maxi(price - 1, 0), price, 5000]:
+			for owns: bool in [false, true]:
+				var owned: Array[StringName] = [&"cap_red"]
+				if owns:
+					owned.append(id)
+				result.append({"item": String(id), "money": money, "owned": Array(owned).map(func(o: StringName) -> String: return String(o)),
+					"reason": CosmeticRules.buy_refusal(item, money, owned)})
+	return result
+
+
 static func _reel(settings: FishingSettings) -> Array:
 	var result: Array = []
 	for rarity: int in FishDef.Rarity.values():

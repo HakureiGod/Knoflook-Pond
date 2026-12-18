@@ -23,7 +23,6 @@ const PING_INTERVAL := 2.0
 ## How long to keep trying to rejoin after a dropped connection, and how often.
 const RECONNECT_SECONDS := 20.0
 const RECONNECT_INTERVAL := 2.5
-const NOT_YET := "%s online arrives in a coming update."
 
 var net := NetworkClient.new()
 var ping_ms := -1
@@ -155,8 +154,8 @@ func request_sell(fish_uids: Array[int]) -> void:
 	net.send(Protocol.SELL, {"uids": Array(fish_uids)})
 
 
-func request_buy(_item_id: StringName) -> void:
-	EventBus.toast_requested.emit(NOT_YET % "Buying")
+func request_buy(item_id: StringName) -> void:
+	net.send(Protocol.BUY, {"item": String(item_id)})
 
 
 func _on_connected(_session_id: String) -> void:
@@ -300,6 +299,11 @@ func _on_message(type: String, data: Variant) -> void:
 				fish_sold.emit(int(data.get("count", 0)), int(data.get("coins", 0)))
 		Protocol.SELL_REFUSED:
 			EventBus.toast_requested.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
+		Protocol.BOUGHT:
+			if data is Dictionary:
+				item_bought.emit(StringName(str(data.get("item", ""))))
+		Protocol.BUY_REFUSED:
+			buy_refused.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
 		Protocol.TRAVEL_APPROVED:
 			if data is Dictionary:
 				_switch_room(StringName(str(data.get("location", ""))))
@@ -340,6 +344,7 @@ func _apply_progress(data: Dictionary) -> void:
 	player.inventory = state.inventory
 	player.money = state.money
 	player.xp = state.xp
+	player.owned_cosmetics = state.owned_cosmetics
 	var appearance_changes := (state.appearance == null) != (player.appearance == null) \
 		or (state.appearance != null and not state.appearance.equals(player.appearance))
 	player.appearance = state.appearance

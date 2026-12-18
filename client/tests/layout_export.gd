@@ -56,7 +56,7 @@ static func build(location_def: LocationDef, location: Node3D) -> Dictionary:
 			id = String((node as FishingSpot).spot_id)
 			area = node
 		elif node is MarketStall:
-			kind = "stall"
+			kind = (node as MarketStall).area_kind()
 			id = String(node.name)
 			area = (node as MarketStall).interaction
 		elif node is Signpost:

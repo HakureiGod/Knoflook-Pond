@@ -63,6 +63,27 @@ export interface Appearance {
   species: string;
   body: number;
   accent: number;
+  /** Cosmetic item ids per slot ("" = nothing worn there). */
+  hat: string;
+  face: string;
+  neck: string;
+}
+
+/** The cosmetic slots, in the order the game shows them (data/cosmetics.json). */
+export const COSMETIC_SLOTS = ["hat", "face", "neck"] as const;
+export type CosmeticSlot = (typeof COSMETIC_SLOTS)[number];
+
+export interface CosmeticItem {
+  id: string;
+  slot: string;
+  price: number;
+  starter: boolean;
+}
+
+/** The clothes players can own and wear (data/cosmetics.json). */
+export interface CosmeticOptions {
+  items: Map<string, CosmeticItem>;
+  starterIds: string[];
 }
 
 type Json = Record<string, unknown>;
@@ -135,15 +156,39 @@ export function parseCharacterOptions(data: Json, errors: string[]): CharacterOp
   return { species, bodyColorCount, accentColorCount };
 }
 
-/** A clean copy of `value` if it is a valid appearance, otherwise null. */
-export function checkAppearance(options: CharacterOptions, value: unknown): Appearance | null {
+export function parseCosmeticOptions(data: Json, errors: string[]): CosmeticOptions {
+  const slots = new Set((Array.isArray(data.slots) ? data.slots : []).map((s) => String(obj(s).id ?? "")));
+  for (const slot of COSMETIC_SLOTS) if (!slots.has(slot)) errors.push(`cosmetics.json: slot '${slot}' is missing.`);
+  const items = new Map<string, CosmeticItem>();
+  for (const entry of Array.isArray(data.items) ? data.items : []) {
+    const e = obj(entry);
+    const id = String(e.id ?? "");
+    if (!id || items.has(id)) {
+      errors.push(`cosmetics.json: an item has no id or a duplicate id ('${id}').`);
+      continue;
+    }
+    const item = { id, slot: String(e.slot ?? ""), price: int(e.price, 0), starter: e.starter === true };
+    if (!slots.has(item.slot)) errors.push(`cosmetics.json: item '${id}' uses unknown slot '${item.slot}'.`);
+    if (item.price < 0 || (!item.starter && item.price === 0)) errors.push(`cosmetics.json: item '${id}' needs a price above 0 (or to be a starter).`);
+    items.set(id, item);
+  }
+  return { items, starterIds: [...items.values()].filter((i) => i.starter).map((i) => i.id) };
+}
+
+/** A clean copy of `value` if it is a valid appearance, otherwise null. Worn items that aren't
+ *  real items for their slot become "" (whether the player owns them is checked separately). */
+export function checkAppearance(options: CharacterOptions, value: unknown, cosmetics?: CosmeticOptions): Appearance | null {
   const v = obj(value);
   const species = typeof v.species === "string" ? v.species : "";
   const body = v.body, accent = v.accent;
   if (!options.species.some((s) => s.id === species)) return null;
   if (!Number.isInteger(body) || (body as number) < 0 || (body as number) >= options.bodyColorCount) return null;
   if (!Number.isInteger(accent) || (accent as number) < 0 || (accent as number) >= options.accentColorCount) return null;
-  return { species, body: body as number, accent: accent as number };
+  const worn = (slot: CosmeticSlot): string => {
+    const id = typeof v[slot] === "string" ? (v[slot] as string) : "";
+    return cosmetics?.items.get(id)?.slot === slot ? id : "";
+  };
+  return { species, body: body as number, accent: accent as number, hat: worn("hat"), face: worn("face"), neck: worn("neck") };
 }
 
 export function parseFishingSettings(data: Json, errors: string[]): FishingSettings {

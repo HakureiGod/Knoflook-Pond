@@ -31,6 +31,7 @@ share a room (up to 50 players).
 | `players.*.body`, `accent` | uint8 | Indexes into `characters.json`'s body and accent palettes |
 | `players.*.fishing` | uint8 | 0 not fishing, 1 bobber out, 2 a fish is biting, 3 reeling in |
 | `players.*.bobberX`, `bobberZ` | number | Where their bobber is, while fishing |
+| `players.*.hat`, `face`, `neck` | string | Cosmetic item ids from `cosmetics.json` they wear ("" = nothing) |
 | `timeOfDay` | number | Hours since midnight, from the server's world clock (updated every second) |
 
 ## Messages
@@ -91,13 +92,16 @@ they are.
 | `chat` | server → everyone | `{id, name, text}` | Everyone in the room (the sender too) shows it in the log and as a speech bubble above `id`. |
 | `chat_refused` | server → game | `{reason}` | Shown to the sender. |
 
-## Characters (version 6)
+## Characters (version 6) and clothes (version 7)
 
 | Message | Direction | Data | What happens |
 | --- | --- | --- | --- |
-| `appearance` | game → server | `{species, body, accent}` | Checked against `characters.json` (unknown type or colour index: ignored). Saved with the player's progress and shown to everyone through the `players.*` fields. |
+| `appearance` | game → server | `{species, body, accent, hat, face, neck}` | Checked against `characters.json` (unknown type or colour index: ignored). A worn item that isn't an item for that slot becomes ""; wearing one the player doesn't own ignores the whole change. Saved with the player's progress and shown to everyone through the `players.*` fields. |
+| `buy` | game → server | `{item}` | Buys a cosmetic. Refused unless the player stands in a `clothes_stall` area, then checked with `CosmeticRules` (known, not a starter, not owned, enough coins). |
+| `bought` | server → game | `{item}` | After a `progress` with the new coins and `owned_cosmetics`. |
+| `buy_refused` | server → game | `{reason}` | Shown to the player. |
 
-`progress` also carries `appearance` (`{species, body, accent}`, or `null` before the player has made a character; the game then opens the character creator). Until then others see a human in a colour picked from the guest id.
+`progress` also carries `owned_cosmetics` (item ids; everyone owns the starter items) and `appearance` (`{species, body, accent, hat, face, neck}`, or `null` before the player has made a character; the game then opens the character creator). Until then others see a human in a colour picked from the guest id.
 
 If the connection drops for any other reason, the game rejoins with the same name and guest key
 every 2.5 seconds for up to 20 seconds. Nothing is lost but a cast in progress.

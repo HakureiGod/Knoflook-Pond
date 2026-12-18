@@ -1,7 +1,8 @@
 class_name CharacterCreator
 extends Control
-## Choose your character: a type (human, garlic folk or an animal) and two colours, with a turning
-## 3D preview. Opens by itself the first time (when the player has no character yet) and from the
+## Choose your character: a type (human, garlic folk or an animal) and two colours on the "Look"
+## tab, and what to wear (owned clothes, one per slot) on the "Clothes" tab, with a swaying 3D
+## preview. Opens by itself the first time (when the player has no character yet) and from the
 ## Character button. "Done" asks the authority to apply it (request_appearance).
 
 ## The screen opened or closed (GameWorld pauses walking and fishing while it is open).
@@ -14,14 +15,18 @@ const COLOR_TEXT := Color("f2ede0")
 
 var _appearance := Appearance.new()
 var _first_time := false
-var _preview_root: Node3D
-var _model: CharacterModel
+var _preview: CharacterPreview
 var _species_buttons: Dictionary = {}
 var _body_swatches: Array[Button] = []
 var _accent_swatches: Array[Button] = []
 var _title: Label
-var _sway_time := 0.0
 var _cancel: Button
+var _look_tab: Button
+var _clothes_tab: Button
+var _look_box: VBoxContainer
+var _clothes_box: VBoxContainer
+## Slot id -> the HFlowContainer holding that slot's buttons (rebuilt when opened).
+var _slot_rows: Dictionary = {}
 
 
 func _ready() -> void:
@@ -29,13 +34,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build()
 	visible = false
-
-
-func _process(delta: float) -> void:
-	if visible and _model != null:
-		# Sway gently around the front, so the face is mostly in view.
-		_sway_time += delta
-		_model.rotation.y = PI + sin(_sway_time * 0.9) * 0.75
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -51,6 +49,12 @@ func open(current: Appearance) -> void:
 	_appearance = current.duplicate_appearance() if options.is_valid(current) else options.suggested(options.species[0].id)
 	_title.text = "Create your character" if _first_time else "Your character"
 	_cancel.visible = not _first_time  # the first time, a character has to be chosen
+	if _first_time:  # starter clothes on, so new players see that clothes exist
+		for item_id: StringName in ContentDB.cosmetic_options().starter_ids():
+			var item := ContentDB.cosmetic_options().item(item_id)
+			if _appearance.worn(item.slot).is_empty():
+				_appearance.set_worn(item.slot, item_id)
+	_show_tab(false)
 	_refresh()
 	visible = true
 	open_changed.emit(true)
@@ -68,8 +72,23 @@ func _done() -> void:
 
 
 func _pick_species(id: StringName) -> void:
-	_appearance = ContentDB.character_options().suggested(id)  # with colours that suit it
+	var suggested := ContentDB.character_options().suggested(id)  # with colours that suit it
+	_appearance.species = suggested.species
+	_appearance.body = suggested.body
+	_appearance.accent = suggested.accent
 	_refresh()
+
+
+func _pick_item(slot: StringName, item_id: StringName) -> void:
+	_appearance.set_worn(slot, item_id)
+	_refresh()
+
+
+func _show_tab(clothes: bool) -> void:
+	_look_box.visible = not clothes
+	_clothes_box.visible = clothes
+	_look_tab.button_pressed = not clothes
+	_clothes_tab.button_pressed = clothes
 
 
 func _pick_body(index: int) -> void:
@@ -89,11 +108,30 @@ func _refresh() -> void:
 		_body_swatches[i].button_pressed = i == _appearance.body
 	for i: int in _accent_swatches.size():
 		_accent_swatches[i].button_pressed = i == _appearance.accent
-	if _model != null:
-		_model.queue_free()
-	_model = CharacterModel.create(_appearance)
-	_model.rotation.y = PI + sin(_sway_time * 0.9) * 0.75
-	_preview_root.add_child(_model)
+	_refresh_clothes()
+	_preview.show_appearance(_appearance)
+
+
+## One row per slot: "None" and every owned item for that slot, the worn one pressed.
+func _refresh_clothes() -> void:
+	var cosmetics := ContentDB.cosmetic_options()
+	var owned := GameSession.authority.player.owned_cosmetics
+	for slot: StringName in _slot_rows:
+		var row: HFlowContainer = _slot_rows[slot]
+		for child: Node in row.get_children():
+			row.remove_child(child)
+			child.queue_free()
+		var choices: Array = [{"id": &"", "name": "None"}]
+		for item: Dictionary in cosmetics.items_in_slot(slot):
+			if item.id in owned:
+				choices.append(item)
+		for choice: Dictionary in choices:
+			var button := _button(choice.name, _pick_item.bind(slot, choice.id))
+			button.toggle_mode = true
+			button.custom_minimum_size = Vector2(0, 38)
+			button.add_theme_font_size_override("font_size", 16)
+			button.button_pressed = _appearance.worn(slot) == choice.id
+			row.add_child(button)
 
 
 func _build() -> void:
@@ -119,7 +157,8 @@ func _build() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 20)
 	panel.add_child(row)
-	row.add_child(_build_preview())
+	_preview = CharacterPreview.new(PREVIEW_SIZE)
+	row.add_child(_preview)
 
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
@@ -127,6 +166,32 @@ func _build() -> void:
 	row.add_child(column)
 	_title = _label("Your character", 28)
 	column.add_child(_title)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 6)
+	column.add_child(tabs)
+	_look_tab = _button("Look", _show_tab.bind(false))
+	_clothes_tab = _button("Clothes", _show_tab.bind(true))
+	for tab: Button in [_look_tab, _clothes_tab]:
+		tab.toggle_mode = true
+		tabs.add_child(tab)
+	_look_box = VBoxContainer.new()
+	_look_box.add_theme_constant_override("separation", 10)
+	column.add_child(_look_box)
+	_clothes_box = VBoxContainer.new()
+	_clothes_box.add_theme_constant_override("separation", 10)
+	_clothes_box.custom_minimum_size = Vector2(0, 330)
+	column.add_child(_clothes_box)
+	for slot: Dictionary in ContentDB.cosmetic_options().slots:
+		_clothes_box.add_child(_label(slot.name, 18))
+		var slot_row := HFlowContainer.new()
+		slot_row.add_theme_constant_override("h_separation", 6)
+		slot_row.add_theme_constant_override("v_separation", 6)
+		_clothes_box.add_child(slot_row)
+		_slot_rows[slot.id] = slot_row
+	var hint := _label("Buy more at the clothes stall.", 15)
+	hint.modulate = Color(1, 1, 1, 0.7)
+	_clothes_box.add_child(hint)
+	column = _look_box
 	column.add_child(_label("Type", 18))
 	var species_grid := GridContainer.new()
 	species_grid.columns = 4
@@ -150,43 +215,10 @@ func _build() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
 	buttons.alignment = BoxContainer.ALIGNMENT_END
-	column.add_child(buttons)
+	_look_box.get_parent().add_child(buttons)
 	_cancel = _button("Cancel", close)
 	buttons.add_child(_cancel)
 	buttons.add_child(_button("Done", _done))
-
-
-## A little stage of its own (separate 3D world) with a light, a camera and the model.
-func _build_preview() -> Control:
-	var container := SubViewportContainer.new()
-	container.custom_minimum_size = PREVIEW_SIZE
-	container.stretch = true
-	var viewport := SubViewport.new()
-	viewport.own_world_3d = true
-	viewport.transparent_bg = true
-	viewport.size = PREVIEW_SIZE
-	container.add_child(viewport)
-	_preview_root = Node3D.new()
-	viewport.add_child(_preview_root)
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0, 0, 0, 0)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color.WHITE
-	environment.ambient_light_energy = 0.5
-	var world_environment := WorldEnvironment.new()
-	world_environment.environment = environment
-	_preview_root.add_child(world_environment)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-40, -30, 0)
-	_preview_root.add_child(sun)
-	var camera := Camera3D.new()
-	camera.position = Vector3(0, 1.0, 2.6)
-	camera.rotation_degrees.x = -8
-	camera.fov = 45
-	camera.current = true
-	_preview_root.add_child(camera)
-	return container
 
 
 func _swatches(colors: Array[Color], into: Array[Button], on_pick: Callable) -> Control:

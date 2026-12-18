@@ -1,7 +1,7 @@
 // What an online player owns and has earned: their bag, coins and XP, like the game's PlayerState
 // and Inventory, plus their character. Saved per player by persistence/progressStore.ts.
 
-import type { Appearance } from "../content/definitions.js";
+import { COSMETIC_SLOTS, type Appearance, type CosmeticOptions } from "../content/definitions.js";
 
 export interface CaughtFish {
   uid: number;
@@ -19,6 +19,7 @@ export interface SavedProgress {
   money: number;
   bag: CaughtFish[];
   appearance?: Appearance | null;
+  owned?: string[];
 }
 
 export class PlayerProgress {
@@ -28,6 +29,8 @@ export class PlayerProgress {
   money = 0;
   /** The player's character; null until they make one (the game then opens the creator). */
   appearance: Appearance | null = null;
+  /** Cosmetic item ids the player owns (starter items included, see ensureStarters). */
+  owned: string[] = [];
 
   constructor(public capacity: number) {}
 
@@ -51,10 +54,19 @@ export class PlayerProgress {
     return removed;
   }
 
+  /** Adds the starter items, forgets owned ids that no longer exist, and takes off anything worn
+   *  that isn't owned. */
+  ensureStarters(cosmetics: CosmeticOptions): void {
+    this.owned = this.owned.filter((id) => cosmetics.items.has(id));
+    for (const id of cosmetics.starterIds) if (!this.owned.includes(id)) this.owned.push(id);
+    if (this.appearance) for (const slot of COSMETIC_SLOTS) if (!this.owned.includes(this.appearance[slot])) this.appearance[slot] = "";
+  }
+
   toSave(): SavedProgress {
     return {
       capacity: this.capacity, nextUid: this.nextUid, xp: this.xp, money: this.money, bag: this.bag.map((f) => ({ ...f })),
       appearance: this.appearance ? { ...this.appearance } : null,
+      owned: [...this.owned],
     };
   }
 
@@ -75,6 +87,9 @@ export class PlayerProgress {
     }
     progress.nextUid = Math.max(count(saved.nextUid), Math.max(0, ...seen) + 1, 1);
     progress.appearance = saved.appearance ? checkAppearance(saved.appearance) : null;
+    for (const id of Array.isArray(saved.owned) ? saved.owned : []) {
+      if (typeof id === "string" && !progress.owned.includes(id)) progress.owned.push(id);
+    }
     return progress;
   }
 
@@ -84,6 +99,7 @@ export class PlayerProgress {
       money: this.money,
       xp: this.xp,
       appearance: this.appearance,
+      owned_cosmetics: [...this.owned],
       inventory: {
         capacity: this.capacity,
         next_uid: this.nextUid,
