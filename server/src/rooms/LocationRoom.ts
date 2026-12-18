@@ -9,7 +9,7 @@ import { Room, ServerError, type Client } from "colyseus";
 import { LocationState, PlayerSchema } from "../schema/LocationState.js";
 import { JoinError, KICKED_CLOSE_CODE, Msg, PROTOCOL_VERSION } from "../protocol.js";
 import { checkName } from "../players/names.js";
-import { timeOfDay } from "../systems/worldClock.js";
+import { timeOfDay, weatherNow } from "../systems/worldClock.js";
 import { content } from "../content/shared.js";
 import { checkAppearance, type Appearance } from "../content/definitions.js";
 import { areaAt, isInBounds, type Layout } from "../content/layouts.js";
@@ -145,8 +145,10 @@ export class LocationRoom extends Room {
     if (!layout) throw new ServerError(JoinError.unknownLocation, `There is no place called '${this.locationId}'.`);
     this.layout = layout;
     this.state.timeOfDay = timeOfDay();
+    this.state.weather = weatherNow();
     this.clock.setInterval(() => {
       this.state.timeOfDay = timeOfDay();
+      this.state.weather = weatherNow();
     }, 1000);
     this.clock.setInterval(() => {
       for (const client of this.clients) client.send(Msg.probe, { t: Date.now() });
@@ -163,6 +165,7 @@ export class LocationRoom extends Room {
       now: () => Date.now(),
       setTimeout: (callback, ms) => this.clock.setTimeout(callback, ms),
       timeOfDay: () => timeOfDay(),
+      weather: () => this.state.weather,
       rand: Math.random,
       positionOf: (id) => {
         const seat = this.seats.get(id);

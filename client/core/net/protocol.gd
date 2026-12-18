@@ -4,7 +4,7 @@ extends RefCounted
 ## Every message is described in docs/protocol.md.
 
 ## Must equal PROTOCOL_VERSION on the server; a mismatch is refused with "please update".
-const VERSION := 8
+const VERSION := 9
 const LOCATION_ROOM := "location"
 
 # game -> server

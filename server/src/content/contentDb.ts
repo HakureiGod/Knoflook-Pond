@@ -6,8 +6,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  type CharacterOptions, type CosmeticOptions, type FishDef, type GearOptions, type FishingSettings, type LocationDef,
-  isBuilt, parseCharacterOptions, parseCosmeticOptions, parseGearOptions, parseFish, parseFishingSettings, parseLocation,
+  type CharacterOptions, type CosmeticOptions, type FishDef, type GearOptions, type WeatherSettings, type FishingSettings, type LocationDef,
+  isBuilt, parseCharacterOptions, parseCosmeticOptions, parseGearOptions, parseWeatherSettings, parseFish, parseFishingSettings, parseLocation,
 } from "./definitions.js";
 import { type Layout, loadLayout } from "./layouts.js";
 
@@ -23,6 +23,7 @@ export class ContentDb {
   characters!: CharacterOptions;
   cosmetics!: CosmeticOptions;
   gear!: GearOptions;
+  weather!: WeatherSettings;
 
   constructor(readonly dataDir: string = process.env.KP_DATA_DIR ?? DEFAULT_DATA_DIR) {
     this.load();
@@ -45,6 +46,7 @@ export class ContentDb {
     this.characters = parseCharacterOptions(this.readJson("characters.json"), this.errors);
     this.cosmetics = parseCosmeticOptions(this.readJson("cosmetics.json"), this.errors);
     this.gear = parseGearOptions(this.readJson("gear.json"), this.errors);
+    this.weather = parseWeatherSettings(this.readJson("weather.json"), this.errors);
     for (const location of this.locations.values()) {
       if (!isBuilt(location)) continue;
       try {

@@ -1,0 +1,10 @@
+{
+  "_note": "Weather comes in spells of spell_hours in-game hours (1 in-game hour = 1 real minute). Each spell picks a state by weight, from a seed (the server picks one when it starts). rain lets fish with the 'rain' condition bite.",
+  "spell_hours": 2.0,
+  "states": [
+    { "id": "clear",  "weight": 50 },
+    { "id": "cloudy", "weight": 25 },
+    { "id": "rain",   "weight": 15 },
+    { "id": "fog",    "weight": 10 }
+  ]
+}

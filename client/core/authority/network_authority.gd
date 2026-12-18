@@ -272,6 +272,9 @@ func _on_entity_removed(collection: StringName, key: String) -> void:
 func _on_room_field_changed(field: StringName, value: Variant) -> void:
 	if field == &"timeOfDay" and (value is float or value is int):
 		clock.time_of_day = float(value)
+	elif field == &"weather" and value is String and StringName(value) != weather:
+		weather = StringName(value)
+		weather_changed.emit(weather)
 
 
 func _on_message(type: String, data: Variant) -> void:

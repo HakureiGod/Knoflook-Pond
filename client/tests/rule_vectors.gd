@@ -29,6 +29,7 @@ static func build() -> Dictionary:
 		"cosmetic_buy": _cosmetic_buy(),
 		"gear_buy": _gear_buy(),
 		"gear_effects": _gear_effects(settings),
+		"weather": _weather(),
 	}
 
 
@@ -189,6 +190,21 @@ static func _gear_effects(settings: FishingSettings) -> Dictionary:
 		var gear := GearState.from_dict({"owned": owned})
 		bags.append({"owned": owned, "capacity": GearRules.bag_capacity(settings, gear, options)})
 	return {"reel": reel, "hook": hook, "bait": bait, "bags": bags}
+
+
+## The weather of the first 200 spells for a few seeds, and at a few world times.
+static func _weather() -> Dictionary:
+	var settings := ContentDB.weather_settings()
+	var spells: Array = []
+	for seed: int in [1, 12345, 2147483647, 4000000000]:
+		var states: Array = []
+		for spell: int in 200:
+			states.append(String(WeatherRules.weather_for_spell(seed, spell, settings)))
+		spells.append({"seed": seed, "states": states})
+	var times: Array = []
+	for hours: float in [0.0, 1.99, 2.0, 5.5, 1234.5, 99999.0, 5000000.25]:
+		times.append({"seed": 777, "hours": hours, "weather": String(WeatherRules.weather_at(777, hours, settings))})
+	return {"spells": spells, "times": times}
 
 
 static func _reel(settings: FishingSettings) -> Array:

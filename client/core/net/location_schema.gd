@@ -30,4 +30,5 @@ class RoomState extends Colyseus.Schema:
 		return [
 			Colyseus.Schema.Field.new("players", Colyseus.Schema.MAP, PlayerSchema),
 			Colyseus.Schema.Field.new("timeOfDay", Colyseus.Schema.NUMBER),
+			Colyseus.Schema.Field.new("weather", Colyseus.Schema.STRING),
 		]

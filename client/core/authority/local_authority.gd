@@ -22,6 +22,8 @@ const REEL_TIME_TOLERANCE_MS := 400
 const REEL_TIMEOUT_EXTRA_SECONDS := 5.0
 
 var rng := RandomNumberGenerator.new()
+## Picked when the game starts, so every session has its own weather.
+var weather_seed := 1
 
 var _cast_state := CastState.NONE
 ## Goes up with every cast or cancel, so timers from an older cast know to do nothing.
@@ -38,9 +40,19 @@ var _cast_bait: StringName = &""
 
 func _init() -> void:
 	rng.randomize()
+	weather_seed = rng.randi_range(1, 0x7FFFFFFF)
+	weather = WeatherRules.weather_at(weather_seed, clock.total_hours, ContentDB.weather_settings())
 	player.inventory.capacity = ContentDB.fishing_settings().bag_capacity
 	player.ensure_starters(ContentDB.cosmetic_options())
 	player.gear.ensure_starters(ContentDB.gear_options())
+
+
+## Follows the clock's weather (the game world moves the clock forward).
+func tick(_delta: float) -> void:
+	var now := WeatherRules.weather_at(weather_seed, clock.total_hours, ContentDB.weather_settings())
+	if now != weather:
+		weather = now
+		weather_changed.emit(weather)
 
 
 func request_appearance(appearance: Appearance) -> void:
@@ -245,7 +257,7 @@ func _schedule_bite(cast_id: int) -> void:
 	_cast_bait = player.gear.bait_in_use
 	var bait := ContentDB.gear_options().item(_cast_bait)
 	var candidates := CatchRules.eligible_fish(ContentDB.all_fish(), location_id,
-		clock.time_of_day, false, settings)
+		clock.time_of_day, WeatherRules.is_raining(weather), settings)
 	_fish = CatchRules.roll_fish(candidates, settings, rng, GearRules.rarity_weights(settings, bait))
 	if _fish == null:
 		return  # nothing can bite here right now

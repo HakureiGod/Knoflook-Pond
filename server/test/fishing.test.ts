@@ -7,6 +7,8 @@ import { ContentDb } from "../src/content/contentDb.js";
 import { FishingSystem, HOOK_LEEWAY_MS, REEL_LEEWAY_MS, type FishingHost, type Timer } from "../src/systems/fishing.js";
 import { PlayerProgress } from "../src/players/progress.js";
 import { ReelSim, TICKS_PER_SECOND, type ReelChallenge } from "../src/rules/reelSim.js";
+import { eligibleFish } from "../src/rules/catchRules.js";
+import { isRaining } from "../src/rules/weatherRules.js";
 
 const content = new ContentDb();
 const pond = content.layouts.get("forest_pond")!;
@@ -14,7 +16,7 @@ const pierEnd = pond.areas.find((a) => a.kind === "fishing_spot" && a.id === "pi
 const ROUND_TRIP = 120;
 
 /** A fake room: a clock we move by hand, timers on that clock, and a log of sent messages. */
-function makeWorld(hour = 12) {
+function makeWorld(hour = 12, weather = "clear") {
   let now = 1_000_000;
   let timers: Array<{ at: number; callback: () => void; live: boolean }> = [];
   const sent: Array<{ to: string; type: string; data: any }> = [];
@@ -32,6 +34,7 @@ function makeWorld(hour = 12) {
       return { clear: () => { timer.live = false; } };
     },
     timeOfDay: () => hour,
+    weather: () => weather,
     rand: () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; },
     positionOf: () => position,
     progressOf: () => progress,
@@ -243,4 +246,16 @@ test("gear: the bobber lengthens the hook window, the rod eases the fight, one b
   w.fishing.cancel("a");
   w.castAt(0, 2);
   assert.ok(w.waitFor("bite"), "fishing without bait still works");
+});
+
+test("weather: rain lets the rain fish bite", () => {
+  const lakeFish = content.allFish().filter((f) => f.locations.includes("quiet_lake")).map((f) => f.id);
+  assert.ok(lakeFish.includes("eel"));
+  // The pond has no rain fish, so check the rule the system uses with Quiet Lake's fish.
+  const dry = eligibleFish(content.allFish(), "quiet_lake", 12, false, content.settings).map((f) => f.id);
+  const wet = eligibleFish(content.allFish(), "quiet_lake", 12, isRaining("rain"), content.settings).map((f) => f.id);
+  assert.ok(!dry.includes("eel") && wet.includes("eel"));
+  const w = makeWorld(12, "rain");
+  w.castAt(0, 2);
+  assert.ok(w.waitFor("bite"), "fishing in the rain works");
 });

@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.28-alpha**, Milestone 5 (players, chat and shops) in progress.
+Status: **0.0.29-alpha**, Milestone 6 (atmosphere and hanging out) in progress.
 
 ## What's in this repository
 
@@ -66,7 +66,7 @@ saved by the server in `server/saves/`, one file per player; delete a file to re
 If the connection drops, the game reconnects by itself for up to 20 seconds. Signposts work online
 too; the server checks the level. To try Quiet Lake online before level 5, start the server with
 `server/start_server_dev.bat` instead and use **Shift+E** at the signpost (a normal server ignores
-the shortcut). Make your character the first time you play (8 types, two colours); change it any time with the **Character** button. Buy clothes (hats, glasses, scarves) at the clothes stall at Forest Pond and wear them from the Character screen's **Clothes** tab. Buy rods, bobbers, bait and bigger bags at the tackle stall, and choose what to fish with at the bottom of the **Bag**. Press **Enter** to chat online (Enter sends, Esc cancels).
+the shortcut). Make your character the first time you play (8 types, two colours); change it any time with the **Character** button. Buy clothes (hats, glasses, scarves) at the clothes stall at Forest Pond and wear them from the Character screen's **Clothes** tab. Buy rods, bobbers, bait and bigger bags at the tackle stall, and choose what to fish with at the bottom of the **Bag**. The weather changes every couple of minutes (clear, cloudy, rain, fog); some fish only bite in the rain. Press **Enter** to chat online (Enter sends, Esc cancels).
 
 ## Development shortcuts
 

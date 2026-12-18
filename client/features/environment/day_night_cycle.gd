@@ -5,6 +5,7 @@ extends Node3D
 ## Set `time_of_day` (hours, 0 to 24) and everything follows: sun position and colour, sky,
 ## ambient light and fog blend between the keyframes below. At night the same light becomes a
 ## dim, bluish moon. Lighting rules for the Compatibility renderer: docs/decisions/0004.
+## Set `weather` and the sky greys, the light dims and the haze thickens over a few seconds.
 
 ## Keyframes: [hour, value]. Values blend smoothly between neighbouring hours and wrap at midnight.
 const SUN_COLOR := [
@@ -39,6 +40,18 @@ const FOG_DENSITY := [
 	[0.0, 0.006], [5.5, 0.008], [7.5, 0.004], [18.0, 0.004], [20.5, 0.006],
 ]
 
+## How each weather looks: [cloud cover 0-1 (grey sky, dimmer sun), haze 0-1 (thicker fog)].
+const WEATHER_LOOK := {
+	&"clear": [0.0, 0.0], &"cloudy": [0.55, 0.1], &"rain": [0.9, 0.35], &"fog": [0.35, 1.0],
+}
+## Seconds a change of weather takes to blend in.
+const WEATHER_BLEND_SECONDS := 8.0
+
+## The weather to show (clear, cloudy, rain or fog). Changes blend in; see snap_weather().
+var weather: StringName = &"clear"
+var _cloud := 0.0
+var _haze := 0.0
+
 ## Hours since midnight. Usually set by the game world's clock every frame.
 @export_range(0.0, 24.0) var time_of_day := 9.0:
 	set(value):
@@ -68,6 +81,26 @@ func _ready() -> void:
 	_apply()
 
 
+func _process(delta: float) -> void:
+	var look: Array = WEATHER_LOOK.get(weather, WEATHER_LOOK[&"clear"])
+	var step := delta / WEATHER_BLEND_SECONDS
+	var cloud := move_toward(_cloud, look[0], step)
+	var haze := move_toward(_haze, look[1], step)
+	if cloud != _cloud or haze != _haze:
+		_cloud = cloud
+		_haze = haze
+		_apply()
+
+
+## Shows the current weather at once (when a location loads, there is nothing to blend from).
+func snap_weather() -> void:
+	var look: Array = WEATHER_LOOK.get(weather, WEATHER_LOOK[&"clear"])
+	_cloud = look[0]
+	_haze = look[1]
+	if is_node_ready():
+		_apply()
+
+
 func _apply() -> void:
 	var t := time_of_day
 	_sun.light_color = _sample(SUN_COLOR, t)
@@ -84,6 +117,26 @@ func _apply() -> void:
 	_environment.ambient_light_energy = _sample(AMBIENT_ENERGY, t)
 	_environment.fog_light_color = horizon.lerp(ground, 0.25)
 	_environment.fog_density = _sample(FOG_DENSITY, t)
+	_apply_weather()
+
+
+## Greys the sky, dims the sun and thickens the fog for clouds, rain and fog.
+func _apply_weather() -> void:
+	if _cloud <= 0.0 and _haze <= 0.0:
+		return
+	_sun.light_energy *= 1.0 - 0.85 * _cloud
+	_sky_material.sky_top_color = _overcast(_sky_material.sky_top_color, _cloud)
+	_sky_material.sky_horizon_color = _overcast(_sky_material.sky_horizon_color, _cloud)
+	_environment.ambient_light_color = _overcast(_environment.ambient_light_color, _cloud)
+	var grey := maxf(_cloud, _haze)
+	_environment.fog_light_color = _overcast(_environment.fog_light_color, grey).lightened(0.1 * _haze)
+	_environment.fog_density += 0.045 * _haze + 0.004 * _cloud
+
+
+## A colour turned towards grey of the same brightness, and a little darker, by `amount`.
+static func _overcast(color: Color, amount: float) -> Color:
+	var light := color.get_luminance()
+	return color.lerp(Color(light, light, light * 1.05), amount * 0.75).darkened(amount * 0.25)
 
 
 ## Direction from the ground towards the light in the sky: the sun by day, the moon by night.

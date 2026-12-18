@@ -113,6 +113,25 @@ export interface Gear {
   baitInUse: string;
 }
 
+/** How weather is picked (data/weather.json). */
+export interface WeatherSettings {
+  spellHours: number;
+  states: { id: string; weight: number }[];
+}
+
+export function parseWeatherSettings(data: Json, errors: string[]): WeatherSettings {
+  const spellHours = num(data.spell_hours, 0);
+  if (spellHours <= 0) errors.push("weather.json: spell_hours must be above 0.");
+  const known = ["clear", "cloudy", "rain", "fog"];
+  const states = (Array.isArray(data.states) ? data.states : []).map((s) => obj(s)).map((s) => ({ id: String(s.id ?? ""), weight: num(s.weight, 0) }));
+  for (const s of states) {
+    if (!known.includes(s.id)) errors.push(`weather.json: unknown weather '${s.id}'.`);
+    if (s.weight < 0) errors.push(`weather.json: weather '${s.id}' has a negative weight.`);
+  }
+  if (states.length === 0) errors.push("weather.json: there are no states.");
+  return { spellHours, states };
+}
+
 /** The clothes players can own and wear (data/cosmetics.json). */
 export interface CosmeticOptions {
   items: Map<string, CosmeticItem>;

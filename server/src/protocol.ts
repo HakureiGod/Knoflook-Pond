@@ -2,7 +2,7 @@
 // Every message is described in docs/protocol.md.
 
 /** Bump when a message or the room state changes in a way old games can't handle. */
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 
 /** The room the game joins, one per location (split by the `location` join option). */
 export const LOCATION_ROOM = "location";

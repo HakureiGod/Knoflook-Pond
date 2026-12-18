@@ -17,6 +17,8 @@ const START_LOCATION := &"forest_pond"
 const FADE_SECONDS := 0.35
 ## In development builds, holding T runs the clock this many times faster.
 const DEBUG_FAST_TIME := 120.0
+## How the weather is named next to the clock and in messages ("" for clear: nothing shown).
+const WEATHER_NAMES := {&"cloudy": "Cloudy", &"rain": "Rain", &"fog": "Fog"}
 
 @onready var _pixels: PixelViewport = %PixelViewport
 @onready var _location_label: Label = %LocationLabel
@@ -55,6 +57,7 @@ var _location_name := ""
 var _fishing_prompt := ""
 var _interaction_prompt := ""
 var _day_night: DayNightCycle
+var _rain: RainEffect
 var _location: Node3D
 var _fade: ColorRect
 var _fade_tween: Tween
@@ -141,6 +144,7 @@ func _ready() -> void:
 			EventBus.toast_requested.emit("Reconnected"))
 	authority.travel_completed.connect(_on_travel_completed)
 	authority.travel_refused.connect(_on_travel_refused)
+	authority.weather_changed.connect(_on_weather_changed)
 	# Start where the player was last (saved), or at the first location.
 	var start := authority.player.location_id
 	authority.request_travel(start if not String(start).is_empty() else START_LOCATION)
@@ -153,7 +157,8 @@ func _process(delta: float) -> void:
 	clock.advance(delta, speed)
 	if _day_night != null:
 		_day_night.time_of_day = clock.time_of_day
-	_clock_label.text = clock.formatted()
+	var weather := GameSession.authority.weather
+	_clock_label.text = clock.formatted() if weather == &"clear" else "%s · %s" % [clock.formatted(), WEATHER_NAMES.get(weather, "")]
 	_status_timer -= delta
 	if _status_timer <= 0.0:
 		_status_timer = 0.5
@@ -178,6 +183,8 @@ func load_location(id: StringName) -> void:
 	_day_night = _location.get_node_or_null("DayNightCycle") as DayNightCycle
 	if _day_night != null:
 		_day_night.time_of_day = clock.time_of_day
+		_day_night.weather = GameSession.authority.weather
+		_day_night.snap_weather()
 
 	var spawn := _location.get_node_or_null("SpawnPoint") as Node3D
 	player = PLAYER_SCENE.instantiate()
@@ -195,6 +202,14 @@ func load_location(id: StringName) -> void:
 		camera.face(-spawn.global_basis.z)
 	_location.add_child(camera)
 	_touch_controls.camera_dragged.connect(camera.add_touch_drag)
+
+	_rain = RainEffect.new()
+	_rain.name = "Rain"
+	_rain.follow = player
+	_location.add_child(_rain)
+	_rain.find_water(_location)
+	_rain.target_intensity = 1.0 if WeatherRules.is_raining(GameSession.authority.weather) else 0.0
+	_rain.snap()
 
 	fishing = FishingController.new()
 	_location.add_child(fishing)
@@ -265,6 +280,7 @@ func _unload_location() -> void:
 	interaction = null
 	presence = null
 	_day_night = null
+	_rain = null
 
 
 ## While typing in chat: no walking, casting or camera keys (letters and arrows are for the text).
@@ -327,6 +343,21 @@ func _open_creator_if_new() -> void:
 		await authority.inventory_changed
 	if authority == GameSession.authority and authority.player.appearance == null and not character_creator.visible:
 		character_creator.open(null)  # first time: make a character
+
+
+## The weather turned: blend the sky and the rain towards it, and say so for rain and fog.
+func _on_weather_changed(weather: StringName) -> void:
+	if _day_night != null:
+		_day_night.weather = weather
+	var was_raining := _rain != null and _rain.target_intensity > 0.5
+	if _rain != null:
+		_rain.target_intensity = 1.0 if WeatherRules.is_raining(weather) else 0.0
+	if WeatherRules.is_raining(weather):
+		EventBus.toast_requested.emit("It's starting to rain.")
+	elif was_raining:
+		EventBus.toast_requested.emit("The rain has stopped.")
+	elif weather == &"fog":
+		EventBus.toast_requested.emit("Fog rolls in.")
 
 
 func _on_travel_refused(id: StringName, reason: String) -> void:

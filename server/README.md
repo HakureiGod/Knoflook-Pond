@@ -11,7 +11,8 @@ Online progress (bag, coins, XP) is saved per player in `saves/` (one JSON file 
 folder), and selling happens at the stall. Players travel between location rooms with `travel`
 (level checked here, and again when joining a room). `start_server_dev.bat` starts it with
 `KP_DEV_UNLOCKS=1`, which also accepts the game's Shift+E "skip the level" shortcut; never use it for a
-server other people play on.
+server other people play on. The weather is picked from a random seed each time the server starts;
+set `KP_WEATHER_SEED=<number>` to get the same weather every run (handy for testing rain fish).
 
 ## Run (easiest)
 

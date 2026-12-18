@@ -32,4 +32,6 @@ export class LocationState extends Schema {
   @type({ map: PlayerSchema }) players = new MapSchema<PlayerSchema>();
   /** Hours since midnight, from the server's world clock. */
   @type("number") timeOfDay = 9;
+  /** clear, cloudy, rain or fog, from the server's weather (WeatherRules). */
+  @type("string") weather = "clear";
 }

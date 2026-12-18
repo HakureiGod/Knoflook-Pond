@@ -13,6 +13,7 @@ import { areaAt, isWater, type Layout } from "../content/layouts.js";
 import { eligibleFish, rollBiteDelay, rollFish, rollWeight, type Rand } from "../rules/catchRules.js";
 import { MAX_TICKS, ReelSim, TICKS_PER_SECOND, withSeed, type ReelChallenge } from "../rules/reelSim.js";
 import { catchXp, levelFor } from "../rules/progressionRules.js";
+import { isRaining } from "../rules/weatherRules.js";
 import { biteDelayRange, hookWindowMs, rarityWeights, reelChallenge } from "../rules/gearRules.js";
 import type { PlayerProgress } from "../players/progress.js";
 import { Msg } from "../protocol.js";
@@ -41,6 +42,8 @@ export interface FishingHost {
   now(): number;
   setTimeout(callback: () => void, ms: number): Timer;
   timeOfDay(): number;
+  /** The weather now (rain lets rain fish bite). */
+  weather(): string;
   rand: Rand;
   /** Where the server last accepted this player's position. */
   positionOf(sessionId: string): { x: number; z: number } | undefined;
@@ -159,7 +162,7 @@ export class FishingSystem {
   private scheduleBite(sessionId: string, cast: Cast): void {
     const { content } = this.host;
     const bait = content.gear.items.get(cast.bait);
-    const candidates = eligibleFish(content.allFish(), this.host.locationId, this.host.timeOfDay(), false, content.settings);
+    const candidates = eligibleFish(content.allFish(), this.host.locationId, this.host.timeOfDay(), isRaining(this.host.weather()), content.settings);
     cast.fish = rollFish(candidates, content.settings, this.host.rand, rarityWeights(content.settings, bait));
     if (!cast.fish) return; // nothing bites here right now
     cast.weightKg = rollWeight(cast.fish, this.host.rand);

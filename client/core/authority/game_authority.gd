@@ -47,9 +47,13 @@ signal item_bought(item_id: StringName)
 signal buy_refused(reason: String)
 ## Fishing gear owned or in use changed, or bait was used up (read `player.gear`).
 signal gear_changed()
+## The weather changed (clear, cloudy, rain or fog).
+signal weather_changed(weather: StringName)
 
 ## The world's time of day. Offline it runs on this device; online the server sets it.
 var clock := WorldClock.new()
+## The weather now (WeatherRules). Offline it follows the clock; online the server sets it.
+var weather: StringName = &"clear"
 ## Development only (Shift+E at a signpost): lets the next request_travel ignore the level.
 ## Online, only a server started with KP_DEV_UNLOCKS=1 honours it.
 var debug_skip_unlocks := false

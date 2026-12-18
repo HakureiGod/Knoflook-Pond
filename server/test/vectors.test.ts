@@ -15,6 +15,7 @@ import { catchXp, levelInfo } from "../src/rules/progressionRules.js";
 import { refusalReason } from "../src/rules/travelRules.js";
 import { buyRefusal } from "../src/rules/cosmeticRules.js";
 import * as gearRules from "../src/rules/gearRules.js";
+import { weatherAt, weatherForSpell } from "../src/rules/weatherRules.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -119,4 +120,12 @@ test("gear effects match: reel fights, hook windows, bait and bag sizes", () => 
   for (const v of e.bags) {
     assert.equal(gearRules.bagCapacity(settings, gearRules.gearFromData({ owned: v.owned }), content.gear), v.capacity, `bags ${v.owned}`);
   }
+});
+
+test("weather matches for every spell and seed", () => {
+  for (const v of vectors.weather.spells) {
+    const states = v.states.map((_: string, spell: number) => weatherForSpell(v.seed, spell, content.weather));
+    assert.deepEqual(states, v.states, `seed ${v.seed}`);
+  }
+  for (const v of vectors.weather.times) assert.equal(weatherAt(v.seed, v.hours, content.weather), v.weather, `${v.hours} h`);
 });

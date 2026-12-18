@@ -309,3 +309,8 @@ test("gear: bought at the tackle stall, used, and bag upgrades in order", () => 
   const welcome: any = again.sent.find((entry: [string, unknown]) => entry[0] === "progress")![1];
   assert.deepEqual([welcome.inventory.capacity, welcome.gear.bait_in_use, welcome.gear.bait.worms], [30, "worms", 10], "saved");
 });
+
+test("the room shows the server's weather", () => {
+  const room = makeRoom();
+  assert.ok(["clear", "cloudy", "rain", "fog"].includes(room.state.weather));
+});

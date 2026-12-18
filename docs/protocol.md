@@ -34,6 +34,7 @@ share a room (up to 50 players).
 | `players.*.hat`, `face`, `neck` | string | Cosmetic item ids from `cosmetics.json` they wear ("" = nothing) |
 | `players.*.bobberStyle` | string | The bobber they use, from `gear.json` (others draw it in its colour) |
 | `timeOfDay` | number | Hours since midnight, from the server's world clock (updated every second) |
+| `weather` | string | `clear`, `cloudy`, `rain` or `fog` (version 9), from `WeatherRules` with the server's seed and world time, updated every second. In rain, fish with the `rain` condition can bite. |
 
 ## Messages
 
