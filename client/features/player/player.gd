@@ -14,7 +14,15 @@ const ACCELERATION := 28.0
 const DECELERATION := 36.0
 ## Share of normal control the player keeps while in the air.
 const AIR_CONTROL := 0.35
-const JUMP_VELOCITY := 5.0
+## Jump shape: how high a full jump goes and how long it takes to reach the top.
+## Gravity and launch speed are worked out from these, so they're the only two to tune.
+const JUMP_HEIGHT := 1.2
+const JUMP_TIME_TO_APEX := 0.3
+## Falling is this much stronger than rising, which makes jumps feel heavy.
+const FALL_GRAVITY_MULTIPLIER := 1.7
+## Letting go of jump early keeps only this share of the upward speed (short hops).
+const JUMP_CUT_MULTIPLIER := 0.45
+const MAX_FALL_SPEED := 20.0
 ## How quickly the body turns towards the movement direction. Higher = snappier.
 const TURN_SPEED := 12.0
 ## A jump still works this long after walking off an edge (seconds).
@@ -24,7 +32,8 @@ const JUMP_BUFFER := 0.12
 
 @onready var _visual: Node3D = $Visual
 
-var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _jump_gravity: float = 2.0 * JUMP_HEIGHT / (JUMP_TIME_TO_APEX * JUMP_TIME_TO_APEX)
+var _jump_velocity: float = 2.0 * JUMP_HEIGHT / JUMP_TIME_TO_APEX
 var _time_since_floor := 0.0
 var _time_since_jump_pressed := INF
 
@@ -59,7 +68,11 @@ func _apply_vertical(delta: float) -> void:
 		_time_since_floor = 0.0
 	else:
 		_time_since_floor += delta
-		velocity.y -= _gravity * delta
+		var gravity: float = _jump_gravity if velocity.y > 0.0 else _jump_gravity * FALL_GRAVITY_MULTIPLIER
+		velocity.y = maxf(velocity.y - gravity * delta, -MAX_FALL_SPEED)
+
+	if Input.is_action_just_released("jump") and velocity.y > 0.0:
+		velocity.y *= JUMP_CUT_MULTIPLIER
 
 	if Input.is_action_just_pressed("jump"):
 		_time_since_jump_pressed = 0.0
@@ -67,7 +80,7 @@ func _apply_vertical(delta: float) -> void:
 		_time_since_jump_pressed += delta
 
 	if _time_since_jump_pressed <= JUMP_BUFFER and _time_since_floor <= COYOTE_TIME:
-		velocity.y = JUMP_VELOCITY
+		velocity.y = _jump_velocity
 		_time_since_jump_pressed = INF
 		_time_since_floor = INF
 
