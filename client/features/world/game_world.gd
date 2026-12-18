@@ -16,6 +16,7 @@ const DEBUG_FAST_TIME := 120.0
 @onready var _location_label: Label = %LocationLabel
 @onready var _clock_label: Label = %ClockLabel
 @onready var _back_button: Button = %BackButton
+@onready var _touch_controls: TouchControls = %TouchControls
 
 var player: Player
 var camera: FollowCamera
@@ -59,3 +60,4 @@ func load_location(id: StringName) -> void:
 	if spawn != null:
 		camera.face(-spawn.global_basis.z)
 	location.add_child(camera)
+	_touch_controls.camera_dragged.connect(camera.add_touch_drag)

@@ -1,0 +1,121 @@
+class_name TouchControls
+extends Control
+## On-screen controls for phones and tablets:
+## - a joystick that appears wherever the thumb lands on the left half (push to the edge to run),
+## - a jump button in the bottom-right corner,
+## - swiping on the right half turns the camera (reported with `camera_dragged`).
+##
+## The joystick and jump button press the same named input actions as the keyboard (move_*,
+## run, jump), so the player code doesn't change. Hidden on devices without a touchscreen;
+## they appear as soon as the screen is touched.
+
+## A finger swiped on the right half of the screen, by `relative` pixels.
+signal camera_dragged(relative: Vector2)
+
+const STICK_RADIUS := 80.0
+const KNOB_RADIUS := 34.0
+## Joystick movement smaller than this share of the radius is ignored.
+const DEAD_ZONE := 0.15
+## Pushing the joystick this far towards the edge makes the player run.
+const RUN_THRESHOLD := 0.92
+const JUMP_RADIUS := 56.0
+const JUMP_MARGIN := Vector2(56.0, 64.0)
+## Touches above this share of the screen height are left for the top bar (Menu button).
+const TOP_BAR_SHARE := 0.2
+
+var _stick_finger := -1
+var _stick_origin := Vector2.ZERO
+var _stick_vector := Vector2.ZERO
+var _camera_finger := -1
+var _jump_finger := -1
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = DisplayServer.is_touchscreen_available()
+	resized.connect(queue_redraw)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		_on_touch(event)
+	elif event is InputEventScreenDrag:
+		_on_drag(event)
+
+
+func _on_touch(event: InputEventScreenTouch) -> void:
+	visible = true
+	if event.pressed:
+		if event.position.y < size.y * TOP_BAR_SHARE:
+			return
+		if _jump_finger == -1 and event.position.distance_to(_jump_center()) <= JUMP_RADIUS * 1.3:
+			_jump_finger = event.index
+			Input.action_press("jump")
+		elif _stick_finger == -1 and event.position.x < size.x * 0.5:
+			_stick_finger = event.index
+			_stick_origin = event.position
+			_set_stick(Vector2.ZERO)
+		elif _camera_finger == -1 and event.position.x >= size.x * 0.5:
+			_camera_finger = event.index
+	elif event.index == _jump_finger:
+		_jump_finger = -1
+		Input.action_release("jump")
+	elif event.index == _stick_finger:
+		_stick_finger = -1
+		_set_stick(Vector2.ZERO)
+	elif event.index == _camera_finger:
+		_camera_finger = -1
+	queue_redraw()
+
+
+func _on_drag(event: InputEventScreenDrag) -> void:
+	if event.index == _stick_finger:
+		var offset := event.position - _stick_origin
+		if offset.length() > STICK_RADIUS:
+			# The base follows the thumb, so the stick never gets "stuck" at the edge.
+			_stick_origin += offset.normalized() * (offset.length() - STICK_RADIUS)
+			offset = event.position - _stick_origin
+		_set_stick(offset / STICK_RADIUS)
+		queue_redraw()
+	elif event.index == _camera_finger:
+		camera_dragged.emit(event.relative)
+
+
+func _set_stick(vector: Vector2) -> void:
+	_stick_vector = vector if vector.length() >= DEAD_ZONE else Vector2.ZERO
+	_press("move_right", maxf(_stick_vector.x, 0.0))
+	_press("move_left", maxf(-_stick_vector.x, 0.0))
+	_press("move_back", maxf(_stick_vector.y, 0.0))
+	_press("move_forward", maxf(-_stick_vector.y, 0.0))
+	_press("run", 1.0 if _stick_vector.length() >= RUN_THRESHOLD else 0.0)
+
+
+static func _press(action: StringName, strength: float) -> void:
+	if strength > 0.0:
+		Input.action_press(action, strength)
+	else:
+		Input.action_release(action)
+
+
+func _jump_center() -> Vector2:
+	return size - JUMP_MARGIN - Vector2.ONE * JUMP_RADIUS
+
+
+func _draw() -> void:
+	var light := Color(1, 1, 1, 0.22)
+	var strong := Color(1, 1, 1, 0.5)
+	# Jump button.
+	var jump_color := strong if _jump_finger != -1 else light
+	draw_circle(_jump_center(), JUMP_RADIUS, jump_color)
+	draw_arc(_jump_center(), JUMP_RADIUS, 0.0, TAU, 40, Color(1, 1, 1, 0.6), 2.0)
+	draw_string(ThemeDB.fallback_font, _jump_center() + Vector2(-JUMP_RADIUS, 8.0), "JUMP",
+		HORIZONTAL_ALIGNMENT_CENTER, JUMP_RADIUS * 2.0, 22, Color(1, 1, 1, 0.85))
+	# Joystick: a faint hint where it usually sits, the real stick while a thumb is down.
+	if _stick_finger == -1:
+		var hint := Vector2(STICK_RADIUS + 64.0, size.y - STICK_RADIUS - 72.0)
+		draw_arc(hint, STICK_RADIUS, 0.0, TAU, 40, Color(1, 1, 1, 0.25), 2.0)
+		draw_circle(hint, KNOB_RADIUS, Color(1, 1, 1, 0.12))
+	else:
+		draw_circle(_stick_origin, STICK_RADIUS, Color(1, 1, 1, 0.15))
+		draw_arc(_stick_origin, STICK_RADIUS, 0.0, TAU, 40, Color(1, 1, 1, 0.5), 2.0)
+		draw_circle(_stick_origin + _stick_vector * STICK_RADIUS, KNOB_RADIUS, strong)

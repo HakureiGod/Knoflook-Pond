@@ -150,7 +150,7 @@ func _add_trees() -> void:
 		var crown_color: Color = Color("c8743a") if _rng.randf() < 0.1 else greens[_rng.randi() % greens.size()]
 		crowns.multimesh.set_instance_color(placed, crown_color)
 		_add_shape(bodies, _cylinder_shape(0.2 * size, 3.8 * size), Vector3(spot.x, ground_y + 1.9 * size, spot.y))
-		_add_shape(crown_bodies, _cylinder_shape(0.8 * size, 2.2 * size), Vector3(spot.x, ground_y + 2.5 * size, spot.y))
+		_add_shape(crown_bodies, _cylinder_shape(1.0 * size, 2.2 * size), Vector3(spot.x, ground_y + 2.5 * size, spot.y))
 		placed += 1
 
 

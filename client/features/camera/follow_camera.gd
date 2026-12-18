@@ -2,7 +2,8 @@ class_name FollowCamera
 extends Node3D
 ## Third-person camera that follows a target.
 ##
-## Rotate: hold the right mouse button and drag, use Q/E, or the gamepad's right stick.
+## Rotate: hold the right mouse button and drag, use Q/E, the gamepad's right stick, or swipe
+## on a touchscreen (see TouchControls and add_touch_drag()).
 ## Zoom: mouse wheel. A SpringArm3D pulls the camera closer instead of clipping through
 ## trees and walls: it collides with physics layers 1 ("world") and 2 ("camera_only").
 ## Reads only named input actions (camera_*, zoom_*).
@@ -14,6 +15,8 @@ extends Node3D
 @export var follow_smoothing := 12.0
 ## Radians of rotation per pixel of mouse drag.
 @export var mouse_sensitivity := 0.008
+## Radians of rotation per pixel of touch swipe.
+@export var touch_sensitivity := 0.006
 ## Radians per second when rotating with keys or the right stick.
 @export var turn_speed := 2.2
 @export_range(-89.0, 0.0) var min_pitch_degrees := -65.0
@@ -44,14 +47,22 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null and Input.is_action_pressed("camera_drag"):
-		_yaw -= motion.relative.x * mouse_sensitivity
-		_pitch -= motion.relative.y * mouse_sensitivity
+		rotate_view(motion.relative * mouse_sensitivity)
 	elif event.is_action_pressed("zoom_in"):
-		_distance -= zoom_step
+		_distance = clampf(_distance - zoom_step, min_distance, max_distance)
 	elif event.is_action_pressed("zoom_out"):
-		_distance += zoom_step
-	_pitch = clampf(_pitch, deg_to_rad(min_pitch_degrees), deg_to_rad(max_pitch_degrees))
-	_distance = clampf(_distance, min_distance, max_distance)
+		_distance = clampf(_distance + zoom_step, min_distance, max_distance)
+
+
+## Turns the camera: x = left/right, y = up/down, in radians.
+func rotate_view(amount: Vector2) -> void:
+	_yaw -= amount.x
+	_pitch = clampf(_pitch - amount.y, deg_to_rad(min_pitch_degrees), deg_to_rad(max_pitch_degrees))
+
+
+## Turns the camera by a touch swipe of `relative` screen pixels.
+func add_touch_drag(relative: Vector2) -> void:
+	rotate_view(relative * touch_sensitivity)
 
 
 func _process(delta: float) -> void:
