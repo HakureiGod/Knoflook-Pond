@@ -3,9 +3,10 @@ extends GameAuthority
 ## Online authority: the Colyseus server decides; this forwards intents and turns the server's
 ## state and messages into GameAuthority signals. All SDK details stay in NetworkClient.
 ##
-## Step 3 of Milestone 4: joining a location room, other players, our position and the world
-## clock. Fishing, selling and travel online arrive in the next steps; until then those requests
-## just show a short message.
+## Joining a location room, other players, our position, the world clock, and fishing: the
+## server picks the fish and decides bites, hooks and reel fights; our bag and XP come from it
+## (`progress`). Selling and travel online arrive in the next steps; until then those requests just
+## show a short message.
 
 ## Joined the room (or failed to); the online menu waits for one of these.
 signal joined()
@@ -84,20 +85,21 @@ func request_travel(new_location_id: StringName) -> void:
 		travel_refused.emit(new_location_id, NOT_YET % "Travelling")
 
 
-func request_cast(_spot_id: StringName, _bait_id: StringName) -> void:
-	EventBus.toast_requested.emit(NOT_YET % "Fishing")
+func request_cast(spot_id: StringName, _bait_id: StringName, landing := Vector3.ZERO) -> void:
+	net.send(Protocol.CAST, {"spot": String(spot_id), "x": landing.x, "z": landing.z})
 
 
 func cancel_cast() -> void:
-	pass
+	net.send(Protocol.CANCEL_CAST, {})
 
 
+## The server times the reaction itself; the reported time is not sent.
 func submit_hook(_reaction_ms: int) -> void:
-	pass
+	net.send(Protocol.HOOK, {})
 
 
-func submit_reel(_summary: ReelSummary) -> void:
-	pass
+func submit_reel(summary: ReelSummary) -> void:
+	net.send(Protocol.REEL, {"toggles": Array(summary.toggle_ticks)})
 
 
 func request_sell(_fish_uids: Array[int]) -> void:
@@ -160,3 +162,54 @@ func _on_message(type: String, data: Variant) -> void:
 		Protocol.MOVE_REJECTED:
 			if data is Dictionary:
 				position_corrected.emit(Vector3(float(data.get("x", 0)), float(data.get("y", 0)), float(data.get("z", 0))))
+		Protocol.PROBE:
+			if data is Dictionary:
+				net.send(Protocol.PROBE_REPLY, {"t": data.get("t", 0)})
+		Protocol.CAST_REFUSED:
+			cast_refused.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
+		Protocol.BITE:
+			var bite := BiteInfo.new()
+			if data is Dictionary:
+				bite.reaction_window_ms = int(data.get("window_ms", bite.reaction_window_ms))
+			bite_started.emit(bite)
+		Protocol.BITE_MISSED:
+			bite_missed.emit()
+		Protocol.REEL_STARTED:
+			if data is Dictionary:
+				reel_started.emit(ReelChallenge.from_server(data))
+		Protocol.PROGRESS:
+			if data is Dictionary:
+				_apply_progress(data)
+		Protocol.CATCH_RESULT:
+			if data is Dictionary:
+				_on_catch_result(data)
+		Protocol.CAUGHT:
+			if data is Dictionary:
+				other_player_caught.emit(str(data.get("id", "")), str(data.get("name", "")),
+					StringName(str(data.get("fish_id", ""))), float(data.get("weight_kg", 0)), int(data.get("rarity", 0)))
+
+
+## Our bag, coins and XP as the server has them.
+func _apply_progress(data: Dictionary) -> void:
+	var state := PlayerState.from_dict(data)
+	player.inventory = state.inventory
+	player.money = state.money
+	player.xp = state.xp
+	inventory_changed.emit()
+	wallet_changed.emit(player.money)
+	xp_changed.emit(player.xp)
+
+
+func _on_catch_result(data: Dictionary) -> void:
+	var result := CatchResult.new()
+	result.landed = bool(data.get("landed", false))
+	if result.landed:
+		result.fish_id = StringName(str(data.get("fish_id", "")))
+		result.weight_kg = float(data.get("weight_kg", 0))
+		result.caught_fish = player.inventory.get_fish(int(data.get("uid", 0)))
+		result.released_bag_full = bool(data.get("released_bag_full", false))
+		result.xp_gained = int(data.get("xp_gained", 0))
+		result.new_level = int(data.get("new_level", 0))
+	catch_resolved.emit(result)
+	if result.new_level > 0:
+		EventBus.level_reached.emit(result.new_level)

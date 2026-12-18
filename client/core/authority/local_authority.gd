@@ -64,7 +64,7 @@ func request_travel(new_location_id: StringName) -> void:
 	travel_completed.emit(new_location_id)
 
 
-func request_cast(spot_id: StringName, _bait_id: StringName) -> void:
+func request_cast(spot_id: StringName, _bait_id: StringName, _landing := Vector3.ZERO) -> void:
 	_cast_id += 1
 	_spot_id = spot_id
 	_cast_state = CastState.WAITING

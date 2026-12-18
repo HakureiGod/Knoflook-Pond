@@ -5,6 +5,9 @@ extends Node3D
 ## with their name above it. Others are drawn 0.1 s in the past, between the last two positions
 ## the server sent, so their movement looks smooth.
 ##
+## Others' fishing shows too: their bobber on the water with a line to their hands, a "!" while a
+## fish bites, the name of what they land floating above them, and a message for rare catches.
+##
 ## GameWorld adds this only while online; offline the authority never sends other players.
 
 const SEND_INTERVAL := 0.1
@@ -14,6 +17,15 @@ const INTERPOLATION_DELAY := 0.1
 ## Snapshots kept per player.
 const MAX_SNAPSHOTS := 8
 ## One colour per palette index sent by the server (COLOR_COUNT there).
+## PlayerSchema.fishing values (server/src/systems/fishing.ts FishingState).
+const FISHING_NONE := 0
+const FISHING_BITING := 2
+## Rare and legendary catches by others get a message for everyone.
+const ANNOUNCE_FROM_RARITY := FishDef.Rarity.RARE
+## Height of the water surface, and where the line leaves the hands.
+const WATER_Y := 0.04
+const HAND_OFFSET := Vector3(0.3, 1.3, -0.4)
+const CATCH_LABEL_SECONDS := 2.5
 const PALETTE: Array[Color] = [
 	Color("e07a5f"), Color("81b29a"), Color("f2cc8f"), Color("6d9dc5"),
 	Color("b388eb"), Color("f28fad"), Color("9bc53d"), Color("e9c46a"),
@@ -34,6 +46,7 @@ func setup(player: Player) -> void:
 	authority.other_player_changed.connect(_on_changed)
 	authority.other_player_removed.connect(_on_removed)
 	authority.position_corrected.connect(_on_position_corrected)
+	authority.other_player_caught.connect(_on_caught)
 	var already_here := authority.other_players()
 	for id: String in already_here:
 		_on_added(id, already_here[id])
@@ -83,12 +96,40 @@ func _on_added(id: String, data: Dictionary) -> void:
 	label.text = str(data.get("name", "?"))
 	label.font_size = 40
 	label.outline_size = 10
-	label.pixel_size = 0.0045
+	_keep_readable(label)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.position = Vector3(0, 1.95, 0)
 	node.add_child(label)
-	var entry := {"node": node, "visual": visual, "snapshots": []}
+	var bobber := Node3D.new()
+	bobber.name = "Bobber"
+	add_child(bobber)
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.13
+	sphere.height = 0.26
+	sphere.radial_segments = 8
+	sphere.rings = 4
+	_add_mesh(bobber, sphere, Color("e8473c"), Vector3.ZERO)
+	var alert := Label3D.new()
+	alert.text = "!"
+	alert.font_size = 64
+	alert.outline_size = 12
+	alert.modulate = Color("ffd166")
+	_keep_readable(alert)
+	alert.position = Vector3(0, 0.6, 0)
+	bobber.add_child(alert)
+	var line := MeshInstance3D.new()
+	var line_mesh := CylinderMesh.new()
+	line_mesh.top_radius = 0.006
+	line_mesh.bottom_radius = 0.006
+	line_mesh.height = 1.0
+	line_mesh.radial_segments = 3
+	line_mesh.rings = 1
+	line.mesh = line_mesh
+	line.material_override = LowPoly.solid_material(Color("f2ede0"))
+	add_child(line)
+	var entry := {"node": node, "visual": visual, "snapshots": [], "bobber": bobber, "alert": alert,
+		"line": line, "fishing": FISHING_NONE, "bobber_position": Vector3.ZERO, "time": 0.0}
 	_others[id] = entry
 	_add_snapshot(entry, data)
 	_place(entry, _now())
@@ -101,8 +142,33 @@ func _on_changed(id: String, data: Dictionary) -> void:
 
 func _on_removed(id: String) -> void:
 	if _others.has(id):
-		(_others[id].node as Node3D).queue_free()
+		var entry: Dictionary = _others[id]
+		for key: String in ["node", "bobber", "line"]:
+			(entry[key] as Node3D).queue_free()
 		_others.erase(id)
+
+
+## Someone landed a fish: its name floats above them; rare ones are announced.
+func _on_caught(id: String, player_name: String, fish_id: StringName, weight_kg: float, rarity: int) -> void:
+	var fish_def := ContentDB.fish(fish_id)
+	var fish_name := fish_def.display_name if fish_def != null else String(fish_id)
+	if _others.has(id):
+		var label := Label3D.new()
+		label.text = "+%s" % fish_name
+		label.font_size = 36
+		label.outline_size = 10
+		_keep_readable(label)
+		label.modulate = CatchCard.RARITY_COLORS[clampi(rarity, 0, CatchCard.RARITY_COLORS.size() - 1)]
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.no_depth_test = true
+		label.position = Vector3(0, 2.3, 0)
+		(_others[id].node as Node3D).add_child(label)
+		var tween := label.create_tween()
+		tween.tween_property(label, "position:y", 2.9, CATCH_LABEL_SECONDS)
+		tween.parallel().tween_property(label, "modulate:a", 0.0, CATCH_LABEL_SECONDS).set_ease(Tween.EASE_IN)
+		tween.tween_callback(label.queue_free)
+		if rarity >= ANNOUNCE_FROM_RARITY:
+			EventBus.toast_requested.emit("%s caught a %s (%.2f kg)!" % [player_name, fish_name, weight_kg])
 
 
 func _on_position_corrected(position: Vector3) -> void:
@@ -113,6 +179,8 @@ func _on_position_corrected(position: Vector3) -> void:
 
 
 func _add_snapshot(entry: Dictionary, data: Dictionary) -> void:
+	entry.fishing = int(data.get("fishing", FISHING_NONE))
+	entry.bobber_position = Vector3(float(data.get("bobberX", 0)), WATER_Y, float(data.get("bobberZ", 0)))
 	var position := Vector3(float(data.get("x", 0)), float(data.get("y", 0)), float(data.get("z", 0)))
 	var snapshots: Array = entry.snapshots
 	snapshots.append([_now(), position, float(data.get("yaw", 0))])
@@ -122,6 +190,34 @@ func _add_snapshot(entry: Dictionary, data: Dictionary) -> void:
 
 ## Puts a remote player where they were at `time`, between the two snapshots around it.
 func _place(entry: Dictionary, time: float) -> void:
+	_place_body(entry, time)
+	_place_fishing(entry)
+
+
+## The bobber bobs (and jerks while a fish bites), and the line runs from their hands to it.
+func _place_fishing(entry: Dictionary) -> void:
+	var bobber: Node3D = entry.bobber
+	var line: MeshInstance3D = entry.line
+	var fishing: int = entry.fishing
+	bobber.visible = fishing != FISHING_NONE
+	line.visible = bobber.visible
+	if not bobber.visible:
+		return
+	entry.time = float(entry.time) + get_process_delta_time()
+	var t: float = entry.time
+	var biting := fishing == FISHING_BITING
+	(entry.alert as Label3D).visible = biting
+	var bob := sin(t * 2.5) * 0.02 if not biting else -0.06 + sin(t * 18.0) * 0.04
+	bobber.position = (entry.bobber_position as Vector3) + Vector3(0, bob, 0)
+	var visual: Node3D = entry.visual
+	var hand := (entry.node as Node3D).position + HAND_OFFSET.rotated(Vector3.UP, visual.rotation.y)
+	var span := bobber.position - hand
+	line.position = hand + span / 2.0
+	line.scale = Vector3(1, maxf(span.length(), 0.01), 1)
+	line.basis = Basis(Quaternion(Vector3.UP, span.normalized())).scaled(line.scale) if span.length() > 0.01 else Basis()
+
+
+func _place_body(entry: Dictionary, time: float) -> void:
 	var snapshots: Array = entry.snapshots
 	if snapshots.is_empty():
 		return
@@ -142,6 +238,15 @@ func _place(entry: Dictionary, time: float) -> void:
 			return
 	node.position = snapshots[0][1]
 	visual.rotation.y = snapshots[0][2]
+
+
+## Same size on screen at any distance (the world renders at low resolution, where small text
+## far away would vanish), always facing the camera and drawn over the scenery.
+func _keep_readable(label: Label3D) -> void:
+	label.fixed_size = true
+	label.pixel_size = 0.0011
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
 
 
 func _capsule() -> CapsuleMesh:

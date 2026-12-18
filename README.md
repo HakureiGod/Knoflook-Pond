@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.20-alpha**, Milestone 4 (multiplayer) in progress.
+Status: **0.0.21-alpha**, Milestone 4 (multiplayer) in progress.
 
 ## What's in this repository
 
@@ -61,7 +61,8 @@ The server also reads each location's layout (fishing spots, stalls, signposts a
    tick **Enable Multiple Instances** and set the count to 2, then press F5 again. In the second
    window tick **New test guest** before joining (each window needs its own guest key).
 
-Online fishing, selling and travel arrive in the next steps of Milestone 4.
+Fishing online works (the server decides every catch); your online bag and XP last until you
+leave for now. Saving them, selling and travel online arrive in the next steps of Milestone 4.
 
 ## Development shortcuts
 

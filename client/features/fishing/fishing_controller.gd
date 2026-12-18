@@ -52,6 +52,7 @@ var input_blocked := false
 var _player: Player
 var _spot: FishingSpot
 var _cast_spot_id: StringName
+var _landing_position := Vector3.ZERO
 var _charge := 0.0
 var _rod: Node3D
 var _rod_tip: Marker3D
@@ -77,6 +78,7 @@ func setup(player: Player) -> void:
 	authority.bite_started.connect(_on_bite_started)
 	authority.bite_missed.connect(_on_bite_missed)
 	authority.reel_started.connect(_on_reel_started)
+	authority.cast_refused.connect(_on_cast_refused)
 	authority.catch_resolved.connect(_on_catch_resolved)
 
 
@@ -155,6 +157,7 @@ func _throw() -> void:
 	_bobber = Bobber.new()
 	_player.get_parent().add_child(_bobber)
 	_bobber.throw(_rod_tip.global_position, landing.position, FLIGHT_TIME, ARC_HEIGHT)
+	_landing_position = landing.position
 	_bobber.landed.connect(_on_bobber_landed.bind(landing.in_water as bool), CONNECT_ONE_SHOT)
 
 
@@ -165,7 +168,7 @@ func _on_bobber_landed(in_water: bool) -> void:
 		state = State.WAITING
 		_set_prompt("Waiting for a bite... (%s to reel in)" % _cast_control_name())
 		cast_landed.emit(_cast_spot_id)
-		GameSession.authority.request_cast(_cast_spot_id, &"worm")
+		GameSession.authority.request_cast(_cast_spot_id, &"worm", _landing_position)
 	else:
 		EventBus.toast_requested.emit("Landed on the shore")
 		await get_tree().create_timer(SHORE_PAUSE).timeout
@@ -189,6 +192,14 @@ func _on_bite_missed() -> void:
 	_bobber.end_bite()
 	_set_prompt("Waiting for a bite... (%s to reel in)" % _cast_control_name())
 	EventBus.toast_requested.emit("It got away!")
+
+
+## Online: the server didn't accept the cast; show why and pull the bobber back.
+func _on_cast_refused(reason: String) -> void:
+	if state != State.WAITING:
+		return
+	EventBus.toast_requested.emit(reason)
+	reel_in()
 
 
 func _on_reel_started(challenge: ReelChallenge) -> void:

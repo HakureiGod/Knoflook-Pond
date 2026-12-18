@@ -13,6 +13,9 @@ class PlayerSchema extends Colyseus.Schema:
 			Colyseus.Schema.Field.new("z", Colyseus.Schema.NUMBER),
 			Colyseus.Schema.Field.new("yaw", Colyseus.Schema.NUMBER),
 			Colyseus.Schema.Field.new("color", Colyseus.Schema.UINT8),
+			Colyseus.Schema.Field.new("fishing", Colyseus.Schema.UINT8),
+			Colyseus.Schema.Field.new("bobberX", Colyseus.Schema.NUMBER),
+			Colyseus.Schema.Field.new("bobberZ", Colyseus.Schema.NUMBER),
 		]
 
 

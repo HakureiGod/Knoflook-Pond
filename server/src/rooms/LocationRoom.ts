@@ -1,6 +1,7 @@
 // One fishing location shared by up to 50 players: who is here, where they stand, and the time
 // of day. Joining checks the game version, the player's name and their guest key; moving checks
-// speed and the location's edges. Fishing, selling and travel join this room in later steps.
+// speed and the location's edges. Fishing runs in FishingSystem (systems/fishing.ts); selling and
+// travel join this room in later steps.
 
 import { createHash } from "node:crypto";
 import { Room, ServerError, type Client } from "colyseus";
@@ -10,6 +11,8 @@ import { checkName } from "../players/names.js";
 import { timeOfDay } from "../systems/worldClock.js";
 import { content } from "../content/shared.js";
 import { isInBounds, type Layout } from "../content/layouts.js";
+import { FishingSystem, type FishingHost } from "../systems/fishing.js";
+import { PlayerProgress } from "../players/progress.js";
 
 /** The game's running speed (client/features/player/player.gd RUN_SPEED), in m/s. */
 export const RUN_SPEED = 6.5;
@@ -18,6 +21,10 @@ const SPEED_LEEWAY = 1.5;
 const DISTANCE_LEEWAY = 0.75;
 const MIN_Y = -5;
 const MAX_Y = 30;
+/** How often the server measures each player's round trip. */
+const PROBE_INTERVAL_MS = 3000;
+/** Round trip assumed until the first measurement. */
+const DEFAULT_ROUND_TRIP_MS = 150;
 /** Number of player colours in the game's palette (client/features/multiplayer/remote_players.gd). */
 export const COLOR_COUNT = 8;
 
@@ -26,6 +33,9 @@ const onlineGuests = new Set<string>();
 
 interface Seat {
   guestId: string;
+  progress: PlayerProgress;
+  roundTripMs: number;
+  measured: boolean;
   lastX: number;
   lastY: number;
   lastZ: number;
@@ -51,6 +61,7 @@ export class LocationRoom extends Room {
 
   locationId = "";
   layout!: Layout;
+  fishing!: FishingSystem;
   private seats = new Map<string, Seat>();
 
   messages = {
@@ -59,6 +70,21 @@ export class LocationRoom extends Room {
     },
     [Msg.ping]: (client: Client, data: { t?: unknown }) => {
       client.send(Msg.pong, { t: typeof data?.t === "number" ? data.t : 0 });
+    },
+    [Msg.probeReply]: (client: Client, data: { t?: unknown }) => {
+      this.handleProbeReply(client.sessionId, data);
+    },
+    [Msg.cast]: (client: Client, data: { spot?: unknown; x?: unknown; z?: unknown }) => {
+      this.fishing.cast(client.sessionId, data);
+    },
+    [Msg.cancelCast]: (client: Client) => {
+      this.fishing.cancel(client.sessionId);
+    },
+    [Msg.hook]: (client: Client) => {
+      this.fishing.hook(client.sessionId);
+    },
+    [Msg.reel]: (client: Client, data: { toggles?: unknown }) => {
+      this.fishing.reel(client.sessionId, data);
     },
   };
 
@@ -71,6 +97,49 @@ export class LocationRoom extends Room {
     this.clock.setInterval(() => {
       this.state.timeOfDay = timeOfDay();
     }, 1000);
+    this.clock.setInterval(() => {
+      for (const client of this.clients) client.send(Msg.probe, { t: Date.now() });
+    }, PROBE_INTERVAL_MS);
+    this.fishing = new FishingSystem(this.fishingHost());
+  }
+
+  /** What the fishing system needs from the room. */
+  fishingHost(): FishingHost {
+    return {
+      content,
+      layout: this.layout,
+      locationId: this.locationId,
+      now: () => Date.now(),
+      setTimeout: (callback, ms) => this.clock.setTimeout(callback, ms),
+      timeOfDay: () => timeOfDay(),
+      rand: Math.random,
+      positionOf: (id) => {
+        const seat = this.seats.get(id);
+        return seat ? { x: seat.lastX, z: seat.lastZ } : undefined;
+      },
+      progressOf: (id) => this.seats.get(id)?.progress,
+      roundTripOf: (id) => this.seats.get(id)?.roundTripMs ?? DEFAULT_ROUND_TRIP_MS,
+      send: (id, type, data) => this.clients.getById(id)?.send(type, data),
+      broadcast: (type, data) => this.broadcast(type, data),
+      showFishing: (id, state, bobberX, bobberZ) => {
+        const player = this.state.players.get(id);
+        if (!player) return;
+        player.fishing = state;
+        player.bobberX = bobberX;
+        player.bobberZ = bobberZ;
+      },
+      nameOf: (id) => this.state.players.get(id)?.name ?? "Someone",
+    };
+  }
+
+  /** A reply to our probe: how long the round trip took (smoothed over a few probes). */
+  handleProbeReply(sessionId: string, data: { t?: unknown }, now = Date.now()): void {
+    const seat = this.seats.get(sessionId);
+    if (!seat || typeof data?.t !== "number") return;
+    const sample = now - data.t;
+    if (sample < 0 || sample > 5000) return; // not one of ours
+    seat.roundTripMs = seat.measured ? seat.roundTripMs * 0.7 + sample * 0.3 : sample;
+    seat.measured = true;
   }
 
   onJoin(client: Client, options: JoinOptions) {
@@ -90,11 +159,16 @@ export class LocationRoom extends Room {
     [player.x, player.y, player.z] = this.layout.spawn;
     player.color = parseInt(guestId.slice(0, 2), 16) % COLOR_COUNT;
     this.state.players.set(client.sessionId, player);
-    this.seats.set(client.sessionId, { guestId, lastX: player.x, lastY: player.y, lastZ: player.z, lastMoveAt: Date.now() });
+    this.seats.set(client.sessionId, {
+      guestId, progress: new PlayerProgress(content.settings.bagCapacity), roundTripMs: DEFAULT_ROUND_TRIP_MS, measured: false,
+      lastX: player.x, lastY: player.y, lastZ: player.z, lastMoveAt: Date.now(),
+    });
+    client.send(Msg.progress, this.seats.get(client.sessionId)!.progress.toMessage());
     console.log(`${player.name} joined ${this.locationId} (${this.state.players.size} here)`);
   }
 
   onLeave(client: Client) {
+    this.fishing?.cancel(client.sessionId);
     const seat = this.seats.get(client.sessionId);
     if (seat) onlineGuests.delete(seat.guestId);
     this.seats.delete(client.sessionId);

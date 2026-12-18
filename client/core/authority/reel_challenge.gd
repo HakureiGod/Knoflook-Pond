@@ -39,6 +39,19 @@ static func from_dict(data: Dictionary, label: String, errors: PackedStringArray
 	return challenge
 
 
+## A challenge as the server sends it in `reel_started` (field names as in server/src/rules/reelSim.ts).
+static func from_server(data: Dictionary) -> ReelChallenge:
+	var challenge := ReelChallenge.new()
+	challenge.seed = maxi(int(data.get("seed", 1)), 1)
+	challenge.zone_size = float(data.get("zoneSize", challenge.zone_size))
+	challenge.fish_speed = float(data.get("fishSpeed", challenge.fish_speed))
+	challenge.retarget_min_ticks = int(data.get("retargetMinTicks", challenge.retarget_min_ticks))
+	challenge.retarget_max_ticks = int(data.get("retargetMaxTicks", challenge.retarget_max_ticks))
+	challenge.fill_per_second = float(data.get("fillPerSecond", challenge.fill_per_second))
+	challenge.drain_per_second = float(data.get("drainPerSecond", challenge.drain_per_second))
+	return challenge
+
+
 ## A copy of this difficulty with its own seed (0 is not allowed and becomes 1).
 func with_seed(new_seed: int) -> ReelChallenge:
 	var copy := ReelChallenge.new()

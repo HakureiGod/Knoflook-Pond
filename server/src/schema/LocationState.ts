@@ -13,6 +13,11 @@ export class PlayerSchema extends Schema {
   @type("number") yaw = 0;
   /** Index into the game's palette of player colours. */
   @type("uint8") color = 0;
+  /** 0 not fishing, 1 bobber out, 2 a fish is biting, 3 reeling one in (FishingState). */
+  @type("uint8") fishing = 0;
+  /** Where the bobber is, while fishing. */
+  @type("number") bobberX = 0;
+  @type("number") bobberZ = 0;
 }
 
 export class LocationState extends Schema {

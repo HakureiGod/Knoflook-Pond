@@ -4,7 +4,7 @@ Every message between the game and the server, one row each. Names live in
 `client/core/net/protocol.gd` and `server/src/protocol.ts`; the room state layout in
 `client/core/net/location_schema.gd` and `server/src/schema/LocationState.ts`.
 
-Protocol version: **1**. Bump it on both sides when a message or the state changes in a way an
+Protocol version: **2** (2: fishing added). Bump it on both sides when a message or the state changes in a way an
 older game can't handle; the server then refuses older games with "please update".
 
 ## Joining
@@ -28,6 +28,8 @@ share a room (up to 50 players).
 | `players.*.x`, `y`, `z` | number | Position (feet), metres |
 | `players.*.yaw` | number | Facing, radians (the player visual's `rotation.y`) |
 | `players.*.color` | uint8 | Index into the game's player colour palette (0 to 7) |
+| `players.*.fishing` | uint8 | 0 not fishing, 1 bobber out, 2 a fish is biting, 3 reeling in |
+| `players.*.bobberX`, `bobberZ` | number | Where their bobber is, while fishing |
 | `timeOfDay` | number | Hours since midnight, from the server's world clock (updated every second) |
 
 ## Messages
@@ -38,5 +40,27 @@ share a room (up to 50 players).
 | `move_rejected` | server → game | `{x, y, z}` | The last accepted position; the game puts the player back there. |
 | `ping` | game → server | `{t}` | Every 2 seconds, `t` = the game's clock in ms. |
 | `pong` | server → game | `{t}` | The same `t`, so the game can show the round trip. |
+
+| `probe` | server → game | `{t}` | Every 3 seconds; the game answers at once so the server knows the round trip. |
+| `probe_reply` | game → server | `{t}` | The same `t`. |
+
+### Fishing
+
+The server keeps the secrets (which fish, how heavy, when it bites) and decides every step.
+The player's bag and XP online live on the server; `progress` tells the game what they are.
+
+| Message | Direction | Data | What happens |
+| --- | --- | --- | --- |
+| `cast` | game → server | `{spot, x, z}` | Bobber landed at (x, z). Refused unless the player stands in fishing spot `spot`, (x, z) is water on the layout's water map, and it is within 12 m (11 m cast plus leeway). |
+| `cast_refused` | server → game | `{reason}` | The game shows the reason and reels in. |
+| `bite` | server → game | `{window_ms}` | A fish bites now. |
+| `hook` | game → server | `{}` | In time if it arrives within `window_ms` + the player's round trip + 100 ms (the allowance is capped at 600 ms). Too late counts as a miss. |
+| `bite_missed` | server → game | `{}` | The fish got away; another will bite on the same cast. |
+| `reel_started` | server → game | `{seed, zoneSize, fishSpeed, retargetMinTicks, retargetMaxTicks, fillPerSecond, drainPerSecond}` | The reel fight starts with this challenge (`ReelSim`). |
+| `reel` | game → server | `{toggles}` | Ticks where the reel button changed. Replayed with `ReelSim`; lost if the fight would have ended faster than real time allows (400 ms leeway) or the presses are invalid. No answer within 65 s also loses. |
+| `progress` | server → game | `{money, xp, inventory: {capacity, next_uid, fish: [{uid, fish_id, weight_kg, caught_at}]}}` | The player's bag, coins and XP, in the layout of the game's `PlayerState`. Sent on joining and before every `catch_result`. |
+| `catch_result` | server → game | `{landed, fish_id, weight_kg, uid, released_bag_full, xp_gained, new_level}` | How the fight ended (`landed: false` has no other fields). |
+| `cancel_cast` | game → server | `{}` | Stops fishing (reeling in early). |
+| `caught` | server → everyone | `{id, name, fish_id, weight_kg, rarity}` | Someone landed a fish; others show it above them, and announce rare and legendary ones. |
 
 The server disconnects a game that sends more than 40 messages per second.

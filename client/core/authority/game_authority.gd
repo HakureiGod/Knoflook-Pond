@@ -29,6 +29,10 @@ signal travel_refused(location_id: StringName, reason: String)
 signal other_player_added(id: String, data: Dictionary)
 signal other_player_changed(id: String, data: Dictionary)
 signal other_player_removed(id: String)
+## Online only: someone in the room landed a fish (also sent for our own catches).
+signal other_player_caught(id: String, player_name: String, fish_id: StringName, weight_kg: float, rarity: int)
+## Online only: the server refused a cast (not at a fishing spot, not on water, too far...).
+signal cast_refused(reason: String)
 ## Online only: the server refused our last position and put us back here.
 signal position_corrected(position: Vector3)
 ## Fish were sold: how many, and how many coins they brought in.
@@ -70,7 +74,8 @@ func report_position(_position: Vector3, _yaw: float) -> void:
 
 
 ## Start fishing at a spot with a bait.
-func request_cast(_spot_id: StringName, _bait_id: StringName) -> void:
+## `landing` is where the bobber came down (the server checks it is water and within reach).
+func request_cast(_spot_id: StringName, _bait_id: StringName, _landing := Vector3.ZERO) -> void:
 	_not_implemented("request_cast")
 
 
