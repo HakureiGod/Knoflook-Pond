@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.19-alpha**, Milestone 4 (multiplayer) in progress.
+Status: **0.0.20-alpha**, Milestone 4 (multiplayer) in progress.
 
 ## What's in this repository
 
@@ -52,6 +52,16 @@ folder: `godot --headless --path . -s res://tests/tools/export_rule_vectors.gd`.
 The server also reads each location's layout (fishing spots, stalls, signposts and a water map) from
 `client/data/layouts/`. After changing a location, rebuild them from the `client` folder:
 `godot --headless --path . -s res://tests/tools/export_layouts.gd` (a test reminds you if you forget).
+
+## Playing online (testing on one PC)
+
+1. Start the server: double-click `server/start_server.bat` (leave the window open).
+2. In Godot, press F5, choose **Play online**, type a name and press **Join**.
+3. For a second player on the same PC: in Godot open **Debug > Customize Run Instances...**,
+   tick **Enable Multiple Instances** and set the count to 2, then press F5 again. In the second
+   window tick **New test guest** before joining (each window needs its own guest key).
+
+Online fishing, selling and travel arrive in the next steps of Milestone 4.
 
 ## Development shortcuts
 

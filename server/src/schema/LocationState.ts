@@ -1,0 +1,22 @@
+// The state every player in a location room sees. The game has a copy of this layout in
+// client/core/net/location_schema.gd: field names, types and order must match exactly.
+
+import { MapSchema, Schema, type } from "@colyseus/schema";
+
+/** One player as everyone sees them. */
+export class PlayerSchema extends Schema {
+  @type("string") name = "";
+  @type("number") x = 0;
+  @type("number") y = 0;
+  @type("number") z = 0;
+  /** Facing, in radians (Godot's rotation.y of the player's visual). */
+  @type("number") yaw = 0;
+  /** Index into the game's palette of player colours. */
+  @type("uint8") color = 0;
+}
+
+export class LocationState extends Schema {
+  @type({ map: PlayerSchema }) players = new MapSchema<PlayerSchema>();
+  /** Hours since midnight, from the server's world clock. */
+  @type("number") timeOfDay = 9;
+}

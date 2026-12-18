@@ -1,0 +1,24 @@
+class_name LocationSchema
+extends RefCounted
+## The game's copy of the location room's state layout (server/src/schema/LocationState.ts).
+## Field names, types and order must match the server exactly.
+
+
+class PlayerSchema extends Colyseus.Schema:
+	static func definition() -> Array:
+		return [
+			Colyseus.Schema.Field.new("name", Colyseus.Schema.STRING),
+			Colyseus.Schema.Field.new("x", Colyseus.Schema.NUMBER),
+			Colyseus.Schema.Field.new("y", Colyseus.Schema.NUMBER),
+			Colyseus.Schema.Field.new("z", Colyseus.Schema.NUMBER),
+			Colyseus.Schema.Field.new("yaw", Colyseus.Schema.NUMBER),
+			Colyseus.Schema.Field.new("color", Colyseus.Schema.UINT8),
+		]
+
+
+class RoomState extends Colyseus.Schema:
+	static func definition() -> Array:
+		return [
+			Colyseus.Schema.Field.new("players", Colyseus.Schema.MAP, PlayerSchema),
+			Colyseus.Schema.Field.new("timeOfDay", Colyseus.Schema.NUMBER),
+		]

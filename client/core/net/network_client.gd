@@ -34,6 +34,8 @@ signal entity_changed(collection: StringName, key: String, data: Dictionary)
 signal entity_removed(collection: StringName, key: String)
 ## A message the server sent to this client only.
 signal message_received(type: String, data: Variant)
+## A top-level field of the room state (not a watched collection) changed, e.g. the time of day.
+signal room_field_changed(field: StringName, value: Variant)
 
 enum State { IDLE, JOINING, CONNECTED, DROPPED }
 
@@ -43,6 +45,8 @@ var _room: Colyseus.Room
 var _watched_collections: Array[StringName] = []
 ## Last reported contents per watched collection: collection -> {key -> Dictionary}
 var _known: Dictionary[StringName, Dictionary] = {}
+## Last reported top-level fields that are not watched collections.
+var _known_fields: Dictionary = {}
 var _session_id := ""
 
 
@@ -82,6 +86,7 @@ func leave() -> void:
 	_state = State.IDLE
 	_room = null
 	_known.clear()
+	_known_fields.clear()
 	_session_id = ""
 
 
@@ -120,6 +125,13 @@ func _on_state_changed() -> void:
 			if not current.has(key):
 				entity_removed.emit(collection, str(key))
 		_known[collection] = current
+	for field: Variant in snapshot:
+		if StringName(field) in _watched_collections:
+			continue
+		var value: Variant = snapshot[field]
+		if not _known_fields.has(field) or _known_fields[field] != value:
+			_known_fields[field] = value
+			room_field_changed.emit(StringName(field), value)
 
 
 func _on_message(type: Variant, data: Variant) -> void:
@@ -147,6 +159,7 @@ func _on_reconnected() -> void:
 func _on_left(code: int, reason: String) -> void:
 	_state = State.IDLE
 	_known.clear()
+	_known_fields.clear()
 	_session_id = ""
 	disconnected.emit("%s (code %d)" % [reason, code])
 

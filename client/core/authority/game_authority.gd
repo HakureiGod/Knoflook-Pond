@@ -25,6 +25,12 @@ signal xp_changed(total_xp: int)
 signal travel_completed(location_id: StringName)
 ## A travel request was refused, with a reason to show the player.
 signal travel_refused(location_id: StringName, reason: String)
+## Online only: another player appeared, moved or left. `data` has name, x, y, z, yaw, color.
+signal other_player_added(id: String, data: Dictionary)
+signal other_player_changed(id: String, data: Dictionary)
+signal other_player_removed(id: String)
+## Online only: the server refused our last position and put us back here.
+signal position_corrected(position: Vector3)
 ## Fish were sold: how many, and how many coins they brought in.
 signal fish_sold(count: int, coins: int)
 
@@ -34,6 +40,33 @@ var clock := WorldClock.new()
 var player := PlayerState.new()
 ## The location the player is in (set by request_travel).
 var location_id: StringName = &""
+
+
+## True when outcomes are decided by a server (NetworkAuthority).
+func is_online() -> bool:
+	return false
+
+
+## A short status for the top bar while online, e.g. "Online · 2 here · 35 ms" ("" offline).
+func online_status() -> String:
+	return ""
+
+
+## Online only: everyone else in the room right now, id -> data (as in other_player_added).
+## Lets a scene that loads after joining catch up on players who were already there.
+func other_players() -> Dictionary:
+	return {}
+
+
+## Called every frame by GameSession (for pings and other timed work).
+func tick(_delta: float) -> void:
+	pass
+
+
+## Where the local player stands and faces now. Online, this is sent to the server; offline it is
+## ignored.
+func report_position(_position: Vector3, _yaw: float) -> void:
+	pass
 
 
 ## Start fishing at a spot with a bait.

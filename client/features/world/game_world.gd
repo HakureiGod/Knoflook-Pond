@@ -44,6 +44,9 @@ var catch_card: CatchCard
 var bag_screen: BagScreen
 var sell_screen: SellScreen
 var interaction: InteractionController
+var presence: OnlinePresence
+var _status_timer := 0.0
+var _location_name := ""
 var _fishing_prompt := ""
 var _interaction_prompt := ""
 var _day_night: DayNightCycle
@@ -53,7 +56,7 @@ var _fade_tween: Tween
 
 
 func _ready() -> void:
-	_back_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(BOOT_SCENE))
+	_back_button.pressed.connect(_back_to_menu)
 	EventBus.toast_requested.connect(_show_message)
 	clock = GameSession.authority.clock
 	var authority := GameSession.authority
@@ -100,6 +103,9 @@ func _ready() -> void:
 	_fade.visible = false
 	add_child(_fade)
 
+	var online := authority as NetworkAuthority
+	if online != null:
+		online.left.connect(_on_connection_lost)
 	authority.travel_completed.connect(_on_travel_completed)
 	authority.travel_refused.connect(_on_travel_refused)
 	# Start where the player was last (saved), or at the first location.
@@ -114,6 +120,11 @@ func _process(delta: float) -> void:
 	if _day_night != null:
 		_day_night.time_of_day = clock.time_of_day
 	_clock_label.text = clock.formatted()
+	_status_timer -= delta
+	if _status_timer <= 0.0:
+		_status_timer = 0.5
+		var status := GameSession.authority.online_status()
+		_location_label.text = _location_name if status.is_empty() else "%s · %s" % [_location_name, status]
 
 
 ## Builds a location and everything that lives in it (player, camera, fishing, interaction).
@@ -127,7 +138,9 @@ func load_location(id: StringName) -> void:
 	location_id = id
 	_location = (load(location_def.scene_path) as PackedScene).instantiate()
 	_pixels.add_world(_location)
-	_location_label.text = location_def.display_name
+	_location_name = location_def.display_name
+	_location_label.text = _location_name
+	_status_timer = 0.0
 	_day_night = _location.get_node_or_null("DayNightCycle") as DayNightCycle
 	if _day_night != null:
 		_day_night.time_of_day = clock.time_of_day
@@ -135,6 +148,10 @@ func load_location(id: StringName) -> void:
 	var spawn := _location.get_node_or_null("SpawnPoint") as Node3D
 	player = PLAYER_SCENE.instantiate()
 	player.position = spawn.global_position if spawn != null else Vector3.ZERO
+	if GameSession.authority.is_online():
+		# Online, step a little to the side so players arriving together don't stand inside each other
+		# (well within the server's movement check).
+		player.position += Vector3(randf_range(-0.8, 0.8), 0.0, randf_range(-0.4, 0.4))
 	_location.add_child(player)
 
 	camera = CAMERA_SCENE.instantiate()
@@ -166,6 +183,11 @@ func load_location(id: StringName) -> void:
 	interaction.prompt_changed.connect(func(text: String) -> void:
 		_interaction_prompt = text
 		_update_prompt())
+	if GameSession.authority.is_online():
+		presence = OnlinePresence.new()
+		presence.name = "OnlinePresence"
+		_location.add_child(presence)
+		presence.setup(player)
 	for node: Node in get_tree().get_nodes_in_group(MarketStall.GROUP):
 		if _location.is_ancestor_of(node):
 			(node as MarketStall).interaction.interacted.connect(sell_screen.open)
@@ -193,7 +215,21 @@ func _unload_location() -> void:
 	camera = null
 	fishing = null
 	interaction = null
+	presence = null
 	_day_night = null
+
+
+func _back_to_menu() -> void:
+	GameSession.go_offline()
+	get_tree().change_scene_to_file(BOOT_SCENE)
+
+
+## The server connection was lost: say so and go back to the menu.
+func _on_connection_lost(_reason: String) -> void:
+	EventBus.toast_requested.emit("Lost the connection to the server.")
+	await get_tree().create_timer(2.0).timeout
+	if is_inside_tree():
+		_back_to_menu()
 
 
 ## A signpost was used. In development builds, holding Shift skips the level check.
