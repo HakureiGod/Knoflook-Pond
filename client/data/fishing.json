@@ -6,6 +6,12 @@
   "reaction_window_ms": 1000,
   "bag_capacity": 20,
   "sell_price": { "min_weight_factor": 0.75, "max_weight_factor": 1.25 },
+  "xp": {
+    "per_rarity": { "common": 10, "uncommon": 25, "rare": 60, "legendary": 150 },
+    "size_bonus": 0.5
+  },
+  "_levels_note": "XP from level N to N+1 = base_xp + step_xp * (N - 1).",
+  "levels": { "base_xp": 60, "step_xp": 30, "max_level": 50 },
   "condition_hours": {
     "dawn": { "from": 5.0, "to": 7.5 },
     "dusk": { "from": 18.0, "to": 20.5 },

@@ -7,7 +7,8 @@ extends GameAuthority
 ## minigame (reel_started, with a difficulty for the fish's rarity and a random seed); otherwise
 ## the fish swims off (bite_missed) and another one comes later. When the minigame ends, the
 ## recorded presses are replayed with ReelSim to decide landed or lost (catch_resolved).
-## Landed fish go into player.inventory; request_sell turns them into money (EconomyRules).
+## Landed fish go into player.inventory and earn XP (ProgressionRules); request_sell turns them
+## into money (EconomyRules).
 ## Buying arrives later in Milestone 3.
 
 enum CastState { NONE, WAITING, BITING, REELING }
@@ -101,11 +102,25 @@ func _resolve(landed: bool) -> void:
 		result.weight_kg = _weight
 		result.caught_fish = player.inventory.add(_fish.id, _weight, int(Time.get_unix_time_from_system()))
 		result.released_bag_full = result.caught_fish == null
-	result.xp_gained = 0  # XP arrives with progression in Milestone 3
+		_award_xp(result)
 	cancel_cast()
 	catch_resolved.emit(result)
 	if result.caught_fish != null:
 		inventory_changed.emit()
+	if result.xp_gained > 0:
+		xp_changed.emit(player.xp)
+	if result.new_level > 0:
+		EventBus.level_reached.emit(result.new_level)
+
+
+## Adds the XP for a landed fish (also when the bag was full: it was still caught).
+func _award_xp(result: CatchResult) -> void:
+	var settings := ContentDB.fishing_settings()
+	var level_before := ProgressionRules.level_for(player.xp, settings)
+	result.xp_gained = ProgressionRules.catch_xp(_fish, _weight, settings)
+	player.xp += result.xp_gained
+	var level_after := ProgressionRules.level_for(player.xp, settings)
+	result.new_level = level_after if level_after > level_before else 0
 
 
 ## If no result arrives (the game froze or the player left), the fish escapes.

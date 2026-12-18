@@ -64,6 +64,24 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 24
 
+[node name="LevelLabel" type="Label" parent="Hud/Layout/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.85, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+text = "Lv 1"
+
+[node name="XpBar" type="ProgressBar" parent="Hud/Layout/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+max_value = 1.0
+show_percentage = false
+
 [node name="CoinsLabel" type="Label" parent="Hud/Layout/TopBar"]
 unique_name_in_owner = true
 layout_mode = 2

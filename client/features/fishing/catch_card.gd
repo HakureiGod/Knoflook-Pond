@@ -1,20 +1,21 @@
 class_name CatchCard
 extends Control
 ## The card that pops up when a fish is landed: its sprite, name, rarity and weight, and
-## whether it went into the bag.
+## the XP it earned (and a level-up), and whether it went into the bag.
 ## Shows for a few seconds, or until clicked. Rarer fish get a brighter frame and a bigger pop.
 ## It only shows a CatchResult; it never decides anything.
 
 ## Seconds the card stays before it fades out (rarer fish stay a little longer).
 const SHOW_SECONDS := 3.0
 const EXTRA_SECONDS_PER_RARITY := 0.6
+const LEVEL_UP_EXTRA_SECONDS := 1.5
 ## The sprite is scaled by a whole number (keeps the pixels crisp) to about this width.
 const SPRITE_TARGET_WIDTH := 220.0
 const SPRITE_MIN_SCALE := 3
 const SPRITE_MAX_SCALE := 6
 ## Where the card's centre sits, relative to the middle of the screen (right of the player,
 ## where the reel bar was, clear of the messages at the top).
-const SCREEN_OFFSET := Vector2(200.0, -20.0)
+const SCREEN_OFFSET := Vector2(200.0, 30.0)
 
 const RARITY_COLORS: Array[Color] = [
 	Color("d9d4c7"),  # common
@@ -33,6 +34,8 @@ var _name_label: Label
 var _rarity_label: Label
 var _weight_label: Label
 var _bag_label: Label
+var _xp_label: Label
+var _level_label: Label
 var _tween: Tween
 
 
@@ -59,6 +62,10 @@ func show_catch(result: CatchResult) -> void:
 	_rarity_label.text = String(FishDef.Rarity.keys()[fish_def.rarity]).capitalize()
 	_rarity_label.add_theme_color_override("font_color", color)
 	_weight_label.text = "%.2f kg" % result.weight_kg
+	_xp_label.text = "+%d XP" % result.xp_gained
+	_xp_label.visible = result.xp_gained > 0
+	_level_label.text = "Level up! You're now level %d" % result.new_level
+	_level_label.visible = result.new_level > 0
 	var inventory := GameSession.authority.player.inventory
 	if result.released_bag_full:
 		_bag_label.text = "Bag full! You let it go."
@@ -93,7 +100,8 @@ func _play_pop(rarity: FishDef.Rarity) -> void:
 	_tween.parallel().tween_property(_panel, "scale", Vector2.ONE * overshoot, 0.16) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(_panel, "scale", Vector2.ONE, 0.1)
-	_tween.tween_interval(SHOW_SECONDS + EXTRA_SECONDS_PER_RARITY * rarity)
+	var level_up_bonus := LEVEL_UP_EXTRA_SECONDS if _level_label.visible else 0.0
+	_tween.tween_interval(SHOW_SECONDS + EXTRA_SECONDS_PER_RARITY * rarity + level_up_bonus)
 	_tween.tween_property(_panel, "modulate:a", 0.0, 0.4)
 	_tween.tween_callback(func() -> void: visible = false)
 
@@ -135,6 +143,10 @@ func _build() -> void:
 	column.add_child(_rarity_label)
 	_weight_label = _make_label("", 22, COLOR_TEXT)
 	column.add_child(_weight_label)
+	_xp_label = _make_label("", 20, Color("9fd8ff"))
+	column.add_child(_xp_label)
+	_level_label = _make_label("", 20, RARITY_COLORS[FishDef.Rarity.LEGENDARY])
+	column.add_child(_level_label)
 	_bag_label = _make_label("", 16, COLOR_TEXT)
 	column.add_child(_bag_label)
 

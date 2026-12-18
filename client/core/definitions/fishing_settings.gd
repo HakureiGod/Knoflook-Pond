@@ -12,6 +12,13 @@ var bag_capacity := 20
 ## A fish sells for base_price times a factor from min (smallest of its kind) to max (biggest).
 var sell_min_factor := 0.75
 var sell_max_factor := 1.25
+## XP for landing a fish, indexed by FishDef.Rarity, plus up to this share extra for big fish.
+var xp_per_rarity: Array[int] = [10, 25, 60, 150]
+var xp_size_bonus := 0.5
+## XP from level N to N+1 = level_base_xp + level_step_xp * (N - 1), up to max_level.
+var level_base_xp := 60
+var level_step_xp := 30
+var max_level := 50
 ## Condition name -> [from_hour, to_hour]. A range may wrap past midnight (e.g. night 20.5 to 5).
 var condition_hours: Dictionary[StringName, Vector2] = {}
 ## Reel minigame difficulty per rarity, indexed by FishDef.Rarity (seed not set yet).
@@ -49,6 +56,24 @@ static func from_dict(data: Dictionary, errors: PackedStringArray) -> FishingSet
 	settings.sell_max_factor = float(sell.get("max_weight_factor", 0.0))
 	if settings.sell_min_factor <= 0.0 or settings.sell_max_factor < settings.sell_min_factor:
 		errors.append("fishing.json: sell_price needs 0 < min_weight_factor <= max_weight_factor.")
+
+	var xp: Dictionary = data.get("xp", {})
+	var xp_rarity: Dictionary = xp.get("per_rarity", {})
+	for rarity_name: String in FishDef.Rarity.keys():
+		var amount := int(xp_rarity.get(rarity_name.to_lower(), 0))
+		if amount <= 0:
+			errors.append("fishing.json: xp.per_rarity needs '%s' above 0." % rarity_name.to_lower())
+		settings.xp_per_rarity[FishDef.Rarity[rarity_name]] = amount
+	settings.xp_size_bonus = float(xp.get("size_bonus", -1.0))
+	if settings.xp_size_bonus < 0.0:
+		errors.append("fishing.json: xp.size_bonus must be 0 or more.")
+
+	var levels: Dictionary = data.get("levels", {})
+	settings.level_base_xp = int(levels.get("base_xp", 0))
+	settings.level_step_xp = int(levels.get("step_xp", -1))
+	settings.max_level = int(levels.get("max_level", 0))
+	if settings.level_base_xp <= 0 or settings.level_step_xp < 0 or settings.max_level < 2:
+		errors.append("fishing.json: levels needs base_xp > 0, step_xp >= 0 and max_level >= 2.")
 
 	var hours: Dictionary = data.get("condition_hours", {})
 	for condition: StringName in FishDef.VALID_CONDITIONS:

@@ -18,6 +18,8 @@ const DEBUG_FAST_TIME := 120.0
 @onready var _back_button: Button = %BackButton
 @onready var _bag_button: Button = %BagButton
 @onready var _coins_label: Label = %CoinsLabel
+@onready var _level_label: Label = %LevelLabel
+@onready var _xp_bar: ProgressBar = %XpBar
 @onready var _touch_controls: TouchControls = %TouchControls
 @onready var _prompt_label: Label = %PromptLabel
 @onready var _charge_bar: ProgressBar = %ChargeBar
@@ -50,6 +52,11 @@ func _ready() -> void:
 	authority.fish_sold.connect(func(count: int, coins: int) -> void:
 		EventBus.toast_requested.emit("Sold %d fish for %d coins" % [count, coins]))
 	_show_coins(authority.player.money)
+	_style_xp_bar()
+	authority.xp_changed.connect(_show_level)
+	_show_level(authority.player.xp)
+	EventBus.level_reached.connect(func(level: int) -> void:
+		EventBus.toast_requested.emit("Level up! You're now level %d" % level))
 	reel_minigame = ReelMinigame.new()
 	reel_minigame.name = "ReelMinigame"
 	add_child(reel_minigame)
@@ -135,6 +142,24 @@ func load_location(id: StringName) -> void:
 ## One hint line at the bottom: a nearby interaction (like the stall) wins over fishing hints.
 func _update_prompt() -> void:
 	_prompt_label.text = _interaction_prompt if not _interaction_prompt.is_empty() else _fishing_prompt
+
+
+func _style_xp_bar() -> void:
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color(0.0, 0.0, 0.0, 0.45)
+	background.set_corner_radius_all(3)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("9fd8ff")
+	fill.set_corner_radius_all(3)
+	_xp_bar.add_theme_stylebox_override("background", background)
+	_xp_bar.add_theme_stylebox_override("fill", fill)
+
+
+func _show_level(total_xp: int) -> void:
+	var info := ProgressionRules.level_info(total_xp, ContentDB.fishing_settings())
+	_level_label.text = "Lv %d" % info.level
+	_xp_bar.value = 1.0 if info.needed == 0 else float(info.into) / info.needed
+	_xp_bar.tooltip_text = "Max level" if info.needed == 0 else "%d / %d XP" % [info.into, info.needed]
 
 
 func _show_coins(money: int) -> void:

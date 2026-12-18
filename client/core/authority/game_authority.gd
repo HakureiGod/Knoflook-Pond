@@ -19,6 +19,8 @@ signal catch_resolved(result: CatchResult)
 signal inventory_changed()
 ## The player's money changed.
 signal wallet_changed(money: int)
+## The player's total XP changed (read the level with ProgressionRules.level_info).
+signal xp_changed(total_xp: int)
 ## Fish were sold: how many, and how many coins they brought in.
 signal fish_sold(count: int, coins: int)
 
