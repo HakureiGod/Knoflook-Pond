@@ -15,13 +15,15 @@ signal bite_missed()
 signal reel_started(challenge: ReelChallenge)
 ## The catch is decided: landed or lost, with fish and XP.
 signal catch_resolved(result: CatchResult)
-## The player's inventory changed (read the new contents from GameSession).
+## The player's inventory changed (read the new contents from `player.inventory`).
 signal inventory_changed()
 ## The player's money changed.
 signal wallet_changed(money: int)
 
 ## The world's time of day. Offline it runs on this device; online the server sets it.
 var clock := WorldClock.new()
+## What the player owns: inventory and money. Read it; only the authority changes it.
+var player := PlayerState.new()
 ## The location the player is in (set by request_travel).
 var location_id: StringName = &""
 

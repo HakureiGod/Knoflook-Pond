@@ -4,6 +4,7 @@
   "rarity_weights": { "common": 60, "uncommon": 28, "rare": 10, "legendary": 2 },
   "bite_delay_seconds": { "min": 3.0, "max": 9.0 },
   "reaction_window_ms": 1000,
+  "bag_capacity": 20,
   "condition_hours": {
     "dawn": { "from": 5.0, "to": 7.5 },
     "dusk": { "from": 18.0, "to": 20.5 },

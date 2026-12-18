@@ -7,6 +7,8 @@ var rarity_weights: Array[float] = [60.0, 28.0, 10.0, 2.0]
 var bite_delay_min := 3.0
 var bite_delay_max := 9.0
 var reaction_window_ms := 1000
+## How many fish the player's bag holds at the start.
+var bag_capacity := 20
 ## Condition name -> [from_hour, to_hour]. A range may wrap past midnight (e.g. night 20.5 to 5).
 var condition_hours: Dictionary[StringName, Vector2] = {}
 ## Reel minigame difficulty per rarity, indexed by FishDef.Rarity (seed not set yet).
@@ -34,6 +36,10 @@ static func from_dict(data: Dictionary, errors: PackedStringArray) -> FishingSet
 	settings.reaction_window_ms = int(data.get("reaction_window_ms", 0))
 	if settings.reaction_window_ms <= 0:
 		errors.append("fishing.json: reaction_window_ms must be above 0.")
+
+	settings.bag_capacity = int(data.get("bag_capacity", 0))
+	if settings.bag_capacity <= 0:
+		errors.append("fishing.json: bag_capacity must be above 0.")
 
 	var hours: Dictionary = data.get("condition_hours", {})
 	for condition: StringName in FishDef.VALID_CONDITIONS:

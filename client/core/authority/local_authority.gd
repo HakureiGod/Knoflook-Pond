@@ -7,7 +7,7 @@ extends GameAuthority
 ## minigame (reel_started, with a difficulty for the fish's rarity and a random seed); otherwise
 ## the fish swims off (bite_missed) and another one comes later. When the minigame ends, the
 ## recorded presses are replayed with ReelSim to decide landed or lost (catch_resolved).
-## Selling and buying arrive in Milestone 3.
+## Landed fish go into player.inventory. Selling and buying arrive in Milestone 3.
 
 enum CastState { NONE, WAITING, BITING, REELING }
 
@@ -31,6 +31,7 @@ var _reel_started_ms := -1
 
 func _init() -> void:
 	rng.randomize()
+	player.inventory.capacity = ContentDB.fishing_settings().bag_capacity
 
 
 func request_travel(new_location_id: StringName) -> void:
@@ -84,9 +85,13 @@ func _resolve(landed: bool) -> void:
 	if landed:  # a lost fish stays a mystery
 		result.fish_id = _fish.id
 		result.weight_kg = _weight
+		result.caught_fish = player.inventory.add(_fish.id, _weight, int(Time.get_unix_time_from_system()))
+		result.released_bag_full = result.caught_fish == null
 	result.xp_gained = 0  # XP arrives with progression in Milestone 3
 	cancel_cast()
 	catch_resolved.emit(result)
+	if result.caught_fish != null:
+		inventory_changed.emit()
 
 
 ## If no result arrives (the game froze or the player left), the fish escapes.

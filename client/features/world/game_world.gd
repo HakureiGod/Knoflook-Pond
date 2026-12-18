@@ -16,6 +16,7 @@ const DEBUG_FAST_TIME := 120.0
 @onready var _location_label: Label = %LocationLabel
 @onready var _clock_label: Label = %ClockLabel
 @onready var _back_button: Button = %BackButton
+@onready var _bag_button: Button = %BagButton
 @onready var _touch_controls: TouchControls = %TouchControls
 @onready var _prompt_label: Label = %PromptLabel
 @onready var _charge_bar: ProgressBar = %ChargeBar
@@ -31,6 +32,7 @@ var fishing: FishingController
 var clock: WorldClock
 var reel_minigame: ReelMinigame
 var catch_card: CatchCard
+var bag_screen: BagScreen
 var _day_night: DayNightCycle
 
 
@@ -45,6 +47,10 @@ func _ready() -> void:
 	catch_card = CatchCard.new()
 	catch_card.name = "CatchCard"
 	add_child(catch_card)
+	bag_screen = BagScreen.new()
+	bag_screen.name = "BagScreen"
+	add_child(bag_screen)  # last, so it covers everything while open
+	_bag_button.pressed.connect(bag_screen.toggle)
 	load_location(location_id)
 
 
@@ -91,6 +97,7 @@ func load_location(id: StringName) -> void:
 	fishing.reel_began.connect(reel_minigame.start)
 	fishing.reel_ended.connect(reel_minigame.stop)
 	reel_minigame.finished.connect(fishing.finish_reel)
+	bag_screen.visibility_changed.connect(func() -> void: fishing.input_blocked = bag_screen.visible)
 	fishing.fish_landed.connect(catch_card.show_catch)
 	fishing.fishing_changed.connect(func(is_fishing: bool) -> void:
 		if is_fishing:

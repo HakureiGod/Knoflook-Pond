@@ -1,6 +1,7 @@
 class_name CatchCard
 extends Control
-## The card that pops up when a fish is landed: its sprite, name, rarity and weight.
+## The card that pops up when a fish is landed: its sprite, name, rarity and weight, and
+## whether it went into the bag.
 ## Shows for a few seconds, or until clicked. Rarer fish get a brighter frame and a bigger pop.
 ## It only shows a CatchResult; it never decides anything.
 
@@ -31,6 +32,7 @@ var _sprite: TextureRect
 var _name_label: Label
 var _rarity_label: Label
 var _weight_label: Label
+var _bag_label: Label
 var _tween: Tween
 
 
@@ -57,6 +59,13 @@ func show_catch(result: CatchResult) -> void:
 	_rarity_label.text = String(FishDef.Rarity.keys()[fish_def.rarity]).capitalize()
 	_rarity_label.add_theme_color_override("font_color", color)
 	_weight_label.text = "%.2f kg" % result.weight_kg
+	var inventory := GameSession.authority.player.inventory
+	if result.released_bag_full:
+		_bag_label.text = "Bag full! You let it go."
+		_bag_label.add_theme_color_override("font_color", Color("e0664f"))
+	else:
+		_bag_label.text = "Added to your bag (%d/%d)" % [inventory.size(), inventory.capacity]
+		_bag_label.add_theme_color_override("font_color", COLOR_TEXT.darkened(0.2))
 
 	visible = true
 	_panel.reset_size()
@@ -126,6 +135,8 @@ func _build() -> void:
 	column.add_child(_rarity_label)
 	_weight_label = _make_label("", 22, COLOR_TEXT)
 	column.add_child(_weight_label)
+	_bag_label = _make_label("", 16, COLOR_TEXT)
+	column.add_child(_bag_label)
 
 
 func _make_label(text: String, font_size: int, color: Color) -> Label:

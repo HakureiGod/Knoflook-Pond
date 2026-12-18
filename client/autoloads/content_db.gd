@@ -19,7 +19,9 @@ var _locations: Dictionary[StringName, LocationDef] = {}
 var _fishing_settings := FishingSettings.new()
 
 
-func _ready() -> void:
+## Loads in _init (not _ready) so the data is there before later autoloads, like GameSession,
+## are created and start reading it.
+func _init() -> void:
 	load_all()
 
 

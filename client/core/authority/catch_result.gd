@@ -6,3 +6,7 @@ var landed: bool
 var fish_id: StringName
 var weight_kg: float
 var xp_gained: int
+## The fish as it went into the bag (null if not landed or the bag was full).
+var caught_fish: CaughtFish
+## Landed, but released because the bag was full.
+var released_bag_full := false

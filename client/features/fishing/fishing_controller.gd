@@ -46,6 +46,8 @@ const ROD_MOUNT := Vector3(0.3, 0.85, -0.12)
 const ROD_LENGTH := 1.5
 
 var state := State.IDLE
+## Set while a menu (like the bag) is open, so pressing cast doesn't start a cast behind it.
+var input_blocked := false
 
 var _player: Player
 var _spot: FishingSpot
@@ -82,6 +84,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _player == null:
 		return
 	if event.is_action_pressed("cast"):
+		if input_blocked and state == State.IDLE:
+			return
 		match state:
 			State.IDLE:
 				if _spot != null:
