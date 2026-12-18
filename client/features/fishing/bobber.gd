@@ -70,6 +70,14 @@ func start_bite() -> void:
 		_marker.visible = true
 
 
+## The fish is hooked and fighting: keep jerking, but without the "!".
+func start_fight() -> void:
+	_marker.visible = false
+	if state == State.FLOATING:
+		state = State.BITING
+		_time = 0.0
+
+
 ## The bite is over (hooked or missed): back to gentle bobbing.
 func end_bite() -> void:
 	_marker.visible = false

@@ -3,12 +3,18 @@ extends GameAuthority
 ## Offline authority: decides outcomes on this device, using the same rules the server will use.
 ##
 ## Casting: after request_cast(), it secretly picks the fish and a bite time, then announces only
-## that something bites (bite_started). Hooking within the reaction window catches it
-## (catch_resolved); otherwise the fish swims off (bite_missed) and another one comes later.
-## Milestone 2 step 4 adds the reel minigame between hooking and catching.
+## that something bites (bite_started). Hooking within the reaction window starts the reel
+## minigame (reel_started, with a difficulty for the fish's rarity and a random seed); otherwise
+## the fish swims off (bite_missed) and another one comes later. When the minigame ends, the
+## recorded presses are replayed with ReelSim to decide landed or lost (catch_resolved).
 ## Selling and buying arrive in Milestone 3.
 
-enum CastState { NONE, WAITING, BITING }
+enum CastState { NONE, WAITING, BITING, REELING }
+
+## Allowance for a fight reported a little faster than real time (frame timing, network).
+const REEL_TIME_TOLERANCE_MS := 400
+## How long after the longest possible fight we stop waiting for a result.
+const REEL_TIMEOUT_EXTRA_SECONDS := 5.0
 
 var rng := RandomNumberGenerator.new()
 
@@ -19,6 +25,8 @@ var _spot_id: StringName
 var _fish: FishDef
 var _weight := 0.0
 var _bite_started_ms := -1
+var _challenge: ReelChallenge
+var _reel_started_ms := -1
 
 
 func _init() -> void:
@@ -51,13 +59,41 @@ func submit_hook(_reaction_ms: int) -> void:
 	if not CatchRules.is_hook_in_time(measured, ContentDB.fishing_settings()):
 		_miss(_cast_id)
 		return
+	_cast_state = CastState.REELING
+	_challenge = ContentDB.fishing_settings().reel_for(_fish.rarity).with_seed(rng.randi())
+	_reel_started_ms = Time.get_ticks_msec()
+	reel_started.emit(_challenge)
+	_time_out_reel(_cast_id)
+
+
+func submit_reel(summary: ReelSummary) -> void:
+	if _cast_state != CastState.REELING:
+		return
+	var sim := ReelSim.replay(_challenge, summary.toggle_ticks)
+	# A fight can't be finished faster than it takes to play it.
+	var fight_ms := sim.tick * 1000 / ReelSim.TICKS_PER_SECOND
+	var real_ms := Time.get_ticks_msec() - _reel_started_ms
+	var landed := sim.landed and real_ms + REEL_TIME_TOLERANCE_MS >= fight_ms
+	_resolve(landed)
+
+
+## Ends the cast with a decision about the hooked fish.
+func _resolve(landed: bool) -> void:
 	var result := CatchResult.new()
-	result.landed = true
-	result.fish_id = _fish.id
-	result.weight_kg = _weight
+	result.landed = landed
+	if landed:  # a lost fish stays a mystery
+		result.fish_id = _fish.id
+		result.weight_kg = _weight
 	result.xp_gained = 0  # XP arrives with progression in Milestone 3
 	cancel_cast()
 	catch_resolved.emit(result)
+
+
+## If no result arrives (the game froze or the player left), the fish escapes.
+func _time_out_reel(cast_id: int) -> void:
+	await _wait(ReelSim.MAX_TICKS / float(ReelSim.TICKS_PER_SECOND) + REEL_TIMEOUT_EXTRA_SECONDS)
+	if cast_id == _cast_id and _cast_state == CastState.REELING:
+		_resolve(false)
 
 
 func _schedule_bite(cast_id: int) -> void:

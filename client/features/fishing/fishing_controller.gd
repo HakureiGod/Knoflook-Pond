@@ -8,8 +8,9 @@ extends Node3D
 ##
 ## Once the bobber is in the water, GameSession.authority decides what happens (request_cast).
 ## This controller only shows it: the bobber dips with a "!" when a fish bites, and pressing
-## cast in time asks the authority to hook it (submit_hook). Results appear as short messages
-## through EventBus.toast_requested.
+## cast in time asks the authority to hook it (submit_hook). A hooked fish starts the reel
+## minigame (reel_began; GameWorld shows the ReelMinigame), whose presses go back to the
+## authority (finish_reel). Results appear as short messages through EventBus.toast_requested.
 
 ## Text for the on-screen hint ("" hides it).
 signal prompt_changed(text: String)
@@ -19,8 +20,12 @@ signal charge_changed(amount: float)
 signal cast_landed(spot_id: StringName)
 ## True from the start of charging a cast until the line is reeled back in.
 signal fishing_changed(is_fishing: bool)
+## A fish is hooked: show the reel minigame for this challenge.
+signal reel_began(challenge: ReelChallenge)
+## The fight is decided (or abandoned): hide the reel minigame.
+signal reel_ended()
 
-enum State { IDLE, CHARGING, CASTING, WAITING, BITE, REELING }
+enum State { IDLE, CHARGING, CASTING, WAITING, BITE, FIGHTING, REELING }
 
 const MIN_DISTANCE := 3.0
 const MAX_DISTANCE := 11.0
@@ -66,6 +71,7 @@ func setup(player: Player) -> void:
 	var authority := GameSession.authority
 	authority.bite_started.connect(_on_bite_started)
 	authority.bite_missed.connect(_on_bite_missed)
+	authority.reel_started.connect(_on_reel_started)
 	authority.catch_resolved.connect(_on_catch_resolved)
 
 
@@ -100,6 +106,13 @@ func _physics_process(delta: float) -> void:
 			if _wants_to_move():
 				reel_in()
 	_draw_line()
+
+
+## The reel minigame ended on this device; let the authority decide the catch.
+func finish_reel(summary: ReelSummary) -> void:
+	if state == State.FIGHTING:
+		_set_prompt("")
+		GameSession.authority.submit_reel(summary)
 
 
 ## Pulls the bobber back to the rod and ends fishing.
@@ -171,16 +184,26 @@ func _on_bite_missed() -> void:
 	EventBus.toast_requested.emit("It got away!")
 
 
-func _on_catch_resolved(result: CatchResult) -> void:
+func _on_reel_started(challenge: ReelChallenge) -> void:
 	if state != State.BITE:
 		return
+	state = State.FIGHTING
+	_bobber.start_fight()
+	_set_prompt("Hold %s to rise, let go to sink. Stay in the green!" % _cast_control_name())
+	reel_began.emit(challenge)
+
+
+func _on_catch_resolved(result: CatchResult) -> void:
+	if state != State.FIGHTING and state != State.BITE:
+		return
+	reel_ended.emit()
 	_bobber.end_bite()
 	if result.landed:
 		var fish_def := ContentDB.fish(result.fish_id)
 		var fish_name := fish_def.display_name if fish_def != null else String(result.fish_id)
 		EventBus.toast_requested.emit("You caught a %s! (%.2f kg)" % [fish_name, result.weight_kg])
 	else:
-		EventBus.toast_requested.emit("It got away!")
+		EventBus.toast_requested.emit("The line went slack... it got away!")
 	reel_in()
 
 
@@ -265,7 +288,7 @@ func _draw_line() -> void:
 		return
 	var tip := _rod_tip.global_position
 	var end := _bobber.global_position + Vector3.UP * 0.06
-	var sag: float = 0.4 if state == State.WAITING else 0.1
+	var sag: float = 0.4 if state == State.WAITING else (0.0 if state == State.FIGHTING else 0.1)
 	_line_mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
 	for i: int in 13:
 		var t := i / 12.0

@@ -9,6 +9,8 @@ var bite_delay_max := 9.0
 var reaction_window_ms := 1000
 ## Condition name -> [from_hour, to_hour]. A range may wrap past midnight (e.g. night 20.5 to 5).
 var condition_hours: Dictionary[StringName, Vector2] = {}
+## Reel minigame difficulty per rarity, indexed by FishDef.Rarity (seed not set yet).
+var reel_difficulty: Array[ReelChallenge] = []
 
 
 ## Builds settings from the JSON data. Problems are appended to `errors`.
@@ -42,4 +44,16 @@ static func from_dict(data: Dictionary, errors: PackedStringArray) -> FishingSet
 			errors.append("fishing.json: condition_hours is missing '%s'." % condition)
 			continue
 		settings.condition_hours[condition] = Vector2(float(range_data.from), float(range_data.to))
+
+	var reel: Dictionary = data.get("reel", {})
+	for rarity_name: String in FishDef.Rarity.keys():
+		var label := rarity_name.to_lower()
+		if not reel.has(label):
+			errors.append("fishing.json: reel is missing '%s'." % label)
+		settings.reel_difficulty.append(ReelChallenge.from_dict(reel.get(label, {}), label, errors))
 	return settings
+
+
+## The reel difficulty for a fish of this rarity.
+func reel_for(rarity: FishDef.Rarity) -> ReelChallenge:
+	return reel_difficulty[rarity]

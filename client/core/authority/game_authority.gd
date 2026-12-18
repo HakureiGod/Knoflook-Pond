@@ -11,6 +11,8 @@ extends RefCounted
 signal bite_started(bite: BiteInfo)
 ## The player reacted too late or too early; the fish got away before the reel.
 signal bite_missed()
+## The fish is hooked; the reel minigame starts with this difficulty and seed.
+signal reel_started(challenge: ReelChallenge)
 ## The catch is decided: landed or lost, with fish and XP.
 signal catch_resolved(result: CatchResult)
 ## The player's inventory changed (read the new contents from GameSession).
@@ -39,7 +41,7 @@ func submit_hook(_reaction_ms: int) -> void:
 	_not_implemented("submit_hook")
 
 
-## The reel minigame finished.
+## The reel minigame finished; the authority replays the presses to decide the catch.
 func submit_reel(_summary: ReelSummary) -> void:
 	_not_implemented("submit_reel")
 

@@ -8,5 +8,12 @@
     "dawn": { "from": 5.0, "to": 7.5 },
     "dusk": { "from": 18.0, "to": 20.5 },
     "night": { "from": 20.5, "to": 5.0 }
+  },
+  "_reel_note": "Reel minigame difficulty per rarity. Sizes and speeds are shares of the bar; 60 ticks = 1 second.",
+  "reel": {
+    "common":    { "zone_size": 0.36, "fish_speed": 0.22, "retarget_min_ticks": 80, "retarget_max_ticks": 160, "fill_per_second": 0.26, "drain_per_second": 0.14 },
+    "uncommon":  { "zone_size": 0.32, "fish_speed": 0.28, "retarget_min_ticks": 70, "retarget_max_ticks": 140, "fill_per_second": 0.22, "drain_per_second": 0.15 },
+    "rare":      { "zone_size": 0.28, "fish_speed": 0.34, "retarget_min_ticks": 55, "retarget_max_ticks": 120, "fill_per_second": 0.19, "drain_per_second": 0.16 },
+    "legendary": { "zone_size": 0.25, "fish_speed": 0.42, "retarget_min_ticks": 45, "retarget_max_ticks": 100, "fill_per_second": 0.16, "drain_per_second": 0.17 }
   }
 }

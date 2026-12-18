@@ -29,6 +29,7 @@ var player: Player
 var camera: FollowCamera
 var fishing: FishingController
 var clock: WorldClock
+var reel_minigame: ReelMinigame
 var _day_night: DayNightCycle
 
 
@@ -36,6 +37,10 @@ func _ready() -> void:
 	_back_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(BOOT_SCENE))
 	EventBus.toast_requested.connect(_show_message)
 	clock = GameSession.authority.clock
+	reel_minigame = ReelMinigame.new()
+	reel_minigame.name = "ReelMinigame"
+	add_child(reel_minigame)
+	move_child(reel_minigame, _touch_controls.get_index())  # under the touch buttons
 	load_location(location_id)
 
 
@@ -79,6 +84,9 @@ func load_location(id: StringName) -> void:
 	fishing.prompt_changed.connect(func(text: String) -> void: _prompt_label.text = text)
 	fishing.charge_changed.connect(_on_charge_changed)
 	fishing.fishing_changed.connect(camera.set_over_shoulder)
+	fishing.reel_began.connect(reel_minigame.start)
+	fishing.reel_ended.connect(reel_minigame.stop)
+	reel_minigame.finished.connect(fishing.finish_reel)
 
 
 func _on_charge_changed(amount: float) -> void:
