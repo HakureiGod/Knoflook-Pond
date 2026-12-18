@@ -1,0 +1,53 @@
+class_name GameAuthority
+extends RefCounted
+## The one place where outcomes are decided: which fish bites, whether it is landed,
+## money, XP, items and cosmetics.
+##
+## Game features only send intents (the request_/submit_ methods) and react to the signals.
+## LocalAuthority decides on this device (offline); NetworkAuthority will forward intents
+## to the server (online). Features must not care which one is active.
+
+## A fish is on the line; the player must react within the window.
+signal bite_started(bite: BiteInfo)
+## The player reacted too late or too early; the fish got away before the reel.
+signal bite_missed()
+## The catch is decided: landed or lost, with fish and XP.
+signal catch_resolved(result: CatchResult)
+## The player's inventory changed (read the new contents from GameSession).
+signal inventory_changed()
+## The player's money changed.
+signal wallet_changed(money: int)
+
+
+## Start fishing at a spot with a bait.
+func request_cast(_spot_id: StringName, _bait_id: StringName) -> void:
+	_not_implemented("request_cast")
+
+
+## The player reacted to a bite after `reaction_ms` milliseconds.
+func submit_hook(_reaction_ms: int) -> void:
+	_not_implemented("submit_hook")
+
+
+## The reel minigame finished.
+func submit_reel(_summary: ReelSummary) -> void:
+	_not_implemented("submit_reel")
+
+
+## Sell caught fish at the stall the player stands at.
+func request_sell(_fish_uids: Array[int]) -> void:
+	_not_implemented("request_sell")
+
+
+## Buy gear or a cosmetic at the shop the player stands at.
+func request_buy(_item_id: StringName) -> void:
+	_not_implemented("request_buy")
+
+
+## Move to another location.
+func request_travel(_location_id: StringName) -> void:
+	_not_implemented("request_travel")
+
+
+func _not_implemented(method_name: String) -> void:
+	push_error("%s does not implement %s() yet." % [get_script().get_global_name(), method_name])

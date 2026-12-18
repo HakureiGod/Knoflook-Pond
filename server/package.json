@@ -1,0 +1,22 @@
+{
+  "private": true,
+  "name": "knoflook-pond-server",
+  "version": "0.0.3",
+  "description": "Knoflook Pond multiplayer server (Colyseus)",
+  "type": "module",
+  "engines": {
+    "node": ">= 20.9.0"
+  },
+  "scripts": {
+    "start": "tsx watch src/index.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@colyseus/schema": "^5.0.53",
+    "colyseus": "~0.18.12"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3"
+  }
+}

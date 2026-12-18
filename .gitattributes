@@ -1,2 +1,19 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalize line endings so Windows and Linux don't fight over them
+* text=auto eol=lf
+
+# Windows batch files need Windows line endings
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files: never touch their contents
+*.png binary
+*.jpg binary
+*.webp binary
+*.glb binary
+*.blend binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
+*.res binary

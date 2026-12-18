@@ -1,0 +1,108 @@
+extends Node
+## Loads all game data from res://data/*.json once at startup and checks it for mistakes.
+##
+## Other code asks for definitions by id, e.g. ContentDB.fish(&"pike").
+## The server reads the same JSON files, so this is the single source of game data.
+
+const FISH_PATH := "res://data/fish.json"
+const LOCATIONS_PATH := "res://data/locations.json"
+const PLACEHOLDER_SPRITE_PATH := "res://assets/fish_sprites/_placeholder.png"
+
+## Problems that make the data unusable. Empty means everything loaded fine.
+var errors: PackedStringArray = []
+## Things worth knowing that don't break anything (e.g. a fish still using a placeholder sprite).
+var warnings: PackedStringArray = []
+
+var _fish: Dictionary[StringName, FishDef] = {}
+var _locations: Dictionary[StringName, LocationDef] = {}
+
+
+func _ready() -> void:
+	load_all()
+
+
+## (Re)loads every data file and validates cross-references between them.
+func load_all() -> void:
+	errors.clear()
+	warnings.clear()
+	_fish.clear()
+	_locations.clear()
+
+	for entry: Variant in _read_list(LOCATIONS_PATH, "locations"):
+		var location := LocationDef.from_dict(entry, errors)
+		if location != null:
+			_add_unique(_locations, location.id, location, "location")
+
+	for entry: Variant in _read_list(FISH_PATH, "fish"):
+		var fish_def := FishDef.from_dict(entry, errors)
+		if fish_def != null:
+			_add_unique(_fish, fish_def.id, fish_def, "fish")
+
+	_check_cross_references()
+
+	for problem: String in errors:
+		push_error("ContentDB: " + problem)
+	print("ContentDB: %d fish, %d locations, %d errors, %d warnings." % [
+		_fish.size(), _locations.size(), errors.size(), warnings.size()])
+
+
+func fish(id: StringName) -> FishDef:
+	return _fish.get(id)
+
+
+func all_fish() -> Array[FishDef]:
+	var result: Array[FishDef] = []
+	result.assign(_fish.values())
+	return result
+
+
+func fish_in_location(location_id: StringName) -> Array[FishDef]:
+	return all_fish().filter(func(f: FishDef) -> bool: return location_id in f.locations)
+
+
+func location(id: StringName) -> LocationDef:
+	return _locations.get(id)
+
+
+func all_locations() -> Array[LocationDef]:
+	var result: Array[LocationDef] = []
+	result.assign(_locations.values())
+	return result
+
+
+## The texture to draw for a fish. When the real sprite is missing this returns the white
+## placeholder silhouette; draw it with `modulate = fish_def.placeholder_color`.
+func fish_sprite(fish_def: FishDef) -> Texture2D:
+	if fish_def.has_sprite():
+		return load(fish_def.sprite_path)
+	return load(PLACEHOLDER_SPRITE_PATH)
+
+
+func _check_cross_references() -> void:
+	for fish_def: FishDef in _fish.values():
+		for location_id: StringName in fish_def.locations:
+			if not _locations.has(location_id):
+				errors.append("fish '%s' is placed in unknown location '%s'." % [fish_def.id, location_id])
+		if not fish_def.has_sprite():
+			warnings.append("fish '%s' uses the placeholder sprite." % fish_def.id)
+	for location_def: LocationDef in _locations.values():
+		if fish_in_location(location_def.id).is_empty():
+			warnings.append("location '%s' has no fish yet." % location_def.id)
+
+
+func _read_list(path: String, key: String) -> Array:
+	if not FileAccess.file_exists(path):
+		errors.append("Missing data file %s." % path)
+		return []
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary or not parsed.get(key) is Array:
+		errors.append("%s is not valid JSON with a '%s' list." % [path, key])
+		return []
+	return parsed[key]
+
+
+func _add_unique(target: Dictionary, id: StringName, value: Variant, kind: String) -> void:
+	if target.has(id):
+		errors.append("Duplicate %s id '%s'." % [kind, id])
+	else:
+		target[id] = value

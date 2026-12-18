@@ -1,0 +1,72 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://spikes/phone_test/phone_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://features/rendering/pixel_viewport.tscn" id="2_pixel"]
+
+[node name="PhoneTest" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_test")
+
+[node name="PixelViewport" parent="." instance=ExtResource("2_pixel")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="Hud" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="Hud"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Stats" type="Label" parent="Hud/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+
+[node name="Spacer" type="Control" parent="Hud/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Hud/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ScaleButton" type="Button" parent="Hud/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Pixel size"
+
+[node name="ShadowsButton" type="Button" parent="Hud/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Shadows"
+
+[node name="BackButton" type="Button" parent="Hud/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Back"

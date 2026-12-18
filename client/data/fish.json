@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "_note": "Weights and prices are first tuning values, to be adjusted after playtests.",
+  "fish": [
+    { "id": "bluegill", "name": "Bluegill", "rarity": "common", "locations": ["forest_pond"], "conditions": [], "weight_kg_min": 0.1, "weight_kg_max": 0.6, "base_price": 5, "sprite": "res://assets/fish_sprites/bluegill.png", "placeholder_color": "#3f7a5c" },
+    { "id": "bream", "name": "Bream", "rarity": "common", "locations": ["forest_pond"], "conditions": [], "weight_kg_min": 0.3, "weight_kg_max": 2.0, "base_price": 6, "sprite": "res://assets/fish_sprites/bream.png", "placeholder_color": "#2f5f4f" },
+    { "id": "perch", "name": "Perch", "rarity": "common", "locations": ["forest_pond"], "conditions": [], "weight_kg_min": 0.1, "weight_kg_max": 1.5, "base_price": 7, "sprite": "res://assets/fish_sprites/perch.png", "placeholder_color": "#7a9a3a" },
+    { "id": "barbel", "name": "Barbel", "rarity": "uncommon", "locations": ["forest_pond"], "conditions": [], "weight_kg_min": 1.0, "weight_kg_max": 6.0, "base_price": 22, "sprite": "res://assets/fish_sprites/barbel.png", "placeholder_color": "#4b7a5a" },
+    { "id": "pike", "name": "Pike", "rarity": "uncommon", "locations": ["forest_pond"], "conditions": [], "weight_kg_min": 1.5, "weight_kg_max": 12.0, "base_price": 28, "sprite": "res://assets/fish_sprites/pike.png", "placeholder_color": "#3f7a5c" },
+    { "id": "catfish", "name": "Catfish", "rarity": "rare", "locations": ["forest_pond"], "conditions": ["night"], "weight_kg_min": 2.0, "weight_kg_max": 25.0, "base_price": 70, "sprite": "res://assets/fish_sprites/catfish.png", "placeholder_color": "#6b5a4a" },
+    { "id": "koi", "name": "Koi", "rarity": "legendary", "locations": ["forest_pond"], "conditions": [], "weight_kg_min": 2.0, "weight_kg_max": 10.0, "base_price": 260, "sprite": "res://assets/fish_sprites/koi.png", "placeholder_color": "#f08a3c" },
+
+    { "id": "carp", "name": "Carp", "rarity": "common", "locations": ["quiet_lake"], "conditions": [], "weight_kg_min": 1.0, "weight_kg_max": 12.0, "base_price": 9, "sprite": "res://assets/fish_sprites/carp.png", "placeholder_color": "#a08040" },
+    { "id": "largemouth_bass", "name": "Largemouth Bass", "rarity": "common", "locations": ["quiet_lake"], "conditions": [], "weight_kg_min": 0.5, "weight_kg_max": 5.0, "base_price": 10, "sprite": "res://assets/fish_sprites/largemouth_bass.png", "placeholder_color": "#5a8040" },
+    { "id": "goldfish", "name": "Goldfish", "rarity": "uncommon", "locations": ["quiet_lake"], "conditions": [], "weight_kg_min": 0.1, "weight_kg_max": 0.8, "base_price": 24, "sprite": "res://assets/fish_sprites/goldfish.png", "placeholder_color": "#f0a030" },
+    { "id": "walleye", "name": "Walleye", "rarity": "uncommon", "locations": ["quiet_lake"], "conditions": ["dusk", "night"], "weight_kg_min": 0.5, "weight_kg_max": 5.0, "base_price": 30, "sprite": "res://assets/fish_sprites/walleye.png", "placeholder_color": "#b0a050" },
+    { "id": "eel", "name": "Eel", "rarity": "rare", "locations": ["quiet_lake"], "conditions": ["night", "rain"], "weight_kg_min": 0.5, "weight_kg_max": 4.0, "base_price": 75, "sprite": "res://assets/fish_sprites/eel.png", "placeholder_color": "#4a5a3a" },
+    { "id": "sturgeon", "name": "Sturgeon", "rarity": "legendary", "locations": ["quiet_lake"], "conditions": [], "weight_kg_min": 10.0, "weight_kg_max": 80.0, "base_price": 320, "sprite": "res://assets/fish_sprites/sturgeon.png", "placeholder_color": "#7a8a90" },
+
+    { "id": "trout", "name": "Trout", "rarity": "common", "locations": ["mountain_lake"], "conditions": [], "weight_kg_min": 0.3, "weight_kg_max": 4.0, "base_price": 12, "sprite": "res://assets/fish_sprites/trout.png", "placeholder_color": "#3f7a5c" },
+    { "id": "grayling", "name": "Grayling", "rarity": "uncommon", "locations": ["mountain_lake"], "conditions": [], "weight_kg_min": 0.3, "weight_kg_max": 2.0, "base_price": 32, "sprite": "res://assets/fish_sprites/grayling.png", "placeholder_color": "#8eb943" },
+    { "id": "arctic_char", "name": "Arctic Char", "rarity": "uncommon", "locations": ["mountain_lake"], "conditions": [], "weight_kg_min": 0.5, "weight_kg_max": 6.0, "base_price": 35, "sprite": "res://assets/fish_sprites/arctic_char.png", "placeholder_color": "#c05a3a" },
+    { "id": "salmon", "name": "Salmon", "rarity": "rare", "locations": ["mountain_lake"], "conditions": ["rain"], "weight_kg_min": 2.0, "weight_kg_max": 15.0, "base_price": 85, "sprite": "res://assets/fish_sprites/salmon.png", "placeholder_color": "#e43b44" },
+    { "id": "golden_trout", "name": "Golden Trout", "rarity": "legendary", "locations": ["mountain_lake"], "conditions": ["dawn"], "weight_kg_min": 0.5, "weight_kg_max": 4.0, "base_price": 300, "sprite": "res://assets/fish_sprites/golden_trout.png", "placeholder_color": "#e8c040" },
+
+    { "id": "mackerel", "name": "Mackerel", "rarity": "common", "locations": ["coast_pier"], "conditions": [], "weight_kg_min": 0.2, "weight_kg_max": 1.5, "base_price": 14, "sprite": "res://assets/fish_sprites/mackerel.png", "placeholder_color": "#3a6a8a" },
+    { "id": "sardine", "name": "Sardine", "rarity": "common", "locations": ["coast_pier"], "conditions": [], "weight_kg_min": 0.05, "weight_kg_max": 0.2, "base_price": 11, "sprite": "res://assets/fish_sprites/sardine.png", "placeholder_color": "#8aa0b0" },
+    { "id": "sea_bass", "name": "Sea Bass", "rarity": "uncommon", "locations": ["coast_pier"], "conditions": [], "weight_kg_min": 0.5, "weight_kg_max": 6.0, "base_price": 38, "sprite": "res://assets/fish_sprites/sea_bass.png", "placeholder_color": "#7a8a9a" },
+    { "id": "flounder", "name": "Flounder", "rarity": "uncommon", "locations": ["coast_pier"], "conditions": [], "weight_kg_min": 0.3, "weight_kg_max": 3.0, "base_price": 36, "sprite": "res://assets/fish_sprites/flounder.png", "placeholder_color": "#9a7a5a" },
+    { "id": "cod", "name": "Cod", "rarity": "uncommon", "locations": ["coast_pier"], "conditions": [], "weight_kg_min": 1.0, "weight_kg_max": 15.0, "base_price": 40, "sprite": "res://assets/fish_sprites/cod.png", "placeholder_color": "#9a9060" },
+    { "id": "squid", "name": "Squid", "rarity": "rare", "locations": ["coast_pier"], "conditions": ["night"], "weight_kg_min": 0.2, "weight_kg_max": 3.0, "base_price": 90, "sprite": "res://assets/fish_sprites/squid.png", "placeholder_color": "#e0a0b0" },
+    { "id": "tuna", "name": "Tuna", "rarity": "legendary", "locations": ["coast_pier"], "conditions": [], "weight_kg_min": 20.0, "weight_kg_max": 150.0, "base_price": 400, "sprite": "res://assets/fish_sprites/tuna.png", "placeholder_color": "#3a4a7a" }
+  ]
+}
