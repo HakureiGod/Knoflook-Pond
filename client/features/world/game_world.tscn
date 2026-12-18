@@ -65,6 +65,35 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 24
 text = "09:00"
 
+[node name="Spacer" type="Control" parent="Hud/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PromptLabel" type="Label" parent="Hud/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="ChargeBar" type="ProgressBar" parent="Hud/Layout"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(320, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+max_value = 1.0
+show_percentage = false
+
+[node name="BottomGap" type="Control" parent="Hud/Layout"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="TouchControls" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1

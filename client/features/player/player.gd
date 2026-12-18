@@ -30,6 +30,9 @@ const COYOTE_TIME := 0.12
 ## A jump pressed this long before landing still happens on landing (seconds).
 const JUMP_BUFFER := 0.12
 
+## While true the player ignores move and jump input (e.g. while fishing). Gravity still works.
+var movement_locked := false
+
 @onready var _visual: Node3D = $Visual
 
 var _jump_gravity: float = 2.0 * JUMP_HEIGHT / (JUMP_TIME_TO_APEX * JUMP_TIME_TO_APEX)
@@ -39,13 +42,33 @@ var _time_since_jump_pressed := INF
 
 
 func _physics_process(delta: float) -> void:
-	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input := Vector2.ZERO
+	if not movement_locked:
+		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := _camera_relative(input)
 	_apply_horizontal(direction, delta)
 	_apply_vertical(delta)
 	move_and_slide()
 	if direction.length() > 0.1:
 		_turn_towards(direction, delta)
+
+
+## Turns the body to face `direction` right away (only its flat part counts).
+func face_direction(direction: Vector3) -> void:
+	if Vector2(direction.x, direction.z).length() > 0.001:
+		_visual.rotation.y = atan2(-direction.x, -direction.z)
+
+
+## The flat direction the body faces.
+func facing() -> Vector3:
+	var forward := -_visual.global_basis.z
+	forward.y = 0.0
+	return forward.normalized()
+
+
+## The node holding the body's meshes (things like a fishing rod attach here).
+func visual_root() -> Node3D:
+	return _visual
 
 
 ## True while moving faster than a slow shuffle (useful for animations later).
@@ -74,7 +97,7 @@ func _apply_vertical(delta: float) -> void:
 	if Input.is_action_just_released("jump") and velocity.y > 0.0:
 		velocity.y *= JUMP_CUT_MULTIPLIER
 
-	if Input.is_action_just_pressed("jump"):
+	if Input.is_action_just_pressed("jump") and not movement_locked:
 		_time_since_jump_pressed = 0.0
 	else:
 		_time_since_jump_pressed += delta

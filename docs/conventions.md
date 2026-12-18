@@ -25,6 +25,7 @@ Read this before writing code. It is short on purpose.
 | --- | --- | --- |
 | 1 | world | Everything solid: ground, trees, rocks, buildings, invisible edges |
 | 2 | camera_only | Shapes only the camera bumps into, such as tree crowns |
+| 3 | water | Areas marking water surfaces (where a bobber can land); not solid |
 
 ## GDScript style
 

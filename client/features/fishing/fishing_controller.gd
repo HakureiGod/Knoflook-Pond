@@ -1,0 +1,230 @@
+class_name FishingController
+extends Node3D
+## The player's fishing, from charging a cast to reeling in.
+##
+## Stand in a FishingSpot, hold "cast" to charge (the player turns to where the camera looks),
+## release to throw the bobber 3 to 11 m. A line runs from the rod tip to the bobber. Moving
+## or pressing cast again reels in. While the line is out, the player can't walk.
+##
+## Milestone 2, step 1: the bobber floats until reeled in. In step 3 this controller asks
+## GameSession.authority what happens (request_cast) and shows the bite it decides.
+
+## Text for the on-screen hint ("" hides it).
+signal prompt_changed(text: String)
+## Cast power while charging, 0 to 1; -1 when not charging.
+signal charge_changed(amount: float)
+## The bobber landed in the water at a spot (bites start from here in step 3).
+signal cast_landed(spot_id: StringName)
+## True from the start of charging a cast until the line is reeled back in.
+signal fishing_changed(is_fishing: bool)
+
+enum State { IDLE, CHARGING, CASTING, WAITING, REELING }
+
+const MIN_DISTANCE := 3.0
+const MAX_DISTANCE := 11.0
+## Seconds of holding for a full-power cast.
+const CHARGE_TIME := 1.0
+const FLIGHT_TIME := 0.7
+const ARC_HEIGHT := 2.5
+const REEL_TIME := 0.35
+## Seconds the bobber lies on the shore before it's reeled back in.
+const SHORE_PAUSE := 0.5
+const WORLD_MASK := 1  # physics layer 1, "world"
+const WATER_MASK := 4  # physics layer 3, "water"
+## Where the rod sits on the player's body, relative to its feet.
+const ROD_MOUNT := Vector3(0.3, 0.85, -0.12)
+const ROD_LENGTH := 1.5
+
+var state := State.IDLE
+
+var _player: Player
+var _spot: FishingSpot
+var _cast_spot_id: StringName
+var _charge := 0.0
+var _rod: Node3D
+var _rod_tip: Marker3D
+var _bobber: Bobber
+var _line_mesh := ImmediateMesh.new()
+var _line: MeshInstance3D
+var _prompt := ""
+
+
+## Call once after the player is in the scene.
+func setup(player: Player) -> void:
+	_player = player
+	top_level = true  # the line is drawn in world space
+	global_transform = Transform3D.IDENTITY
+	_build_rod()
+	_line = MeshInstance3D.new()
+	_line.mesh = _line_mesh
+	_line.material_override = LowPoly.glow_material(Color("e8e2d0"))
+	_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_line)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _player == null:
+		return
+	if event.is_action_pressed("cast"):
+		match state:
+			State.IDLE:
+				if _spot != null:
+					_start_charging()
+			State.CASTING, State.WAITING:
+				reel_in()
+	elif event.is_action_released("cast") and state == State.CHARGING:
+		_throw()
+
+
+func _physics_process(delta: float) -> void:
+	if _player == null:
+		return
+	match state:
+		State.IDLE:
+			_spot = _find_spot()
+			_set_prompt(("Hold %s to cast" % _cast_control_name()) if _spot != null else "")
+		State.CHARGING:
+			_charge = minf(_charge + delta / CHARGE_TIME, 1.0)
+			_player.face_direction(_camera_forward())
+			charge_changed.emit(_charge)
+		State.CASTING, State.WAITING:
+			if _wants_to_move():
+				reel_in()
+	_draw_line()
+
+
+## Pulls the bobber back to the rod and ends fishing.
+func reel_in() -> void:
+	if _bobber == null:
+		_finish()
+		return
+	state = State.REELING
+	_set_prompt("")
+	_bobber.returned.connect(_on_bobber_returned, CONNECT_ONE_SHOT)
+	_bobber.reel_to(_rod_tip, REEL_TIME)
+
+
+func _start_charging() -> void:
+	state = State.CHARGING
+	_cast_spot_id = _spot.spot_id
+	_charge = 0.0
+	_player.movement_locked = true
+	_rod.visible = true
+	_set_prompt("Release to cast")
+	fishing_changed.emit(true)
+
+
+func _throw() -> void:
+	state = State.CASTING
+	charge_changed.emit(-1.0)
+	_set_prompt("")
+	var distance: float = lerpf(MIN_DISTANCE, MAX_DISTANCE, _charge)
+	var target := _player.global_position + _player.facing() * distance
+	var landing := _landing_point(target)
+	_bobber = Bobber.new()
+	_player.get_parent().add_child(_bobber)
+	_bobber.throw(_rod_tip.global_position, landing.position, FLIGHT_TIME, ARC_HEIGHT)
+	_bobber.landed.connect(_on_bobber_landed.bind(landing.in_water as bool), CONNECT_ONE_SHOT)
+
+
+func _on_bobber_landed(in_water: bool) -> void:
+	if state != State.CASTING:
+		return
+	if in_water:
+		state = State.WAITING
+		_set_prompt("Press %s to reel in" % _cast_control_name())
+		cast_landed.emit(_cast_spot_id)
+	else:
+		_set_prompt("Landed on the shore")
+		await get_tree().create_timer(SHORE_PAUSE).timeout
+		if state == State.CASTING:
+			reel_in()
+
+
+func _on_bobber_returned() -> void:
+	_bobber.queue_free()
+	_bobber = null
+	_finish()
+
+
+func _finish() -> void:
+	state = State.IDLE
+	_player.movement_locked = false
+	_rod.visible = false
+	charge_changed.emit(-1.0)
+	fishing_changed.emit(false)
+
+
+## Where a cast aimed at `target` comes down: on the water if there is water there,
+## otherwise on the ground. Returns {"position": Vector3, "in_water": bool}.
+func _landing_point(target: Vector3) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(target + Vector3.UP * 10.0, target + Vector3.DOWN * 10.0)
+	query.collision_mask = WORLD_MASK | WATER_MASK
+	query.collide_with_areas = true
+	query.exclude = [_player.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return {"position": Vector3(target.x, 0.0, target.z), "in_water": false}
+	var collider: Object = hit.collider
+	var in_water: bool = collider is Area3D and ((collider as Area3D).collision_layer & WATER_MASK) != 0
+	return {"position": hit.position, "in_water": in_water}
+
+
+func _find_spot() -> FishingSpot:
+	for node: Node in get_tree().get_nodes_in_group(FishingSpot.GROUP):
+		var spot := node as FishingSpot
+		if spot != null and spot.contains(_player):
+			return spot
+	return null
+
+
+func _wants_to_move() -> bool:
+	return Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.3
+
+
+func _camera_forward() -> Vector3:
+	var camera := get_viewport().get_camera_3d()
+	return -camera.global_basis.z if camera != null else _player.facing()
+
+
+func _cast_control_name() -> String:
+	return "CAST" if DisplayServer.is_touchscreen_available() else "F or left click"
+
+
+func _set_prompt(text: String) -> void:
+	if text != _prompt:
+		_prompt = text
+		prompt_changed.emit(text)
+
+
+func _build_rod() -> void:
+	_rod = Node3D.new()
+	_rod.name = "FishingRod"
+	_rod.position = ROD_MOUNT
+	_rod.rotation_degrees = Vector3(28.0, 0.0, 0.0)  # tilt the rod's tip up and forward
+	_rod.visible = false
+	var stick := MeshInstance3D.new()
+	stick.mesh = LowPoly.cylinder(0.012, 0.025, ROD_LENGTH, 5)
+	stick.material_override = LowPoly.solid_material(Color("6b4a32"))
+	stick.rotation_degrees = Vector3(-90.0, 0.0, 0.0)  # lay the cylinder along -Z
+	stick.position = Vector3(0.0, 0.0, -ROD_LENGTH / 2.0)
+	_rod.add_child(stick)
+	_rod_tip = Marker3D.new()
+	_rod_tip.position = Vector3(0.0, 0.0, -ROD_LENGTH)
+	_rod.add_child(_rod_tip)
+	_player.visual_root().add_child(_rod)
+
+
+## Draws the line from the rod tip to the bobber, sagging a little while it rests on the water.
+func _draw_line() -> void:
+	_line_mesh.clear_surfaces()
+	if _bobber == null or not _rod.visible:
+		return
+	var tip := _rod_tip.global_position
+	var end := _bobber.global_position + Vector3.UP * 0.06
+	var sag: float = 0.4 if state == State.WAITING else 0.1
+	_line_mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+	for i: int in 13:
+		var t := i / 12.0
+		_line_mesh.surface_add_vertex(tip.lerp(end, t) + Vector3.DOWN * sin(PI * t) * sag)
+	_line_mesh.surface_end()

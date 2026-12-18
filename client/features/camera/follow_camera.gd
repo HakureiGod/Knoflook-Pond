@@ -25,6 +25,8 @@ extends Node3D
 @export var max_distance := 10.0
 @export var zoom_step := 0.75
 @export var zoom_smoothing := 10.0
+## How far to the right the camera moves in over-the-shoulder view (metres).
+@export var shoulder_distance := 1.0
 
 @onready var _pivot: Node3D = $Pivot
 @onready var _arm: SpringArm3D = $Pivot/SpringArm3D
@@ -32,6 +34,8 @@ extends Node3D
 var _yaw := 0.0
 var _pitch := deg_to_rad(-22.0)
 var _distance := 5.5
+var _shoulder := 0.0
+var _shoulder_target := 0.0
 
 
 func _ready() -> void:
@@ -76,6 +80,14 @@ func _process(delta: float) -> void:
 	rotation = Vector3(0.0, _yaw, 0.0)
 	_pivot.rotation = Vector3(_pitch, 0.0, 0.0)
 	_arm.spring_length = lerpf(_arm.spring_length, _distance, 1.0 - exp(-zoom_smoothing * delta))
+	_shoulder = lerpf(_shoulder, _shoulder_target, 1.0 - exp(-6.0 * delta))
+	_pivot.position = Vector3(_shoulder, 0.0, 0.0)
+
+
+## Over-the-shoulder view: moves the camera to the right of the target so it doesn't block
+## what's in front (e.g. the bobber while fishing).
+func set_over_shoulder(enabled: bool) -> void:
+	_shoulder_target = shoulder_distance if enabled else 0.0
 
 
 ## Points the camera so it looks the same way as `direction` (used to start behind the player).

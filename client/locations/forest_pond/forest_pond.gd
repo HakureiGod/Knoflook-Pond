@@ -23,6 +23,8 @@ const EDGE_SEGMENTS := 72
 
 ## Physics layer 2 ("camera_only"): solid for the camera, not for the player.
 const CAMERA_ONLY_LAYER := 2
+## Physics layer 3 ("water"): marks the water surface for bobbers. Bit value 4.
+const WATER_LAYER_BIT := 4
 
 const WATER_SHADER: Shader = preload("res://assets/shaders/water.gdshader")
 const DAY_NIGHT_CYCLE_SCENE: PackedScene = preload("res://features/environment/day_night_cycle.tscn")
@@ -46,6 +48,7 @@ func _ready() -> void:
 	_add_pier()
 	_add_shore_edge()
 	_add_campfire()
+	_add_fishing_spots()
 
 
 func _process(delta: float) -> void:
@@ -115,6 +118,21 @@ func _add_water() -> void:
 	water.material_override = material
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
+
+	# The water surface for bobbers: a thin, non-solid area at water level. Where the ground is
+	# higher (the shore), the ground is hit first, so only real water counts.
+	var surface := Area3D.new()
+	surface.name = "WaterSurface"
+	surface.collision_layer = WATER_LAYER_BIT
+	surface.collision_mask = 0
+	surface.monitoring = false
+	var shape := CylinderShape3D.new()
+	shape.radius = POND_RADIUS + 1.5
+	shape.height = 0.1
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	surface.add_child(collision)
+	add_child(surface)
 
 
 func _add_trees() -> void:
@@ -304,6 +322,32 @@ func _add_campfire() -> void:
 	_fire_light.omni_range = 7.0
 	_fire_light.position = Vector3(0, 1.0, 0)
 	campfire.add_child(_fire_light)
+
+
+## Where the player can fish: the end of the pier and four stretches of shore.
+func _add_fishing_spots() -> void:
+	var pier_end_z: float = POND_RADIUS + 1.5 - PIER_LENGTH
+	_add_fishing_spot(&"pier_end", Vector3(0.0, PIER_DECK_TOP + 1.0, pier_end_z + 1.2), Vector3(2.4, 2.0, 2.4), 0.0)
+	var shore_radius: float = POND_RADIUS + 1.6
+	for entry: Array in [[&"east_shore", 90.0], [&"north_shore", 180.0], [&"northwest_shore", 225.0], [&"west_shore", 262.0]]:
+		var angle := deg_to_rad(entry[1])
+		var center := Vector3(sin(angle) * shore_radius, 0.0, cos(angle) * shore_radius)
+		center.y = height_at(center.x, center.z) + 1.0
+		_add_fishing_spot(entry[0], center, Vector3(5.0, 2.5, 3.0), angle)
+
+
+func _add_fishing_spot(id: StringName, center: Vector3, size: Vector3, yaw: float) -> void:
+	var spot := FishingSpot.new()
+	spot.name = "FishingSpot_%s" % id
+	spot.spot_id = id
+	spot.position = center
+	spot.rotation.y = yaw
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	spot.add_child(collision)
+	add_child(spot)
 
 
 # --- Helpers --------------------------------------------------------------------------------

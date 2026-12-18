@@ -17,9 +17,12 @@ const DEBUG_FAST_TIME := 120.0
 @onready var _clock_label: Label = %ClockLabel
 @onready var _back_button: Button = %BackButton
 @onready var _touch_controls: TouchControls = %TouchControls
+@onready var _prompt_label: Label = %PromptLabel
+@onready var _charge_bar: ProgressBar = %ChargeBar
 
 var player: Player
 var camera: FollowCamera
+var fishing: FishingController
 var clock := WorldClock.new()
 var _day_night: DayNightCycle
 
@@ -61,3 +64,15 @@ func load_location(id: StringName) -> void:
 		camera.face(-spawn.global_basis.z)
 	location.add_child(camera)
 	_touch_controls.camera_dragged.connect(camera.add_touch_drag)
+
+	fishing = FishingController.new()
+	location.add_child(fishing)
+	fishing.setup(player)
+	fishing.prompt_changed.connect(func(text: String) -> void: _prompt_label.text = text)
+	fishing.charge_changed.connect(_on_charge_changed)
+	fishing.fishing_changed.connect(camera.set_over_shoulder)
+
+
+func _on_charge_changed(amount: float) -> void:
+	_charge_bar.visible = amount >= 0.0
+	_charge_bar.value = maxf(amount, 0.0)

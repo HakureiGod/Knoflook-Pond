@@ -2,11 +2,11 @@ class_name TouchControls
 extends Control
 ## On-screen controls for phones and tablets:
 ## - a joystick that appears wherever the thumb lands on the left half (push to the edge to run),
-## - a jump button in the bottom-right corner,
+## - a jump button in the bottom-right corner, and a cast button just above it,
 ## - swiping on the right half turns the camera (reported with `camera_dragged`).
 ##
-## The joystick and jump button press the same named input actions as the keyboard (move_*,
-## run, jump), so the player code doesn't change. Hidden on devices without a touchscreen;
+## The joystick and buttons press the same named input actions as the keyboard (move_*,
+## run, jump, cast), so the player and fishing code don't change. Hidden on devices without a touchscreen;
 ## they appear as soon as the screen is touched.
 
 ## A finger swiped on the right half of the screen, by `relative` pixels.
@@ -28,6 +28,7 @@ var _stick_origin := Vector2.ZERO
 var _stick_vector := Vector2.ZERO
 var _camera_finger := -1
 var _jump_finger := -1
+var _cast_finger := -1
 
 
 func _ready() -> void:
@@ -48,9 +49,12 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 	if event.pressed:
 		if event.position.y < size.y * TOP_BAR_SHARE:
 			return
-		if _jump_finger == -1 and event.position.distance_to(_jump_center()) <= JUMP_RADIUS * 1.3:
+		if _jump_finger == -1 and event.position.distance_to(_jump_center()) <= JUMP_RADIUS * 1.2:
 			_jump_finger = event.index
 			Input.action_press("jump")
+		elif _cast_finger == -1 and event.position.distance_to(_cast_center()) <= JUMP_RADIUS * 1.2:
+			_cast_finger = event.index
+			_send_action("cast", true)
 		elif _stick_finger == -1 and event.position.x < size.x * 0.5:
 			_stick_finger = event.index
 			_stick_origin = event.position
@@ -60,6 +64,9 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 	elif event.index == _jump_finger:
 		_jump_finger = -1
 		Input.action_release("jump")
+	elif event.index == _cast_finger:
+		_cast_finger = -1
+		_send_action("cast", false)
 	elif event.index == _stick_finger:
 		_stick_finger = -1
 		_set_stick(Vector2.ZERO)
@@ -97,8 +104,21 @@ static func _press(action: StringName, strength: float) -> void:
 		Input.action_release(action)
 
 
+## Sends a press or release as an input event (not just a state), so code that listens for
+## events, like the fishing controller, sees it exactly like a key press.
+static func _send_action(action: StringName, pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
 func _jump_center() -> Vector2:
 	return size - JUMP_MARGIN - Vector2.ONE * JUMP_RADIUS
+
+
+func _cast_center() -> Vector2:
+	return _jump_center() + Vector2(-JUMP_RADIUS * 0.6, -JUMP_RADIUS * 2.5)
 
 
 func _draw() -> void:
@@ -109,6 +129,12 @@ func _draw() -> void:
 	draw_circle(_jump_center(), JUMP_RADIUS, jump_color)
 	draw_arc(_jump_center(), JUMP_RADIUS, 0.0, TAU, 40, Color(1, 1, 1, 0.6), 2.0)
 	draw_string(ThemeDB.fallback_font, _jump_center() + Vector2(-JUMP_RADIUS, 8.0), "JUMP",
+		HORIZONTAL_ALIGNMENT_CENTER, JUMP_RADIUS * 2.0, 22, Color(1, 1, 1, 0.85))
+	# Cast button.
+	var cast_color := strong if _cast_finger != -1 else light
+	draw_circle(_cast_center(), JUMP_RADIUS, cast_color)
+	draw_arc(_cast_center(), JUMP_RADIUS, 0.0, TAU, 40, Color(1, 1, 1, 0.6), 2.0)
+	draw_string(ThemeDB.fallback_font, _cast_center() + Vector2(-JUMP_RADIUS, 8.0), "CAST",
 		HORIZONTAL_ALIGNMENT_CENTER, JUMP_RADIUS * 2.0, 22, Color(1, 1, 1, 0.85))
 	# Joystick: a faint hint where it usually sits, the real stick while a thumb is down.
 	if _stick_finger == -1:
