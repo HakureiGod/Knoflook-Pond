@@ -33,6 +33,8 @@ signal other_player_removed(id: String)
 signal other_player_caught(id: String, player_name: String, fish_id: StringName, weight_kg: float, rarity: int)
 ## Online only: the server refused a cast (not at a fishing spot, not on water, too far...).
 signal cast_refused(reason: String)
+## Online only: someone in the room said something (`is_self` for our own messages).
+signal chat_received(id: String, player_name: String, text: String, is_self: bool)
 ## Online only: the server refused our last position and put us back here.
 signal position_corrected(position: Vector3)
 ## Fish were sold: how many, and how many coins they brought in.
@@ -63,6 +65,11 @@ func online_status() -> String:
 ## Lets a scene that loads after joining catch up on players who were already there.
 func other_players() -> Dictionary:
 	return {}
+
+
+## Online only: says something in the room's chat (the server checks it first).
+func send_chat(_text: String) -> void:
+	pass
 
 
 ## Called every frame by GameSession (for pings and other timed work).

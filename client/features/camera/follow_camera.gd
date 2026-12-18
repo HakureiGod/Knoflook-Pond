@@ -9,6 +9,9 @@ extends Node3D
 ## Reads only named input actions (camera_*, zoom_*).
 
 ## The node to follow, usually the Player.
+## Set while typing in chat, so the camera keys (arrow keys) only move the text cursor.
+var input_blocked := false
+
 @export var target: Node3D
 ## Height of the point the camera looks at, above the target's feet (metres).
 @export var look_height := 1.2
@@ -70,7 +73,7 @@ func add_touch_drag(relative: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
-	var look := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
+	var look := Vector2.ZERO if input_blocked else Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	_yaw -= look.x * turn_speed * delta
 	_pitch = clampf(_pitch - look.y * turn_speed * delta,
 		deg_to_rad(min_pitch_degrees), deg_to_rad(max_pitch_degrees))

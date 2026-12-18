@@ -42,6 +42,7 @@ var clock: WorldClock
 var reel_minigame: ReelMinigame
 var catch_card: CatchCard
 var bag_screen: BagScreen
+var chat_box: ChatBox
 var sell_screen: SellScreen
 var interaction: InteractionController
 var presence: OnlinePresence
@@ -76,6 +77,11 @@ func _ready() -> void:
 	catch_card = CatchCard.new()
 	catch_card.name = "CatchCard"
 	add_child(catch_card)
+	chat_box = ChatBox.new()
+	chat_box.name = "ChatBox"
+	add_child(chat_box)
+	chat_box.can_open = func() -> bool: return not bag_screen.visible and not sell_screen.visible
+	chat_box.typing_changed.connect(_on_typing_changed)
 	bag_screen = BagScreen.new()
 	bag_screen.name = "BagScreen"
 	add_child(bag_screen)
@@ -119,7 +125,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	# Development shortcut: hold T to watch a whole day in about 12 seconds.
-	var speed := DEBUG_FAST_TIME if OS.is_debug_build() and Input.is_physical_key_pressed(KEY_T) else 1.0
+	var fast := OS.is_debug_build() and Input.is_physical_key_pressed(KEY_T) and not chat_box.is_typing()
+	var speed := DEBUG_FAST_TIME if fast else 1.0
 	clock.advance(delta, speed)
 	if _day_night != null:
 		_day_night.time_of_day = clock.time_of_day
@@ -221,6 +228,17 @@ func _unload_location() -> void:
 	interaction = null
 	presence = null
 	_day_night = null
+
+
+## While typing in chat: no walking, casting or camera keys (letters and arrows are for the text).
+func _on_typing_changed(is_typing: bool) -> void:
+	var fishing_now := fishing != null and fishing.state != FishingController.State.IDLE
+	if player != null:
+		player.movement_locked = is_typing or fishing_now
+	if fishing != null:
+		fishing.input_blocked = is_typing
+	if camera != null:
+		camera.input_blocked = is_typing
 
 
 func _back_to_menu() -> void:

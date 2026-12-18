@@ -26,6 +26,9 @@ const ANNOUNCE_FROM_RARITY := FishDef.Rarity.RARE
 const WATER_Y := 0.04
 const HAND_OFFSET := Vector3(0.3, 1.3, -0.4)
 const CATCH_LABEL_SECONDS := 2.5
+## Speech bubbles: how long they stay, and how wide (in label pixels) before wrapping.
+const BUBBLE_SECONDS := 6.0
+const BUBBLE_WIDTH := 420.0
 const PALETTE: Array[Color] = [
 	Color("e07a5f"), Color("81b29a"), Color("f2cc8f"), Color("6d9dc5"),
 	Color("b388eb"), Color("f28fad"), Color("9bc53d"), Color("e9c46a"),
@@ -47,6 +50,7 @@ func setup(player: Player) -> void:
 	authority.other_player_removed.connect(_on_removed)
 	authority.position_corrected.connect(_on_position_corrected)
 	authority.other_player_caught.connect(_on_caught)
+	authority.chat_received.connect(_on_chat)
 	var already_here := authority.other_players()
 	for id: String in already_here:
 		_on_added(id, already_here[id])
@@ -146,6 +150,34 @@ func _on_removed(id: String) -> void:
 		for key: String in ["node", "bobber", "line"]:
 			(entry[key] as Node3D).queue_free()
 		_others.erase(id)
+
+
+## A chat message shows as a speech bubble above whoever said it (us included) for a while.
+func _on_chat(id: String, _player_name: String, text: String, is_self: bool) -> void:
+	var holder: Node3D = _player if is_self else (_others[id].node as Node3D if _others.has(id) else null)
+	if holder == null:
+		return
+	var old := holder.get_node_or_null("SpeechBubble")
+	if old != null:
+		old.name = "SpeechBubbleOld"
+		old.queue_free()
+	var bubble := Label3D.new()
+	bubble.name = "SpeechBubble"
+	bubble.text = text
+	bubble.font_size = 32
+	bubble.outline_size = 10
+	bubble.modulate = Color("fffaf0")
+	bubble.outline_modulate = Color(0.1, 0.08, 0.06, 0.95)
+	bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bubble.width = BUBBLE_WIDTH
+	bubble.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_keep_readable(bubble)
+	bubble.position = Vector3(0, 2.25, 0)
+	holder.add_child(bubble)
+	var tween := bubble.create_tween()
+	tween.tween_interval(BUBBLE_SECONDS)
+	tween.tween_property(bubble, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(bubble.queue_free)
 
 
 ## Someone landed a fish: its name floats above them; rare ones are announced.

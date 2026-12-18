@@ -2,7 +2,7 @@
 // Every message is described in docs/protocol.md.
 
 /** Bump when a message or the room state changes in a way old games can't handle. */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 
 /** The room the game joins, one per location (split by the `location` join option). */
 export const LOCATION_ROOM = "location";
@@ -18,6 +18,7 @@ export const Msg = {
   probeReply: "probe_reply",
   sell: "sell",
   travel: "travel",
+  chat: "chat",
   // server -> game
   pong: "pong",
   moveRejected: "move_rejected",
@@ -33,6 +34,7 @@ export const Msg = {
   kicked: "kicked",
   travelApproved: "travel_approved",
   travelRefused: "travel_refused",
+  chatRefused: "chat_refused",
   // server -> everyone in the room
   caught: "caught",
 } as const;

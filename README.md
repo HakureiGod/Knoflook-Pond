@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.24-alpha**, Milestone 5 (players, chat and shops) in progress.
+Status: **0.0.25-alpha**, Milestone 5 (players, chat and shops) in progress.
 
 ## What's in this repository
 
@@ -66,7 +66,7 @@ saved by the server in `server/saves/`, one file per player; delete a file to re
 If the connection drops, the game reconnects by itself for up to 20 seconds. Signposts work online
 too; the server checks the level. To try Quiet Lake online before level 5, start the server with
 `server/start_server_dev.bat` instead and use **Shift+E** at the signpost (a normal server ignores
-the shortcut).
+the shortcut). Press **Enter** to chat online (Enter sends, Esc cancels).
 
 ## Development shortcuts
 

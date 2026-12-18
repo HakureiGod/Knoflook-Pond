@@ -17,6 +17,7 @@ import { PlayerProgress } from "../players/progress.js";
 import { JsonProgressStore, SAVE_VERSION, type ProgressStore } from "../persistence/progressStore.js";
 import { sellPrice } from "../rules/economyRules.js";
 import { refusalReason } from "../rules/travelRules.js";
+import { ChatLimiter } from "../systems/chat.js";
 
 /** The game's running speed (client/features/player/player.gd RUN_SPEED), in m/s. */
 export const RUN_SPEED = 6.5;
@@ -51,6 +52,9 @@ const TRAVEL_PASS_MS = 30_000;
 export function devUnlocksAllowed(): boolean {
   return process.env.KP_DEV_UNLOCKS === "1";
 }
+
+/** Chat rate limits per guest, across rooms (travelling doesn't reset them). */
+const chatLimiter = new ChatLimiter();
 
 /** Most fish one sale may name (more than any bag holds). */
 const MAX_SELL_COUNT = 200;
@@ -119,6 +123,9 @@ export class LocationRoom extends Room {
     },
     [Msg.travel]: (client: Client, data: { location?: unknown; skip?: unknown }) => {
       this.handleTravel(client, data);
+    },
+    [Msg.chat]: (client: Client, data: { text?: unknown }) => {
+      this.handleChat(client, data);
     },
   };
 
@@ -274,6 +281,18 @@ export class LocationRoom extends Room {
     this.saveProgress(client.sessionId);
     travelPasses.set(seat.guestId, { location, until: now + TRAVEL_PASS_MS });
     client.send(Msg.travelApproved, { location });
+  }
+
+  /** `chat` message: checked, then sent to everyone in this room (`chat` with who said it). */
+  handleChat(client: Client, data: { text?: unknown }, now = Date.now()): void {
+    const seat = this.seats.get(client.sessionId);
+    if (!seat) return;
+    const check = chatLimiter.check(seat.guestId, data?.text, now);
+    if (!check.ok) {
+      if (check.reason) client.send(Msg.chatRefused, { reason: check.reason });
+      return;
+    }
+    this.broadcast(Msg.chat, { id: client.sessionId, name: seat.name, text: check.text });
   }
 
   /** `sell` message: sells the listed fish if the player stands at a fish stall. */

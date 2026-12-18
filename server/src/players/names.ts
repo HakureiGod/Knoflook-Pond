@@ -15,6 +15,26 @@ export function checkName(raw: unknown): NameCheck {
   return { ok: true, name };
 }
 
+/** For chat: checks word by word, so a blocked word can't be "found" across two innocent words
+ *  ("which ink"). Letters typed with spaces between them ("r e t a r d") are joined first. */
+export function containsBlockedText(text: string): boolean {
+  const plain = text.toLowerCase().replace(/[0-9]/g, (d) => LEET[d] ?? d);
+  const words = plain.split(/[^a-z]+/).filter((w) => w.length > 0);
+  const joined: string[] = [];
+  let run = "";
+  for (const word of words) {
+    if (word.length === 1) {
+      run += word;
+      continue;
+    }
+    if (run) joined.push(run);
+    run = "";
+    joined.push(word);
+  }
+  if (run) joined.push(run);
+  return joined.some((word) => BLOCKED_ANYWHERE.some((b) => word.includes(b)) || BLOCKED_WORDS.includes(word));
+}
+
 /** Looks through look-alike digits and spaces ("N 1 c e" reads as "nice"). */
 export function containsBlocked(name: string): boolean {
   const plain = name.toLowerCase().replace(/[0-9]/g, (d) => LEET[d] ?? d);

@@ -4,7 +4,7 @@ Every message between the game and the server, one row each. Names live in
 `client/core/net/protocol.gd` and `server/src/protocol.ts`; the room state layout in
 `client/core/net/location_schema.gd` and `server/src/schema/LocationState.ts`.
 
-Protocol version: **4** (2: fishing; 3: saved progress, selling, takeover; 4: travel). Bump it on both sides when a message or the state changes in a way an
+Protocol version: **5** (2: fishing; 3: saved progress, selling, takeover; 4: travel; 5: chat). Bump it on both sides when a message or the state changes in a way an
 older game can't handle; the server then refuses older games with "please update".
 
 ## Joining
@@ -81,6 +81,14 @@ they are.
 | `travel` | game → server | `{location, skip}` | May the player go there? Checked with `TravelRules` (level, built). `skip` (Shift+E in development builds) is only honoured by a server started with `KP_DEV_UNLOCKS=1`. |
 | `travel_refused` | server → game | `{location, reason}` | Shown to the player. |
 | `travel_approved` | server → game | `{location}` | Progress is saved and a 30-second travel pass is given for that location. The game leaves this room and joins `location`'s room. |
+
+### Chat
+
+| Message | Direction | Data | What happens |
+| --- | --- | --- | --- |
+| `chat` | game → server | `{text}` | Tidied (control characters and extra spaces removed), then refused if empty, over 120 characters, sooner than 1 second after the last message, the 6th within 10 seconds, or containing a blocked word (checked word by word, also with look-alike digits and spaced-out letters). |
+| `chat` | server → everyone | `{id, name, text}` | Everyone in the room (the sender too) shows it in the log and as a speech bubble above `id`. |
+| `chat_refused` | server → game | `{reason}` | Shown to the sender. |
 
 If the connection drops for any other reason, the game rejoins with the same name and guest key
 every 2.5 seconds for up to 20 seconds. Nothing is lost but a cast in progress.

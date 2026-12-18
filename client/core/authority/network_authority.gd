@@ -143,6 +143,10 @@ func submit_reel(summary: ReelSummary) -> void:
 	net.send(Protocol.REEL, {"toggles": Array(summary.toggle_ticks)})
 
 
+func send_chat(text: String) -> void:
+	net.send(Protocol.CHAT, {"text": text})
+
+
 func request_sell(fish_uids: Array[int]) -> void:
 	net.send(Protocol.SELL, {"uids": Array(fish_uids)})
 
@@ -298,6 +302,13 @@ func _on_message(type: String, data: Variant) -> void:
 		Protocol.TRAVEL_REFUSED:
 			if data is Dictionary:
 				travel_refused.emit(StringName(str(data.get("location", ""))), str(data.get("reason", "")))
+		Protocol.CHAT:
+			if data is Dictionary:
+				var id := str(data.get("id", ""))
+				chat_received.emit(id, str(data.get("name", "")), str(data.get("text", "")), id == net.session_id())
+		Protocol.CHAT_REFUSED:
+			if data is Dictionary:
+				EventBus.toast_requested.emit(str(data.get("reason", "")))
 		Protocol.KICKED:
 			_kicked_reason = str((data as Dictionary).get("reason", "Disconnected.")) if data is Dictionary else "Disconnected."
 		Protocol.CAUGHT:
