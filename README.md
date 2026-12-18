@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.22-alpha**, Milestone 4 (multiplayer) in progress.
+Status: **0.0.23-alpha**, Milestone 4 (multiplayer) in progress.
 
 ## What's in this repository
 
@@ -63,14 +63,16 @@ The server also reads each location's layout (fishing spots, stalls, signposts a
 
 Fishing and selling work online (the server decides every catch and sale). Online progress is
 saved by the server in `server/saves/`, one file per player; delete a file to reset that player.
-If the connection drops, the game reconnects by itself for up to 20 seconds. Travel online
-arrives in the next step of Milestone 4.
+If the connection drops, the game reconnects by itself for up to 20 seconds. Signposts work online
+too; the server checks the level. To try Quiet Lake online before level 5, start the server with
+`server/start_server_dev.bat` instead and use **Shift+E** at the signpost (a normal server ignores
+the shortcut).
 
 ## Development shortcuts
 
 Only in development builds (running from the Godot editor):
 - Hold **T** to speed up time (a whole day in about 12 seconds).
-- **Shift+E** at a signpost travels even if your level is too low.
+- **Shift+E** at a signpost travels even if your level is too low (online only with `start_server_dev.bat`).
 
 ## Save file
 

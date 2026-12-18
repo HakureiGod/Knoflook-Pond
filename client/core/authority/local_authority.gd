@@ -19,8 +19,6 @@ const REEL_TIME_TOLERANCE_MS := 400
 const REEL_TIMEOUT_EXTRA_SECONDS := 5.0
 
 var rng := RandomNumberGenerator.new()
-## Development only: lets the next request_travel ignore the level requirement.
-var debug_skip_unlocks := false
 
 var _cast_state := CastState.NONE
 ## Goes up with every cast or cancel, so timers from an older cast know to do nothing.

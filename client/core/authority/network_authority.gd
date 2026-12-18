@@ -7,7 +7,8 @@ extends GameAuthority
 ## server picks the fish and decides bites, hooks and reel fights; our bag and XP come from it
 ## (`progress`) and are saved there. Selling happens at the stall (the server checks). If the
 ## connection drops, it rejoins with the same name and guest key for up to 20 seconds; the bag and
-## XP are safe on the server, only a cast in progress is lost. Travel online arrives in step 6.
+## XP are safe on the server, only a cast in progress is lost. Travel: the server checks the level
+## (`travel`), then we leave this room and join the destination's room.
 
 ## Joined the room (or failed to); the online menu waits for one of these.
 signal joined()
@@ -37,6 +38,9 @@ var _kicked_reason := ""
 var _reconnecting := false
 var _reconnect_time_left := 0.0
 var _reconnect_timer := 0.0
+## While moving to another location's room: where to, and where from (to return on failure).
+var _travel_to: StringName = &""
+var _travel_from: StringName = &""
 
 
 func _init() -> void:
@@ -112,12 +116,14 @@ func report_position(position: Vector3, yaw: float) -> void:
 	net.send(Protocol.MOVE, {"x": position.x, "y": position.y, "z": position.z, "yaw": yaw})
 
 
-## Only the room we are in, for now (travel online comes in step 6).
+## Asks the server; on `travel_approved` we switch rooms, and travel_completed follows once joined.
 func request_travel(new_location_id: StringName) -> void:
+	var skip := debug_skip_unlocks
+	debug_skip_unlocks = false
 	if new_location_id == location_id:
 		travel_completed.emit(new_location_id)
-	else:
-		travel_refused.emit(new_location_id, NOT_YET % "Travelling")
+	elif String(_travel_to).is_empty():
+		net.send(Protocol.TRAVEL, {"location": String(new_location_id), "skip": skip})
 
 
 func request_cast(spot_id: StringName, _bait_id: StringName, landing := Vector3.ZERO) -> void:
@@ -146,7 +152,12 @@ func request_buy(_item_id: StringName) -> void:
 
 
 func _on_connected(_session_id: String) -> void:
-	if _reconnecting:
+	if not String(_travel_to).is_empty():
+		var arrived := _travel_to
+		_travel_to = &""
+		OnlineIdentity.remember_location(arrived)
+		travel_completed.emit(arrived)
+	elif _reconnecting:
 		_reconnecting = false
 		reconnected.emit()
 	else:
@@ -154,10 +165,24 @@ func _on_connected(_session_id: String) -> void:
 
 
 func _on_connection_failed(message: String) -> void:
+	if not String(_travel_to).is_empty():
+		# The destination refused us after all: say why and go back to where we were.
+		var refused_at := _travel_to
+		_travel_to = &""
+		travel_refused.emit(refused_at, _clean_error(message))
+		location_id = _travel_from
+		player.location_id = _travel_from
+		_start_reconnecting()
+		return
 	if _reconnecting:
 		return  # the next attempt follows in _tick_reconnect
 	# The SDK adds " (code 4002)"; players only need the server's sentence.
-	join_failed.emit(RegEx.create_from_string(" \\(code -?\\d+\\)$").sub(message, ""))
+	join_failed.emit(_clean_error(message))
+
+
+## The SDK adds " (code 4002)"; players only need the server's sentence.
+func _clean_error(message: String) -> String:
+	return RegEx.create_from_string(" \\(code -?\\d+\\)$").sub(message, "")
 
 
 func _on_disconnected(reason: String) -> void:
@@ -174,10 +199,14 @@ func _on_disconnected(reason: String) -> void:
 	if not _kicked_reason.is_empty():
 		left.emit(_kicked_reason)
 	elif not _reconnecting:
-		_reconnecting = true
-		_reconnect_time_left = RECONNECT_SECONDS
-		_reconnect_timer = 0.5
+		_start_reconnecting()
 		connection_lost.emit()
+
+
+func _start_reconnecting() -> void:
+	_reconnecting = true
+	_reconnect_time_left = RECONNECT_SECONDS
+	_reconnect_timer = 0.5
 
 
 ## The SDK reports a drop and would retry on its own (native only, and only while the room still
@@ -263,12 +292,31 @@ func _on_message(type: String, data: Variant) -> void:
 				fish_sold.emit(int(data.get("count", 0)), int(data.get("coins", 0)))
 		Protocol.SELL_REFUSED:
 			EventBus.toast_requested.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
+		Protocol.TRAVEL_APPROVED:
+			if data is Dictionary:
+				_switch_room(StringName(str(data.get("location", ""))))
+		Protocol.TRAVEL_REFUSED:
+			if data is Dictionary:
+				travel_refused.emit(StringName(str(data.get("location", ""))), str(data.get("reason", "")))
 		Protocol.KICKED:
 			_kicked_reason = str((data as Dictionary).get("reason", "Disconnected.")) if data is Dictionary else "Disconnected."
 		Protocol.CAUGHT:
 			if data is Dictionary:
 				other_player_caught.emit(str(data.get("id", "")), str(data.get("name", "")),
 					StringName(str(data.get("fish_id", ""))), float(data.get("weight_kg", 0)), int(data.get("rarity", 0)))
+
+
+## Leaves this location's room for `destination`'s (the server approved the trip).
+func _switch_room(destination: StringName) -> void:
+	if destination.is_empty():
+		return
+	_travel_from = location_id
+	_travel_to = destination
+	_players_here = 0
+	for id: String in _others.keys():
+		other_player_removed.emit(id)
+	_others.clear()
+	_join_room(destination)  # leaves the current room first
 
 
 ## Our bag, coins and XP as the server has them.

@@ -238,9 +238,8 @@ func _on_connection_lost(reason: String) -> void:
 
 ## A signpost was used. In development builds, holding Shift skips the level check.
 func _travel_from_signpost(destination_id: StringName) -> void:
-	var local := GameSession.authority as LocalAuthority
-	if local != null and OS.is_debug_build() and Input.is_key_pressed(KEY_SHIFT):
-		local.debug_skip_unlocks = true
+	if OS.is_debug_build() and Input.is_key_pressed(KEY_SHIFT):
+		GameSession.authority.debug_skip_unlocks = true
 	GameSession.authority.request_travel(destination_id)
 
 

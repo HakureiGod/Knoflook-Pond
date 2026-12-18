@@ -12,6 +12,7 @@ var _name_edit: LineEdit
 var _server_edit: LineEdit
 var _connect_button: Button
 var _test_guest: CheckBox
+var _join_key := ""
 var _status: Label
 
 
@@ -38,7 +39,9 @@ func _connect() -> void:
 	var key := _identity.guest_key
 	if _test_guest.button_pressed:
 		key = Crypto.new().generate_random_bytes(24).hex_encode()  # this window only, not saved
-	_authority.join(_identity.server, _identity.player_name, key, START_LOCATION)
+	_join_key = key
+	var start := StringName(_identity.last_location) if ContentDB.location(StringName(_identity.last_location)) != null else START_LOCATION
+	_authority.join(_identity.server, _identity.player_name, key, start)
 
 
 func _on_joined() -> void:
@@ -47,6 +50,12 @@ func _on_joined() -> void:
 
 
 func _on_join_failed(message: String) -> void:
+	# Last time's location may be locked again (or gone): start at the first location instead.
+	if _authority != null and _authority.location_id != START_LOCATION:
+		_status.text = "Joining %s instead..." % ContentDB.location(START_LOCATION).display_name
+		_authority.join_failed.connect(_on_join_failed, CONNECT_ONE_SHOT)
+		_authority.join(_identity.server, _identity.player_name, _join_key, START_LOCATION)
+		return
 	_authority = null
 	_connect_button.disabled = false
 	_status.text = "Couldn't join: %s" % message

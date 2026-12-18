@@ -10,6 +10,8 @@ const DEFAULT_SERVER := "ws://localhost:2567"
 var player_name := ""
 var server := DEFAULT_SERVER
 var guest_key := ""
+## The location the player was last in online (where "Play online" joins next time).
+var last_location := "forest_pond"
 
 
 static func load_or_create() -> OnlineIdentity:
@@ -20,6 +22,7 @@ static func load_or_create() -> OnlineIdentity:
 			identity.player_name = str(data.get("name", ""))
 			identity.server = str(data.get("server", DEFAULT_SERVER))
 			identity.guest_key = str(data.get("guest_key", ""))
+			identity.last_location = str(data.get("last_location", "forest_pond"))
 	if identity.guest_key.length() < 16:
 		identity.guest_key = Crypto.new().generate_random_bytes(24).hex_encode()
 		identity.save()
@@ -31,4 +34,12 @@ func save() -> void:
 	if file == null:
 		push_warning("OnlineIdentity: can't write %s." % PATH)
 		return
-	file.store_string(JSON.stringify({"name": player_name, "server": server, "guest_key": guest_key}, "\t"))
+	file.store_string(JSON.stringify({"name": player_name, "server": server, "guest_key": guest_key,
+		"last_location": last_location}, "\t"))
+
+
+## Remembers where the player is online, for the next "Play online".
+static func remember_location(location_id: StringName) -> void:
+	var identity := load_or_create()
+	identity.last_location = String(location_id)
+	identity.save()

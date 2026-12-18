@@ -2,7 +2,7 @@
 // Every message is described in docs/protocol.md.
 
 /** Bump when a message or the room state changes in a way old games can't handle. */
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 /** The room the game joins, one per location (split by the `location` join option). */
 export const LOCATION_ROOM = "location";
@@ -17,6 +17,7 @@ export const Msg = {
   reel: "reel",
   probeReply: "probe_reply",
   sell: "sell",
+  travel: "travel",
   // server -> game
   pong: "pong",
   moveRejected: "move_rejected",
@@ -30,6 +31,8 @@ export const Msg = {
   sold: "sold",
   sellRefused: "sell_refused",
   kicked: "kicked",
+  travelApproved: "travel_approved",
+  travelRefused: "travel_refused",
   // server -> everyone in the room
   caught: "caught",
 } as const;
@@ -45,4 +48,5 @@ export const JoinError = {
   alreadyPlaying: 4003, // no longer used: a second join takes over (see LocationRoom)
   badGuestKey: 4004,
   unknownLocation: 4005,
+  locationLocked: 4006,
 } as const;

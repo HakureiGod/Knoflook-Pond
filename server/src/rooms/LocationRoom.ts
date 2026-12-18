@@ -1,7 +1,8 @@
 // One fishing location shared by up to 50 players: who is here, where they stand, and the time
 // of day. Joining checks the game version, the player's name and their guest key; moving checks
 // speed and the location's edges. Fishing runs in FishingSystem (systems/fishing.ts); selling
-// happens at the stall; progress is saved per player (persistence/). Travel joins in step 6.
+// happens at the stall; progress is saved per player (persistence/). Travel: the `travel` message
+// checks the level, then the game leaves this room and joins the destination's room.
 
 import { createHash } from "node:crypto";
 import { Room, ServerError, type Client } from "colyseus";
@@ -15,6 +16,7 @@ import { FishingSystem, type FishingHost } from "../systems/fishing.js";
 import { PlayerProgress } from "../players/progress.js";
 import { JsonProgressStore, SAVE_VERSION, type ProgressStore } from "../persistence/progressStore.js";
 import { sellPrice } from "../rules/economyRules.js";
+import { refusalReason } from "../rules/travelRules.js";
 
 /** The game's running speed (client/features/player/player.gd RUN_SPEED), in m/s. */
 export const RUN_SPEED = 6.5;
@@ -39,6 +41,17 @@ interface OnlineGuest {
   kick: (reason: string) => void;
 }
 const onlineGuests = new Map<string, OnlineGuest>();
+/** Approved trips: a guest may join this location's room within a short time, whatever their
+ *  level (only matters for the development skip; a high enough level always gets in). */
+const travelPasses = new Map<string, { location: string; until: number }>();
+const TRAVEL_PASS_MS = 30_000;
+
+/** Only a server started with KP_DEV_UNLOCKS=1 honours the game's development "skip the level"
+ *  request (Shift+E at a signpost). A real server ignores it. */
+export function devUnlocksAllowed(): boolean {
+  return process.env.KP_DEV_UNLOCKS === "1";
+}
+
 /** Most fish one sale may name (more than any bag holds). */
 const MAX_SELL_COUNT = 200;
 
@@ -103,6 +116,9 @@ export class LocationRoom extends Room {
     },
     [Msg.sell]: (client: Client, data: { uids?: unknown }) => {
       this.handleSell(client, data);
+    },
+    [Msg.travel]: (client: Client, data: { location?: unknown; skip?: unknown }) => {
+      this.handleTravel(client, data);
     },
   };
 
@@ -171,8 +187,15 @@ export class LocationRoom extends Room {
     if (!/^[A-Za-z0-9_-]{16,64}$/.test(key)) throw new ServerError(JoinError.badGuestKey, "Your guest key is invalid.");
     const guestId = guestIdFor(key);
     const earlier = onlineGuests.get(guestId);
-    earlier?.kick("You joined from somewhere else.");
     const progress = earlier?.progress ?? this.loadProgress(guestId);
+    // A location room needs the level for it (or an approved trip), so it can't be joined directly
+    // to skip the signpost's check.
+    const pass = travelPasses.get(guestId);
+    const hasPass = pass !== undefined && pass.location === this.locationId && pass.until >= Date.now();
+    const locked = refusalReason(content, this.locationId, progress.xp, hasPass);
+    if (locked) throw new ServerError(JoinError.locationLocked, locked);
+    travelPasses.delete(guestId);
+    earlier?.kick("You joined from somewhere else.");
     onlineGuests.set(guestId, {
       sessionId: client.sessionId,
       progress,
@@ -233,6 +256,24 @@ export class LocationRoom extends Room {
     } catch (error) {
       console.error(`Saving ${seat.name} failed: ${(error as Error).message}`);
     }
+  }
+
+  /** `travel` message: may this player go to `location`? If so the game leaves this room and joins
+   *  that location's room (where onJoin checks again, honouring the pass given here). */
+  handleTravel(client: Client, data: { location?: unknown; skip?: unknown }, now = Date.now()): void {
+    const seat = this.seats.get(client.sessionId);
+    if (!seat) return;
+    const location = typeof data?.location === "string" ? data.location : "";
+    const skip = data?.skip === true && devUnlocksAllowed();
+    const reason = location === this.locationId ? "You are already here." : refusalReason(content, location, seat.progress.xp, skip);
+    if (reason) {
+      client.send(Msg.travelRefused, { location, reason });
+      return;
+    }
+    this.fishing.cancel(client.sessionId);
+    this.saveProgress(client.sessionId);
+    travelPasses.set(seat.guestId, { location, until: now + TRAVEL_PASS_MS });
+    client.send(Msg.travelApproved, { location });
   }
 
   /** `sell` message: sells the listed fish if the player stands at a fish stall. */

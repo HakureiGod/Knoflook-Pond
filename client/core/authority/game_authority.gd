@@ -40,6 +40,9 @@ signal fish_sold(count: int, coins: int)
 
 ## The world's time of day. Offline it runs on this device; online the server sets it.
 var clock := WorldClock.new()
+## Development only (Shift+E at a signpost): lets the next request_travel ignore the level.
+## Online, only a server started with KP_DEV_UNLOCKS=1 honours it.
+var debug_skip_unlocks := false
 ## What the player owns: inventory and money. Read it; only the authority changes it.
 var player := PlayerState.new()
 ## The location the player is in (set by request_travel).

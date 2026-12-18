@@ -148,3 +148,58 @@ test("selling works only at the stall and pays the server's prices", () => {
   assert.equal(seat.progress.bag.length, 1, "the perch is still there");
   room.onLeave(client);
 });
+
+function makeRoomAt(location: string): LocationRoom {
+  const room = new LocationRoom();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (room as any).clock = { setInterval: () => ({}), setTimeout: () => ({ clear() {} }) };
+  room.onCreate({ location });
+  return room;
+}
+
+test("travel: refused below the level, approved at it, and the lake room checks again", () => {
+  delete process.env.KP_DEV_UNLOCKS;
+  const pond = makeRoom();
+  const client = fakeClient("v1");
+  join(pond, client, { guestKey: key(70) });
+  pond.handleTravel(client, { location: "quiet_lake" });
+  const [type, data] = client.sent.at(-1)!;
+  assert.equal(type, "travel_refused");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  assert.match((data as any).reason, /level 5/);
+  pond.handleTravel(client, { location: "quiet_lake", skip: true });
+  assert.equal(client.sent.at(-1)![0], "travel_refused", "the skip is ignored on a normal server");
+  pond.handleTravel(client, { location: "forest_pond" });
+  assert.equal(client.sent.at(-1)![0], "travel_refused", "already here");
+
+  const lake = makeRoomAt("quiet_lake");
+  assert.throws(() => lake.onJoin(fakeClient("v2"), { location: "quiet_lake", name: "Tester", guestKey: key(70), protocol: PROTOCOL_VERSION }),
+    /level 5/, "joining the lake room directly is refused too");
+
+  pond.seatOf("v1")!.progress.xp = 100000; // well past level 5
+  pond.handleTravel(client, { location: "quiet_lake" });
+  assert.deepEqual(client.sent.at(-1), ["travel_approved", { location: "quiet_lake" }]);
+  pond.onLeave(client);
+  const arriving = fakeClient("v3");
+  lake.onJoin(arriving, { location: "quiet_lake", name: "Tester", guestKey: key(70), protocol: PROTOCOL_VERSION });
+  assert.equal(lake.seatOf("v3")!.progress.xp, 100000, "progress came along");
+  lake.onLeave(arriving);
+});
+
+test("travel: a development server honours the skip with a one-time pass", () => {
+  process.env.KP_DEV_UNLOCKS = "1";
+  const pond = makeRoom();
+  const client = fakeClient("w1");
+  join(pond, client, { guestKey: key(80) });
+  pond.handleTravel(client, { location: "quiet_lake", skip: true });
+  assert.equal(client.sent.at(-1)![0], "travel_approved");
+  pond.onLeave(client);
+  const lake = makeRoomAt("quiet_lake");
+  const arriving = fakeClient("w2");
+  lake.onJoin(arriving, { location: "quiet_lake", name: "Tester", guestKey: key(80), protocol: PROTOCOL_VERSION });
+  assert.ok(lake.seatOf("w2"), "the pass let a level 1 player in");
+  lake.onLeave(arriving);
+  assert.throws(() => lake.onJoin(fakeClient("w3"), { location: "quiet_lake", name: "Tester", guestKey: key(80), protocol: PROTOCOL_VERSION }),
+    /level 5/, "the pass works once");
+  delete process.env.KP_DEV_UNLOCKS;
+});

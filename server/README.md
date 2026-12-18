@@ -8,7 +8,10 @@ game's rules in `src/rules/` (a TypeScript copy of `client/core/rules/`, reading
 and location layouts in `src/content/layouts.ts` (where spots, stalls and water are, from
 `client/data/layouts/`).
 Online progress (bag, coins, XP) is saved per player in `saves/` (one JSON file each; git ignores the
-folder), and selling happens at the stall. Travel between location rooms arrives in the next step.
+folder), and selling happens at the stall. Players travel between location rooms with `travel`
+(level checked here, and again when joining a room). `start_server_dev.bat` starts it with
+`KP_DEV_UNLOCKS=1`, which also accepts the game's Shift+E "skip the level" shortcut; never use it for a
+server other people play on.
 
 ## Run (easiest)
 
