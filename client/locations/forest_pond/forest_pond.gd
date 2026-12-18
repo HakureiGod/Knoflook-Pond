@@ -25,6 +25,7 @@ const EDGE_SEGMENTS := 72
 const CAMERA_ONLY_LAYER := 2
 
 const WATER_SHADER: Shader = preload("res://assets/shaders/water.gdshader")
+const DAY_NIGHT_CYCLE_SCENE: PackedScene = preload("res://features/environment/day_night_cycle.tscn")
 
 var _noise := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
@@ -65,41 +66,11 @@ func height_at(x: float, z: float) -> float:
 
 # --- Pieces ---------------------------------------------------------------------------------
 
+## Sky, sun and lighting come from the shared day/night cycle; the game world sets its time.
 func _add_environment() -> void:
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color("5b84c2")
-	sky_material.sky_horizon_color = Color("cfe0e6")
-	sky_material.ground_horizon_color = Color("b8c7a4")
-	sky_material.ground_bottom_color = Color("44523a")
-	var sky := Sky.new()
-	sky.sky_material = sky_material
-
-	# Lighting values tuned for the Compatibility renderer: see docs/decisions/0004.
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
-	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("a8bccc")
-	environment.ambient_light_energy = 0.25
-	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.fog_enabled = true
-	environment.fog_light_color = Color("cfe0e6")
-	environment.fog_density = 0.004
-	var world_environment := WorldEnvironment.new()
-	world_environment.name = "WorldEnvironment"
-	world_environment.environment = environment
-	add_child(world_environment)
-
-	var sun := DirectionalLight3D.new()
-	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-45.0, -40.0, 0.0)
-	sun.light_color = Color("fff1dc")
-	sun.light_energy = 0.9
-	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 40.0
-	add_child(sun)
+	var cycle: DayNightCycle = DAY_NIGHT_CYCLE_SCENE.instantiate()
+	cycle.name = "DayNightCycle"
+	add_child(cycle)
 
 
 func _add_ground() -> void:

@@ -1,6 +1,7 @@
 extends Control
 ## The play screen: loads a location into the low-resolution viewport, places the player at the
-## location's SpawnPoint and sets up the camera. UI (HUD, menus) sits on top at full resolution.
+## location's SpawnPoint and sets up the camera. It also runs the world clock and passes the time
+## to the location's DayNightCycle. UI (HUD, menus) sits on top at full resolution.
 
 const BOOT_SCENE := "res://features/menus/boot.tscn"
 const PLAYER_SCENE: PackedScene = preload("res://features/player/player.tscn")
@@ -8,18 +9,32 @@ const CAMERA_SCENE: PackedScene = preload("res://features/camera/follow_camera.t
 
 ## Which location to load (an id from data/locations.json).
 @export var location_id: StringName = &"forest_pond"
+## In development builds, holding T runs the clock this many times faster.
+const DEBUG_FAST_TIME := 120.0
 
 @onready var _pixels: PixelViewport = %PixelViewport
 @onready var _location_label: Label = %LocationLabel
+@onready var _clock_label: Label = %ClockLabel
 @onready var _back_button: Button = %BackButton
 
 var player: Player
 var camera: FollowCamera
+var clock := WorldClock.new()
+var _day_night: DayNightCycle
 
 
 func _ready() -> void:
 	_back_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(BOOT_SCENE))
 	load_location(location_id)
+
+
+func _process(delta: float) -> void:
+	# Development shortcut: hold T to watch a whole day in about 12 seconds.
+	var speed := DEBUG_FAST_TIME if OS.is_debug_build() and Input.is_physical_key_pressed(KEY_T) else 1.0
+	clock.advance(delta, speed)
+	if _day_night != null:
+		_day_night.time_of_day = clock.time_of_day
+	_clock_label.text = clock.formatted()
 
 
 func load_location(id: StringName) -> void:
@@ -30,6 +45,9 @@ func load_location(id: StringName) -> void:
 	var location: Node3D = (load(location_def.scene_path) as PackedScene).instantiate()
 	_pixels.add_world(location)
 	_location_label.text = location_def.display_name
+	_day_night = location.get_node_or_null("DayNightCycle") as DayNightCycle
+	if _day_night != null:
+		_day_night.time_of_day = clock.time_of_day
 
 	var spawn := location.get_node_or_null("SpawnPoint") as Node3D
 	player = PLAYER_SCENE.instantiate()
