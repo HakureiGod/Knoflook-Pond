@@ -1,22 +1,16 @@
 extends Control
-## Milestone 0 boot screen: confirms the project, autoloads and game data load correctly.
-## Shows every fish (real sprite or tinted placeholder). Replaced by the main menu in Milestone 1.
+## The start screen: Play (offline) or Play online. Also confirms the game data loaded correctly
+## and shows every fish (real sprite or tinted placeholder).
 
 const SPRITE_SCALE := 3
 const ERROR_COLOR := Color("ff8a80")
 const GAME_WORLD_SCENE := "res://features/world/game_world.tscn"
-const RENDER_TEST_SCENE := "res://spikes/phone_test/phone_test.tscn"
-const NET_TEST_SCENE := "res://spikes/net_test/net_test.tscn"
-const MOVEMENT_TEST_SCENE := "res://spikes/movement_test/movement_test.tscn"
 const ONLINE_MENU_SCENE := "res://features/menus/online_menu.tscn"
 
 @onready var _status: Label = %Status
 @onready var _fish_row: HFlowContainer = %FishRow
 @onready var _play_button: Button = %PlayButton
 @onready var _play_online_button: Button = %PlayOnlineButton
-@onready var _render_test_button: Button = %RenderTestButton
-@onready var _net_test_button: Button = %NetTestButton
-@onready var _movement_test_button: Button = %MovementTestButton
 
 
 func _ready() -> void:
@@ -25,12 +19,6 @@ func _ready() -> void:
 		func() -> void: get_tree().change_scene_to_file(GAME_WORLD_SCENE))
 	_play_online_button.pressed.connect(
 		func() -> void: get_tree().change_scene_to_file(ONLINE_MENU_SCENE))
-	_render_test_button.pressed.connect(
-		func() -> void: get_tree().change_scene_to_file(RENDER_TEST_SCENE))
-	_net_test_button.pressed.connect(
-		func() -> void: get_tree().change_scene_to_file(NET_TEST_SCENE))
-	_movement_test_button.pressed.connect(
-		func() -> void: get_tree().change_scene_to_file(MOVEMENT_TEST_SCENE))
 
 	var version: String = ProjectSettings.get_setting("application/config/version", "?")
 	var lines: PackedStringArray = [

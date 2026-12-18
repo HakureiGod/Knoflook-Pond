@@ -3,7 +3,7 @@
 The Knoflook Pond multiplayer server: [Colyseus](https://colyseus.io) 0.18 on Node.js, written in TypeScript.
 
 Rooms: `location`, one per fishing location (up to 50 players: join checks, positions, the world
-clock, and fishing decided in `src/systems/fishing.ts`; see `docs/protocol.md`), and `spike_room`, the Milestone 0 connection test. It also has the
+clock, and fishing decided in `src/systems/fishing.ts`; see `docs/protocol.md`). It also has the
 game's rules in `src/rules/` (a TypeScript copy of `client/core/rules/`, reading `client/data/`),
 and location layouts in `src/content/layouts.ts` (where spots, stalls and water are, from
 `client/data/layouts/`).

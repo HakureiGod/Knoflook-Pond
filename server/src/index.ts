@@ -1,5 +1,4 @@
 import { defineServer, defineRoom } from "colyseus";
-import { SpikeRoom } from "./rooms/SpikeRoom.js";
 import { LocationRoom } from "./rooms/LocationRoom.js";
 import { LOCATION_ROOM, PROTOCOL_VERSION } from "./protocol.js";
 import { content } from "./content/shared.js";
@@ -12,8 +11,6 @@ const server = defineServer({
   rooms: {
     // One room per location: players asking for the same `location` share a room.
     [LOCATION_ROOM]: defineRoom(LocationRoom).filterBy(["location"]),
-    // Milestone 0 connection test (removed later in Milestone 4).
-    spike_room: defineRoom(SpikeRoom),
   },
 });
 

@@ -14,7 +14,7 @@ extends RefCounted
 ## Usage:
 ##     var net := NetworkClient.new()
 ##     net.entity_added.connect(_on_player_added)
-##     net.join("ws://localhost:2567", "spike_room", SpikeSchema.RoomState, [&"players"], {"name": "Shiro"})
+##     net.join("ws://localhost:2567", Protocol.LOCATION_ROOM, LocationSchema.RoomState, [&"players"], {...})
 
 ## Joined the room. `session_id` identifies this client in the room's collections.
 signal connected(session_id: String)
