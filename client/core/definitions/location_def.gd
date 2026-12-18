@@ -5,6 +5,8 @@ extends RefCounted
 var id: StringName
 var display_name: String
 var unlock_level: int
+## The location's scene (res://...). Empty while a location is planned but not built yet.
+var scene_path: String
 
 
 ## Builds a LocationDef from one JSON entry. Problems are appended to `errors`;
@@ -26,4 +28,10 @@ static func from_dict(data: Dictionary, errors: PackedStringArray) -> LocationDe
 	if def.unlock_level < 1:
 		errors.append("%s needs an unlock_level of 1 or more." % label)
 
+	def.scene_path = str(data.get("scene", ""))
 	return def
+
+
+## True if this location has a scene that can be loaded.
+func is_built() -> bool:
+	return not scene_path.is_empty() and ResourceLoader.exists(scene_path)

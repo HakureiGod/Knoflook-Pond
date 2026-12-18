@@ -11,6 +11,7 @@ script = ExtResource("1_camera")
 [node name="Pivot" type="Node3D" parent="."]
 
 [node name="SpringArm3D" type="SpringArm3D" parent="Pivot"]
+collision_mask = 3
 shape = SubResource("SphereShape3D_arm")
 spring_length = 5.5
 margin = 0.1

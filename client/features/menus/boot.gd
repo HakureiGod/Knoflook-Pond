@@ -4,18 +4,22 @@ extends Control
 
 const SPRITE_SCALE := 3
 const ERROR_COLOR := Color("ff8a80")
+const GAME_WORLD_SCENE := "res://features/world/game_world.tscn"
 const RENDER_TEST_SCENE := "res://spikes/phone_test/phone_test.tscn"
 const NET_TEST_SCENE := "res://spikes/net_test/net_test.tscn"
 const MOVEMENT_TEST_SCENE := "res://spikes/movement_test/movement_test.tscn"
 
 @onready var _status: Label = %Status
 @onready var _fish_row: HFlowContainer = %FishRow
+@onready var _play_button: Button = %PlayButton
 @onready var _render_test_button: Button = %RenderTestButton
 @onready var _net_test_button: Button = %NetTestButton
 @onready var _movement_test_button: Button = %MovementTestButton
 
 
 func _ready() -> void:
+	_play_button.pressed.connect(
+		func() -> void: get_tree().change_scene_to_file(GAME_WORLD_SCENE))
 	_render_test_button.pressed.connect(
 		func() -> void: get_tree().change_scene_to_file(RENDER_TEST_SCENE))
 	_net_test_button.pressed.connect(

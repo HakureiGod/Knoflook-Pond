@@ -1,0 +1,380 @@
+extends Node3D
+## The Forest Pond: the starting location.
+##
+## Built from code for now (terrain, water, trees, rocks, grass, pier, campfire), with collision
+## so the player can walk on the ground and the pier. An invisible edge keeps the player out of
+## the water, with a gap for the pier. Hand-made art from Blender can replace pieces later
+## without changing how the game loads a location (a scene with a SpawnPoint).
+
+const WORLD_SIZE := 60.0
+const GRID_CELLS := 40
+const POND_RADIUS := 9.0
+const TREE_COUNT := 120
+const ROCK_COUNT := 40
+const GRASS_COUNT := 1200
+## The pier runs from the shore towards the pond's centre, along +Z.
+const PIER_WIDTH := 1.6
+const PIER_LENGTH := 5.5
+const PIER_DECK_TOP := 0.36
+const PIER_RAMP_LENGTH := 2.0
+## Height of the invisible walls at the shoreline and along the pier.
+const EDGE_HEIGHT := 3.0
+const EDGE_SEGMENTS := 72
+
+## Physics layer 2 ("camera_only"): solid for the camera, not for the player.
+const CAMERA_ONLY_LAYER := 2
+
+const WATER_SHADER: Shader = preload("res://assets/shaders/water.gdshader")
+
+var _noise := FastNoiseLite.new()
+var _rng := RandomNumberGenerator.new()
+var _fire_light: OmniLight3D
+var _time := 0.0
+
+
+func _ready() -> void:
+	_rng.seed = 7
+	_noise.seed = 7
+	_noise.frequency = 0.06
+	_add_environment()
+	_add_ground()
+	_add_water()
+	_add_trees()
+	_add_rocks()
+	_add_grass()
+	_add_pier()
+	_add_shore_edge()
+	_add_campfire()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	_fire_light.light_energy = 1.6 + sin(_time * 13.0) * 0.15 + sin(_time * 7.3) * 0.1
+
+
+## Ground height at a point: gentle noise hills with a bowl for the pond.
+func height_at(x: float, z: float) -> float:
+	var height: float = 0.35 + _noise.get_noise_2d(x, z) * 0.8
+	var bowl_radius: float = POND_RADIUS + 2.0
+	var distance: float = Vector2(x, z).length()
+	if distance < bowl_radius:
+		var t: float = 1.0 - distance / bowl_radius
+		height = lerpf(height, -1.6, smoothstep(0.0, 0.6, t))
+	return height
+
+
+# --- Pieces ---------------------------------------------------------------------------------
+
+func _add_environment() -> void:
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color("5b84c2")
+	sky_material.sky_horizon_color = Color("cfe0e6")
+	sky_material.ground_horizon_color = Color("b8c7a4")
+	sky_material.ground_bottom_color = Color("44523a")
+	var sky := Sky.new()
+	sky.sky_material = sky_material
+
+	# Lighting values tuned for the Compatibility renderer: see docs/decisions/0004.
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color("a8bccc")
+	environment.ambient_light_energy = 0.25
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.fog_enabled = true
+	environment.fog_light_color = Color("cfe0e6")
+	environment.fog_density = 0.004
+	var world_environment := WorldEnvironment.new()
+	world_environment.name = "WorldEnvironment"
+	world_environment.environment = environment
+	add_child(world_environment)
+
+	var sun := DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.rotation_degrees = Vector3(-45.0, -40.0, 0.0)
+	sun.light_color = Color("fff1dc")
+	sun.light_energy = 0.9
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 40.0
+	add_child(sun)
+
+
+func _add_ground() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cell: float = WORLD_SIZE / GRID_CELLS
+	var half: float = WORLD_SIZE / 2.0
+	for gz: int in GRID_CELLS:
+		for gx: int in GRID_CELLS:
+			var x0: float = -half + gx * cell
+			var z0: float = -half + gz * cell
+			var a := _ground_point(x0, z0)
+			var b := _ground_point(x0 + cell, z0)
+			var c := _ground_point(x0 + cell, z0 + cell)
+			var d := _ground_point(x0, z0 + cell)
+			LowPoly.add_flat_triangle(st, a, b, c, _ground_color(a, b, c))
+			LowPoly.add_flat_triangle(st, a, c, d, _ground_color(a, c, d))
+	var mesh := st.commit()
+
+	var ground := StaticBody3D.new()
+	ground.name = "Ground"
+	var visual := MeshInstance3D.new()
+	visual.mesh = mesh
+	visual.material_override = LowPoly.vertex_color_material()
+	ground.add_child(visual)
+	var collision := CollisionShape3D.new()
+	collision.shape = mesh.create_trimesh_shape()
+	ground.add_child(collision)
+	add_child(ground)
+
+
+func _add_water() -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(POND_RADIUS * 2.4, POND_RADIUS * 2.4)
+	plane.subdivide_width = 16
+	plane.subdivide_depth = 16
+	var material := ShaderMaterial.new()
+	material.shader = WATER_SHADER
+	var water := MeshInstance3D.new()
+	water.name = "Water"
+	water.mesh = plane
+	water.material_override = material
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(water)
+
+
+func _add_trees() -> void:
+	var trunks := LowPoly.multimesh(LowPoly.cylinder(0.12, 0.18, 1.2, 5), TREE_COUNT)
+	var crowns := LowPoly.multimesh(LowPoly.cone(1.1, 2.6, 6), TREE_COUNT)
+	trunks.name = "TreeTrunks"
+	crowns.name = "TreeCrowns"
+	add_child(trunks)
+	add_child(crowns)
+	var bodies := StaticBody3D.new()
+	bodies.name = "TreeCollision"
+	add_child(bodies)
+	# Crowns only block the camera (physics layer 2), so it never ends up inside a tree.
+	var crown_bodies := StaticBody3D.new()
+	crown_bodies.name = "TreeCrownCameraCollision"
+	crown_bodies.collision_layer = CAMERA_ONLY_LAYER
+	crown_bodies.collision_mask = 0
+	add_child(crown_bodies)
+
+	var greens: Array[Color] = [Color("2f6b45"), Color("3c7d4a"), Color("27594a"), Color("4a8a3f")]
+	var half: float = WORLD_SIZE / 2.0 - 2.0
+	var placed: int = 0
+	while placed < TREE_COUNT:
+		var spot := Vector2(_rng.randf_range(-half, half), _rng.randf_range(-half, half))
+		if spot.length() < POND_RADIUS + 3.5 or _near_pier_path(spot):
+			continue
+		var ground_y: float = height_at(spot.x, spot.y)
+		var size: float = _rng.randf_range(0.8, 1.5)
+		var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size)
+		trunks.multimesh.set_instance_transform(placed, Transform3D(basis, Vector3(spot.x, ground_y + 0.6 * size, spot.y)))
+		trunks.multimesh.set_instance_color(placed, Color("6b4a32"))
+		crowns.multimesh.set_instance_transform(placed, Transform3D(basis, Vector3(spot.x, ground_y + 2.5 * size, spot.y)))
+		var crown_color: Color = Color("c8743a") if _rng.randf() < 0.1 else greens[_rng.randi() % greens.size()]
+		crowns.multimesh.set_instance_color(placed, crown_color)
+		_add_shape(bodies, _cylinder_shape(0.2 * size, 3.8 * size), Vector3(spot.x, ground_y + 1.9 * size, spot.y))
+		_add_shape(crown_bodies, _cylinder_shape(0.8 * size, 2.2 * size), Vector3(spot.x, ground_y + 2.5 * size, spot.y))
+		placed += 1
+
+
+func _add_rocks() -> void:
+	var rock_mesh := SphereMesh.new()
+	rock_mesh.radius = 0.5
+	rock_mesh.height = 0.7
+	rock_mesh.radial_segments = 6
+	rock_mesh.rings = 3
+	var rocks := LowPoly.multimesh(rock_mesh, ROCK_COUNT)
+	rocks.name = "Rocks"
+	add_child(rocks)
+	var bodies := StaticBody3D.new()
+	bodies.name = "RockCollision"
+	add_child(bodies)
+	var placed: int = 0
+	while placed < ROCK_COUNT:
+		# Half the rocks line the shore, the rest are scattered.
+		var angle: float = _rng.randf() * TAU
+		var distance: float = POND_RADIUS + _rng.randf_range(-0.5, 1.5) if placed % 2 == 0 \
+			else _rng.randf_range(POND_RADIUS + 3.0, WORLD_SIZE / 2.0 - 2.0)
+		var spot := Vector2(cos(angle), sin(angle)) * distance
+		if _near_pier_path(spot):
+			continue
+		var size: float = _rng.randf_range(0.5, 1.6)
+		var position := Vector3(spot.x, height_at(spot.x, spot.y), spot.y)
+		var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(size, size * 0.8, size))
+		rocks.multimesh.set_instance_transform(placed, Transform3D(basis, position))
+		var grey: float = _rng.randf_range(0.45, 0.62)
+		rocks.multimesh.set_instance_color(placed, Color(grey, grey, grey * 1.05))
+		var shape := SphereShape3D.new()
+		shape.radius = 0.4 * size
+		_add_shape(bodies, shape, position)
+		placed += 1
+
+
+func _add_grass() -> void:
+	var grass := LowPoly.multimesh(LowPoly.cone(0.09, 0.4, 3), GRASS_COUNT)
+	grass.name = "Grass"
+	grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(grass)
+	var half: float = WORLD_SIZE / 2.0 - 1.0
+	var placed: int = 0
+	while placed < GRASS_COUNT:
+		var spot := Vector2(_rng.randf_range(-half, half), _rng.randf_range(-half, half))
+		var ground_y: float = height_at(spot.x, spot.y)
+		if ground_y < 0.15:
+			continue
+		var size: float = _rng.randf_range(0.7, 1.4)
+		var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size)
+		grass.multimesh.set_instance_transform(placed, Transform3D(basis, Vector3(spot.x, ground_y + 0.2 * size, spot.y)))
+		grass.multimesh.set_instance_color(placed, Color("5f9a45").lerp(Color("a8b84e"), _rng.randf()))
+		placed += 1
+
+
+func _add_pier() -> void:
+	var wood := LowPoly.solid_material(Color("8a6240"))
+	var shore_z: float = POND_RADIUS + 1.5
+	var pier := StaticBody3D.new()
+	pier.name = "Pier"
+	add_child(pier)
+
+	var deck := BoxMesh.new()
+	deck.size = Vector3(PIER_WIDTH, 0.12, PIER_LENGTH)
+	var deck_center := Vector3(0.0, PIER_DECK_TOP - 0.06, shore_z - PIER_LENGTH / 2.0)
+	_add_visual(pier, deck, wood, deck_center)
+	var deck_shape := BoxShape3D.new()
+	deck_shape.size = deck.size
+	_add_shape(pier, deck_shape, deck_center)
+
+	for z: float in [shore_z - 1.5, shore_z - PIER_LENGTH + 0.3]:
+		for x: float in [-PIER_WIDTH / 2.0 + 0.1, PIER_WIDTH / 2.0 - 0.1]:
+			_add_visual(pier, LowPoly.cylinder(0.08, 0.08, 2.0, 5), wood, Vector3(x, -0.6, z))
+
+	# A short ramp of boards from the sand up onto the deck (the player can't step up 30 cm).
+	var ramp_low := Vector3(0.0, height_at(0.0, shore_z + PIER_RAMP_LENGTH) - 0.02, shore_z + PIER_RAMP_LENGTH)
+	var ramp_high := Vector3(0.0, PIER_DECK_TOP, shore_z)
+	var ramp_vector := ramp_high - ramp_low
+	var ramp := BoxMesh.new()
+	ramp.size = Vector3(PIER_WIDTH, 0.1, ramp_vector.length())
+	var ramp_center := (ramp_low + ramp_high) / 2.0 + Vector3(0.0, -0.05, 0.0)
+	var ramp_visual := _add_visual(pier, ramp, wood, ramp_center)
+	ramp_visual.rotation.x = atan2(ramp_vector.y, -ramp_vector.z)
+	var ramp_shape := BoxShape3D.new()
+	ramp_shape.size = ramp.size
+	var ramp_collision := CollisionShape3D.new()
+	ramp_collision.shape = ramp_shape
+	ramp_collision.position = ramp_center
+	ramp_collision.rotation.x = ramp_visual.rotation.x
+	pier.add_child(ramp_collision)
+
+
+## Invisible walls just inside the shoreline, with a gap where the pier starts, plus invisible
+## railings along both sides and the end of the pier.
+func _add_shore_edge() -> void:
+	var edge := StaticBody3D.new()
+	edge.name = "ShoreEdge"
+	add_child(edge)
+	var radius: float = POND_RADIUS + 0.6
+	var segment_length: float = TAU * radius / EDGE_SEGMENTS * 1.05
+	for i: int in EDGE_SEGMENTS:
+		var angle: float = (i + 0.5) * TAU / EDGE_SEGMENTS
+		var spot := Vector3(sin(angle) * radius, EDGE_HEIGHT / 2.0, cos(angle) * radius)
+		if absf(spot.x) < PIER_WIDTH / 2.0 + 0.1 and spot.z > 0.0:
+			continue  # leave exactly the pier's width open
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(segment_length, EDGE_HEIGHT, 0.2)
+		var wall := CollisionShape3D.new()
+		wall.shape = shape
+		wall.position = spot
+		wall.rotation.y = angle
+		edge.add_child(wall)
+
+	var shore_z: float = POND_RADIUS + 1.5
+	var pier_end: float = shore_z - PIER_LENGTH
+	var rail_start: float = radius * cos(asin(PIER_WIDTH / radius)) + 0.6
+	var rail_length: float = rail_start - pier_end
+	for side: float in [-1.0, 1.0]:
+		var rail := BoxShape3D.new()
+		rail.size = Vector3(0.2, EDGE_HEIGHT, rail_length)
+		_add_shape(edge, rail, Vector3(side * (PIER_WIDTH / 2.0 + 0.1), PIER_DECK_TOP + EDGE_HEIGHT / 2.0,
+			pier_end + rail_length / 2.0))
+	var end_wall := BoxShape3D.new()
+	end_wall.size = Vector3(PIER_WIDTH + 0.4, EDGE_HEIGHT, 0.2)
+	_add_shape(edge, end_wall, Vector3(0.0, PIER_DECK_TOP + EDGE_HEIGHT / 2.0, pier_end - 0.1))
+
+
+func _add_campfire() -> void:
+	var spot := Vector2(-POND_RADIUS - 2.5, 3.0)
+	var ground_y: float = height_at(spot.x, spot.y)
+	var campfire := StaticBody3D.new()
+	campfire.name = "Campfire"
+	campfire.position = Vector3(spot.x, ground_y, spot.y)
+	add_child(campfire)
+
+	var stone := LowPoly.solid_material(Color("7d7f82"))
+	for i: int in 7:
+		var angle: float = i * TAU / 7.0
+		var stone_mesh := SphereMesh.new()
+		stone_mesh.radius = 0.16
+		stone_mesh.height = 0.2
+		stone_mesh.radial_segments = 5
+		stone_mesh.rings = 2
+		_add_visual(campfire, LowPoly.flat_shaded(stone_mesh), stone, Vector3(cos(angle) * 0.55, 0.06, sin(angle) * 0.55))
+	var flame := _add_visual(campfire, LowPoly.cone(0.35, 0.8, 5), LowPoly.glow_material(Color("ffb347")), Vector3(0, 0.4, 0))
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add_shape(campfire, _cylinder_shape(0.7, 0.6), Vector3(0, 0.3, 0))
+
+	_fire_light = OmniLight3D.new()
+	_fire_light.light_color = Color("ff9a4a")
+	_fire_light.omni_range = 7.0
+	_fire_light.position = Vector3(0, 1.0, 0)
+	campfire.add_child(_fire_light)
+
+
+# --- Helpers --------------------------------------------------------------------------------
+
+## True near the path from the spawn area to the pier, so nothing blocks the way.
+func _near_pier_path(spot: Vector2) -> bool:
+	return absf(spot.x) < 2.5 and spot.y > POND_RADIUS - 1.0 and spot.y < POND_RADIUS + 7.0 + PIER_RAMP_LENGTH
+
+
+func _ground_point(x: float, z: float) -> Vector3:
+	return Vector3(x, height_at(x, z), z)
+
+
+func _ground_color(a: Vector3, b: Vector3, c: Vector3) -> Color:
+	var y: float = (a.y + b.y + c.y) / 3.0
+	if y < -0.2:
+		return Color("4e5e44")  # pond bed
+	if y < 0.22:
+		return Color("b99f6a")  # sandy shore
+	var center := (a + b + c) / 3.0
+	var variation: float = _noise.get_noise_2d(center.x * 3.0, center.z * 3.0) * 0.5 + 0.5
+	return Color("4a7f3a").lerp(Color("6b9444"), variation)
+
+
+func _add_visual(parent: Node3D, mesh: Mesh, material: Material, position: Vector3) -> MeshInstance3D:
+	var visual := MeshInstance3D.new()
+	visual.mesh = mesh
+	visual.material_override = material
+	visual.position = position
+	parent.add_child(visual)
+	return visual
+
+
+func _add_shape(body: StaticBody3D, shape: Shape3D, position: Vector3) -> void:
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	collision.position = position
+	body.add_child(collision)
+
+
+func _cylinder_shape(radius: float, height: float) -> CylinderShape3D:
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	return shape

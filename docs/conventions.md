@@ -19,6 +19,13 @@ Read this before writing code. It is short on purpose.
    written in `docs/decisions/`.
 8. **`addons/` is third-party code only.**
 
+## Physics layers
+
+| Layer | Name | Used for |
+| --- | --- | --- |
+| 1 | world | Everything solid: ground, trees, rocks, buildings, invisible edges |
+| 2 | camera_only | Shapes only the camera bumps into, such as tree crowns |
+
 ## GDScript style
 
 - Static typing everywhere: `var speed: float = 4.0`, `func roll(rng: RandomNumberGenerator) -> FishDef:`.

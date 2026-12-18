@@ -4,7 +4,8 @@ extends Node3D
 ##
 ## Rotate: hold the right mouse button and drag, use Q/E, or the gamepad's right stick.
 ## Zoom: mouse wheel. A SpringArm3D pulls the camera closer instead of clipping through
-## trees and walls. Reads only named input actions (camera_*, zoom_*).
+## trees and walls: it collides with physics layers 1 ("world") and 2 ("camera_only").
+## Reads only named input actions (camera_*, zoom_*).
 
 ## The node to follow, usually the Player.
 @export var target: Node3D

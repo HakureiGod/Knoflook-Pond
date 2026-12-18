@@ -88,6 +88,10 @@ func _check_cross_references() -> void:
 	for location_def: LocationDef in _locations.values():
 		if fish_in_location(location_def.id).is_empty():
 			warnings.append("location '%s' has no fish yet." % location_def.id)
+		if location_def.scene_path.is_empty():
+			warnings.append("location '%s' has no scene yet." % location_def.id)
+		elif not location_def.is_built():
+			errors.append("location '%s' points to missing scene %s." % [location_def.id, location_def.scene_path])
 
 
 func _read_list(path: String, key: String) -> Array:

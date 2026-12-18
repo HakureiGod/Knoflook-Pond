@@ -1,7 +1,7 @@
 {
   "version": 1,
   "locations": [
-    { "id": "forest_pond", "name": "Forest Pond", "unlock_level": 1 },
+    { "id": "forest_pond", "name": "Forest Pond", "unlock_level": 1, "scene": "res://locations/forest_pond/forest_pond.tscn" },
     { "id": "quiet_lake", "name": "Quiet Lake", "unlock_level": 5 },
     { "id": "mountain_lake", "name": "Mountain Lake and Stream", "unlock_level": 10 },
     { "id": "coast_pier", "name": "Coast and Pier", "unlock_level": 15 }
