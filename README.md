@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.15-alpha**, Milestone 3 (inventory, selling, progression) in progress.
+Status: **0.0.16-alpha**, Milestone 3 (inventory, selling, progression) in progress.
 
 ## What's in this repository
 
@@ -38,6 +38,13 @@ godot --headless --path . -s res://tests/run_tests.gd
 ```
 
 It prints how many tests ran and lists any failures. Tests live in `client/tests/test_*.gd`.
+
+## Save file
+
+Offline progress (bag, coins, XP) is saved automatically to `save.json` in Godot's user folder:
+on Windows `%APPDATA%\Godot\app_userdata\Knoflook Pond\`. A backup of the previous save sits
+next to it (`save.json.bak`). To start over, close the game and delete both files. A damaged or
+hand-edited save is set aside as `save.json.broken` and the backup is loaded instead.
 
 ## Key ideas (short version)
 

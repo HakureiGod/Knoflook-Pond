@@ -36,6 +36,17 @@ func _init() -> void:
 	player.inventory.capacity = ContentDB.fishing_settings().bag_capacity
 
 
+## Replaces the player's progress with saved data (GameSession does this at start).
+func restore_player(state: PlayerState) -> void:
+	cancel_cast()
+	# A bag never shrinks below the starting size, even if the data's starting size went up.
+	state.inventory.capacity = maxi(state.inventory.capacity, ContentDB.fishing_settings().bag_capacity)
+	player = state
+	inventory_changed.emit()
+	wallet_changed.emit(player.money)
+	xp_changed.emit(player.xp)
+
+
 func request_travel(new_location_id: StringName) -> void:
 	cancel_cast()
 	location_id = new_location_id
