@@ -10,7 +10,8 @@ extends Node3D
 ## This controller only shows it: the bobber dips with a "!" when a fish bites, and pressing
 ## cast in time asks the authority to hook it (submit_hook). A hooked fish starts the reel
 ## minigame (reel_began; GameWorld shows the ReelMinigame), whose presses go back to the
-## authority (finish_reel). Results appear as short messages through EventBus.toast_requested.
+## authority (finish_reel). A landed fish is shown on the catch card (fish_landed); other
+## results appear as short messages through EventBus.toast_requested.
 
 ## Text for the on-screen hint ("" hides it).
 signal prompt_changed(text: String)
@@ -24,6 +25,8 @@ signal fishing_changed(is_fishing: bool)
 signal reel_began(challenge: ReelChallenge)
 ## The fight is decided (or abandoned): hide the reel minigame.
 signal reel_ended()
+## A fish was landed (GameWorld shows the catch card).
+signal fish_landed(result: CatchResult)
 
 enum State { IDLE, CHARGING, CASTING, WAITING, BITE, FIGHTING, REELING }
 
@@ -199,9 +202,7 @@ func _on_catch_resolved(result: CatchResult) -> void:
 	reel_ended.emit()
 	_bobber.end_bite()
 	if result.landed:
-		var fish_def := ContentDB.fish(result.fish_id)
-		var fish_name := fish_def.display_name if fish_def != null else String(result.fish_id)
-		EventBus.toast_requested.emit("You caught a %s! (%.2f kg)" % [fish_name, result.weight_kg])
+		fish_landed.emit(result)
 	else:
 		EventBus.toast_requested.emit("The line went slack... it got away!")
 	reel_in()

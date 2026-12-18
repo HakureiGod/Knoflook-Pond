@@ -30,6 +30,7 @@ var camera: FollowCamera
 var fishing: FishingController
 var clock: WorldClock
 var reel_minigame: ReelMinigame
+var catch_card: CatchCard
 var _day_night: DayNightCycle
 
 
@@ -41,6 +42,9 @@ func _ready() -> void:
 	reel_minigame.name = "ReelMinigame"
 	add_child(reel_minigame)
 	move_child(reel_minigame, _touch_controls.get_index())  # under the touch buttons
+	catch_card = CatchCard.new()
+	catch_card.name = "CatchCard"
+	add_child(catch_card)
 	load_location(location_id)
 
 
@@ -87,6 +91,10 @@ func load_location(id: StringName) -> void:
 	fishing.reel_began.connect(reel_minigame.start)
 	fishing.reel_ended.connect(reel_minigame.stop)
 	reel_minigame.finished.connect(fishing.finish_reel)
+	fishing.fish_landed.connect(catch_card.show_catch)
+	fishing.fishing_changed.connect(func(is_fishing: bool) -> void:
+		if is_fishing:
+			catch_card.dismiss())
 
 
 func _on_charge_changed(amount: float) -> void:
