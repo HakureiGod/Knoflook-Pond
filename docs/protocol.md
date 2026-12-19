@@ -4,7 +4,7 @@ Every message between the game and the server, one row each. Names live in
 `client/core/net/protocol.gd` and `server/src/protocol.ts`; the room state layout in
 `client/core/net/location_schema.gd` and `server/src/schema/LocationState.ts`.
 
-Protocol version: **11** (2: fishing; 3: saved progress, selling, takeover; 4: travel; 5: chat; 6: characters; 7: clothes; 8: gear; 9: weather; 10: sitting and emotes; 11: stone skipping). Bump it on both sides when a message or the state changes in a way an
+Protocol version: **11** (2: fishing; 3: saved progress, selling, takeover; 4: travel; 5: chat; 6: characters; 7: clothes; 8: gear; 9: weather; 10: sitting and emotes; 11: stone skipping; 12: props). Bump it on both sides when a message or the state changes in a way an
 older game can't handle; the server then refuses older games with "please update".
 
 ## Joining
@@ -109,6 +109,16 @@ they are.
 | Message | Direction | Data | What happens |
 | --- | --- | --- | --- |
 | `pose` | game → server | `{pose}` | One of the poses above; shown to everyone through `players.*.pose`. Anything else is ignored. Where the player sits comes from their normal `move` messages. |
+
+## Props (version 12)
+
+| Message | Direction | Data | What happens |
+| --- | --- | --- | --- |
+| `buy` | game → server | `{item}` | Also buys props (data/props.json) when standing at the General Store (`general_stall` area); one of each. `progress` carries `owned_props`. |
+| `place_prop` | game → server | `{prop, x, z, yaw}` | Puts one of the player's props down. Checked with `PropRules` (owned, not already out, at most 3 out, within 3 m of the player, 1.2 m from other props), then: inside the bounds, not in water, not on a stall or signpost. |
+| `pickup_prop` | game → server | `{key}` | Takes one of the player's own props back. |
+| `prop_refused` | server → game | `{reason}` | Shown to the player. |
+| `props` | server → everyone in the room | `{list: [{key, prop, owner, x, z, yaw}]}` | Every prop out in this place (owner = session id). Sent on join and after every change. A player's props go back in their bag when they leave the room. |
 
 ## Fish journal
 

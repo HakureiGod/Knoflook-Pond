@@ -2,10 +2,11 @@ class_name EmoteBar
 extends HBoxContainer
 ## A small "Emotes" button under the top bar that opens a row of emote buttons (wave, cheer,
 ## dance, nap) and "Bread" to feed the ducks. On PC the keys 1 to 5 do the same, and online
-## "/wave" and friends work in chat.
+## "/wave" and friends work in chat. "Props" opens the props panel (key 6).
 
 signal emote_chosen(emote_name: StringName)
 signal bread_chosen()
+signal props_chosen()
 
 var _row: HBoxContainer
 
@@ -28,6 +29,9 @@ func _ready() -> void:
 	var bread := _button("%d  Bread" % (Poses.EMOTES.size() + 1), 16)
 	bread.pressed.connect(func() -> void: bread_chosen.emit())
 	_row.add_child(bread)
+	var props := _button("%d  Props" % (Poses.EMOTES.size() + 2), 16)
+	props.pressed.connect(func() -> void: props_chosen.emit())
+	_row.add_child(props)
 
 
 func _button(text: String, font_size: int) -> Button:

@@ -54,6 +54,14 @@ signal weather_changed(weather: StringName)
 signal stone_skipped(id: String, player_name: String, skips: int, from: Vector3, direction: Vector3, is_self: bool, new_best: bool)
 ## A skip was refused (online: not at the water's edge), with a reason to show.
 signal skip_refused(reason: String)
+## The props out in this place changed (see placed_props).
+signal props_changed()
+## Putting a prop down was refused, with a reason to show.
+signal prop_refused(reason: String)
+
+## Props out in this place: [{key, prop, owner, x, z, yaw}]. `owner` is a session id online and ""
+## offline; is_mine() tells whose. They go back in the owner's bag when the owner leaves.
+var placed_props: Array[Dictionary] = []
 
 ## The world's time of day. Offline it runs on this device; online the server sets it.
 var clock := WorldClock.new()
@@ -157,6 +165,31 @@ func request_equip(_kind: StringName, _item_id: StringName) -> void:
 ## presses: `angle` in degrees (0 to 45) and `power` (0 to 1). Answered with stone_skipped.
 func request_skip(_angle: float, _power: float, _from: Vector3, _direction: Vector3) -> void:
 	_not_implemented("request_skip")
+
+
+## Puts one of the player's props down at (x, z) turned `yaw`; `from` is where the player stands
+## (online the server uses its own record). Answered with props_changed or prop_refused.
+func request_place_prop(_prop_id: StringName, _x: float, _z: float, _yaw: float, _from: Vector3) -> void:
+	_not_implemented("request_place_prop")
+
+
+## Picks one of the player's own props back up.
+func request_pickup_prop(_key: String) -> void:
+	_not_implemented("request_pickup_prop")
+
+
+## True if this placed prop is the player's own.
+func is_mine(entry: Dictionary) -> bool:
+	return str(entry.get("owner", "")).is_empty()
+
+
+## The player's props that are out here (their ids).
+func props_out() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for entry: Dictionary in placed_props:
+		if is_mine(entry):
+			out.append(StringName(str(entry.prop)))
+	return out
 
 
 ## Move to another location. Answered with travel_completed or travel_refused.

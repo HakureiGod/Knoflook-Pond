@@ -359,3 +359,48 @@ test("skipping stones: water ahead, one throw per cooldown, the best is kept and
   assert.deepEqual([shown[1][1].skips, shown[1][1].new_best], [0, false], "out-of-range presses are clamped: plunk");
   assert.equal(seat.progress.bestSkips, 13);
 });
+
+test("props: buy at the General Store, put down with the rules, pick up, gone when the owner leaves", () => {
+  const room = makeRoom();
+  const shown: Array<[string, any]> = []; // eslint-disable-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (room as any).broadcast = (type: string, data: unknown) => shown.push([type, data]);
+  const client = fakeClient("pp1");
+  join(room, client, { guestKey: key(97) });
+  const seat = room.seatOf("pp1")!;
+  seat.progress.money = 1000;
+  room.handleBuy(client, { item: "campfire" });
+  assert.deepEqual(client.sent.at(-1), ["buy_refused", { reason: "Walk up to the General Store to buy." }]);
+  seat.progress.ownedProps.push("campfire", "lantern");
+  [seat.lastX, seat.lastZ] = [0, 14];
+
+  room.handlePlaceProp(client, { prop: "campfire", x: 0, z: 0, yaw: 0 });
+  assert.deepEqual(client.sent.at(-1), ["prop_refused", { reason: "That's too far away." }]);
+  [seat.lastX, seat.lastZ] = [0, 2];
+  room.handlePlaceProp(client, { prop: "campfire", x: 0, z: 0, yaw: 0 });
+  assert.deepEqual(client.sent.at(-1), ["prop_refused", { reason: "It can't go there." }], "not in the pond");
+  [seat.lastX, seat.lastZ] = [1.5, 14];
+  room.handlePlaceProp(client, { prop: "campfire", x: -0.5, z: 15.2, yaw: 1 });
+  assert.deepEqual(client.sent.at(-1), ["prop_refused", { reason: "That would be in the way." }], "not on the signpost");
+  [seat.lastX, seat.lastZ] = [5, 14];
+  room.handlePlaceProp(client, { prop: "campfire", x: 5, z: 15.5, yaw: 1 });
+  assert.equal(shown.at(-1)![0], "props");
+  assert.equal(room.props.length, 1);
+  assert.deepEqual([room.props[0].prop, room.props[0].owner], ["campfire", "pp1"]);
+  room.handlePlaceProp(client, { prop: "deck_chair", x: 7, z: 15, yaw: 0 });
+  assert.deepEqual(client.sent.at(-1), ["prop_refused", { reason: "You don't have that." }]);
+
+  const other = fakeClient("pp2");
+  join(room, other, { guestKey: key(96) });
+  assert.deepEqual(other.sent.find((m: unknown[]) => m[0] === "props"), ["props", { list: room.props }], "a joining player sees the props");
+  room.handlePickupProp(other, { key: room.props[0].key });
+  assert.equal(room.props.length, 1, "only the owner can pick it up");
+
+  room.handlePlaceProp(client, { prop: "lantern", x: 7, z: 15, yaw: 0 });
+  assert.equal(room.props.length, 2);
+  room.handlePickupProp(client, { key: room.props[1].key });
+  assert.equal(room.props.length, 1);
+  room.onLeave(client);
+  assert.equal(room.props.length, 0, "the owner's props leave with them");
+  assert.deepEqual(shown.at(-1), ["props", { list: [] }]);
+});

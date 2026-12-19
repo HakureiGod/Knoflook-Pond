@@ -22,6 +22,7 @@ import { buyRefusal, wearsOnlyOwned } from "../rules/cosmeticRules.js";
 import { bagCapacity, buyRefusal as gearBuyRefusal, canUse } from "../rules/gearRules.js";
 import { ChatLimiter } from "../systems/chat.js";
 import { MAX_ANGLE, skipCount } from "../rules/skipRules.js";
+import { placeRefusal, propBuyRefusal } from "../rules/propRules.js";
 
 /** The game's running speed (client/features/player/player.gd RUN_SPEED), in m/s. */
 export const RUN_SPEED = 6.5;
@@ -64,6 +65,19 @@ export const POSES = ["", "wave", "cheer", "dance", "nap", "sit_log", "sit_bench
 /** Skipping stones: one throw per player this often, and the water must start this far ahead. */
 export const SKIP_COOLDOWN_MS = 1500;
 export const SKIP_REACH = 2.5;
+
+/** A prop someone put down in this room. Props go back to the owner's bag when they leave. */
+export interface PlacedProp {
+  key: string;
+  prop: string;
+  owner: string; // session id
+  x: number;
+  z: number;
+  yaw: number;
+}
+
+/** Props can't go where they'd block these. */
+const PROP_FREE_AREAS = ["stall", "clothes_stall", "tackle_stall", "general_stall", "signpost"] as const;
 
 /** Most fish one sale may name (more than any bag holds). */
 const MAX_SELL_COUNT = 200;
@@ -110,6 +124,9 @@ export class LocationRoom extends Room {
 
   locationId = "";
   layout!: Layout;
+  /** Props people have put down here. */
+  props: PlacedProp[] = [];
+  nextPropKey = 0;
   fishing!: FishingSystem;
   private seats = new Map<string, Seat>();
 
@@ -158,6 +175,12 @@ export class LocationRoom extends Room {
     },
     [Msg.skip]: (client: Client, data: SkipData) => {
       this.handleSkip(client, data);
+    },
+    [Msg.placeProp]: (client: Client, data: { prop?: unknown; x?: unknown; z?: unknown; yaw?: unknown }) => {
+      this.handlePlaceProp(client, data);
+    },
+    [Msg.pickupProp]: (client: Client, data: { key?: unknown }) => {
+      this.handlePickupProp(client, data);
     },
   };
 
@@ -258,6 +281,7 @@ export class LocationRoom extends Room {
       lastX: player.x, lastY: player.y, lastZ: player.z, lastMoveAt: Date.now(), lastSkipAt: 0,
     });
     client.send(Msg.progress, this.seats.get(client.sessionId)!.progress.toMessage());
+    client.send(Msg.props, { list: this.props });
     console.log(`${player.name} joined ${this.locationId} (${this.state.players.size} here)`);
   }
 
@@ -270,6 +294,10 @@ export class LocationRoom extends Room {
       if (onlineGuests.get(seat.guestId)?.sessionId === client.sessionId) onlineGuests.delete(seat.guestId);
     }
     this.seats.delete(client.sessionId);
+    if (this.props.some((p) => p.owner === client.sessionId)) {
+      this.props = this.props.filter((p) => p.owner !== client.sessionId);  // back in their bag
+      this.broadcast(Msg.props, { list: this.props });
+    }
     const player = this.state.players.get(client.sessionId);
     if (!player) return; // the join was refused, so there is nothing to clean up
     this.state.players.delete(client.sessionId);
@@ -358,6 +386,24 @@ export class LocationRoom extends Room {
     const gearItem = content.gear.items.get(typeof data?.item === "string" ? data.item : "");
     if (gearItem) {
       this.buyGear(client, seat, gearItem.id);
+      return;
+    }
+    const propItem = content.props.get(typeof data?.item === "string" ? data.item : "");
+    if (propItem) {
+      if (!areaAt(this.layout, "general_stall", seat.lastX, seat.lastZ)) {
+        client.send(Msg.buyRefused, { reason: "Walk up to the General Store to buy." });
+        return;
+      }
+      const reason = propBuyRefusal(propItem, seat.progress.money, seat.progress.ownedProps);
+      if (reason) {
+        client.send(Msg.buyRefused, { reason });
+        return;
+      }
+      seat.progress.money -= propItem.price;
+      seat.progress.ownedProps.push(propItem.id);
+      this.saveProgress(client.sessionId);
+      client.send(Msg.progress, seat.progress.toMessage());
+      client.send(Msg.bought, { item: propItem.id });
       return;
     }
     if (!areaAt(this.layout, "clothes_stall", seat.lastX, seat.lastZ)) {
@@ -468,6 +514,36 @@ export class LocationRoom extends Room {
       id: client.sessionId, name: seat.name, skips, new_best: newBest,
       x: seat.lastX, y: seat.lastY, z: seat.lastZ, dx: ux, dz: uz,
     });
+  }
+
+  /** `place_prop` message: puts one of the player's props down at (x, z), turned `yaw`. */
+  handlePlaceProp(client: Client, data: { prop?: unknown; x?: unknown; z?: unknown; yaw?: unknown }): void {
+    const seat = this.seats.get(client.sessionId);
+    if (!seat) return;
+    const { prop, x, z, yaw } = data ?? {};
+    if (typeof prop !== "string" || ![x, z, yaw].every((v) => typeof v === "number" && Number.isFinite(v))) return;
+    const [px, pz] = [x as number, z as number];
+    const mine = this.props.filter((p) => p.owner === client.sessionId).map((p) => p.prop);
+    const nearest = Math.min(Infinity, ...this.props.map((p) => Math.hypot(p.x - px, p.z - pz)));
+    const owned = seat.progress.ownedProps.filter((id) => content.props.has(id));
+    let reason = placeRefusal(prop, owned, mine, Math.hypot(px - seat.lastX, pz - seat.lastZ), nearest);
+    if (!reason && (!isInBounds(this.layout, px, pz) || isWater(this.layout, px, pz))) reason = "It can't go there.";
+    if (!reason && PROP_FREE_AREAS.some((kind) => areaAt(this.layout, kind, px, pz))) reason = "That would be in the way.";
+    if (reason) {
+      client.send(Msg.propRefused, { reason });
+      return;
+    }
+    this.nextPropKey += 1;
+    this.props.push({ key: `p${this.nextPropKey}`, prop, owner: client.sessionId, x: px, z: pz, yaw: yaw as number });
+    this.broadcast(Msg.props, { list: this.props });
+  }
+
+  /** `pickup_prop` message: takes one of the player's own props back. */
+  handlePickupProp(client: Client, data: { key?: unknown }): void {
+    const index = this.props.findIndex((p) => p.key === data?.key && p.owner === client.sessionId);
+    if (index < 0) return;
+    this.props.splice(index, 1);
+    this.broadcast(Msg.props, { list: this.props });
   }
 
   /** `equip` message: use an owned rod or bobber, or a bait the player has ("" bait = none). */

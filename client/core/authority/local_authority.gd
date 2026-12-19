@@ -38,6 +38,8 @@ var _reel_started_ms := -1
 var _cast_bait: StringName = &""
 
 
+var _next_prop_key := 0
+
 func _init() -> void:
 	rng.randomize()
 	weather_seed = rng.randi_range(1, 0x7FFFFFFF)
@@ -92,6 +94,33 @@ func request_skip(angle: float, power: float, from: Vector3, direction: Vector3)
 	stone_skipped.emit("", "", skips, from, direction, true, new_best)
 
 
+## Offline the player is alone: the same rules as the server, plus no props in the water.
+func request_place_prop(prop_id: StringName, x: float, z: float, yaw: float, from: Vector3) -> void:
+	var nearest := INF
+	for entry: Dictionary in placed_props:
+		nearest = minf(nearest, Vector2(float(entry.x), float(entry.z)).distance_to(Vector2(x, z)))
+	var reason := PropRules.place_refusal(String(prop_id), player.owned_props, props_out(),
+		Vector2(x, z).distance_to(Vector2(from.x, from.z)), nearest)
+	if reason.is_empty():
+		var map := WaterMap.load_for(location_id)
+		if map != null and map.is_water(x, z):
+			reason = "It can't go there."
+	if not reason.is_empty():
+		prop_refused.emit(reason)
+		return
+	_next_prop_key += 1
+	placed_props.append({"key": "p%d" % _next_prop_key, "prop": prop_id, "owner": "", "x": x, "z": z, "yaw": yaw})
+	props_changed.emit()
+
+
+func request_pickup_prop(key: String) -> void:
+	for i: int in placed_props.size():
+		if placed_props[i].key == key:
+			placed_props.remove_at(i)
+			props_changed.emit()
+			return
+
+
 ## Travel needs a built location and a high enough level. In development builds GameWorld can
 ## set debug_skip_unlocks for one request (Shift+E) to try locked places early.
 func request_travel(new_location_id: StringName) -> void:
@@ -102,8 +131,12 @@ func request_travel(new_location_id: StringName) -> void:
 		travel_refused.emit(new_location_id, reason)
 		return
 	cancel_cast()
+	var moved := new_location_id != location_id
 	location_id = new_location_id
 	player.location_id = new_location_id
+	if moved and not placed_props.is_empty():  # props stay behind: back in the bag
+		placed_props.clear()
+		props_changed.emit()
 	travel_completed.emit(new_location_id)
 
 
@@ -154,6 +187,17 @@ func request_sell(fish_uids: Array[int]) -> void:
 func request_buy(item_id: StringName) -> void:
 	if not ContentDB.gear_options().item(item_id).is_empty():
 		_buy_gear(item_id)
+		return
+	var prop := ContentDB.prop_catalog().item(item_id)
+	if not prop.is_empty():
+		var refusal := PropRules.buy_refusal(prop, player.money, player.owned_props)
+		if not refusal.is_empty():
+			buy_refused.emit(refusal)
+			return
+		player.money -= int(prop.price)
+		player.owned_props.append(item_id)
+		wallet_changed.emit(player.money)
+		item_bought.emit(item_id)
 		return
 	var item := ContentDB.cosmetic_options().item(item_id)
 	var reason := CosmeticRules.buy_refusal(item, player.money, player.owned_cosmetics)

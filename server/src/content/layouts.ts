@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export type Vec3 = [number, number, number];
-export type AreaKind = "fishing_spot" | "stall" | "clothes_stall" | "tackle_stall" | "signpost";
+export type AreaKind = "fishing_spot" | "stall" | "clothes_stall" | "tackle_stall" | "general_stall" | "signpost";
 
 /** A box on the ground, turned by `yaw` radians around the vertical axis (Godot's rotation.y). */
 export interface Area {

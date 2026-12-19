@@ -64,6 +64,9 @@ func join(endpoint: String, player_name: String, guest_key: String, new_location
 
 
 func _join_room(new_location_id: StringName) -> void:
+	if not placed_props.is_empty():  # the new room sends its own list once joined
+		placed_props.clear()
+		props_changed.emit()
 	var endpoint := _endpoint
 	var player_name := _player_name
 	var guest_key := _guest_key
@@ -165,6 +168,18 @@ func request_pose(pose: StringName) -> void:
 
 func request_skip(angle: float, power: float, _from: Vector3, direction: Vector3) -> void:
 	net.send(Protocol.SKIP, {"angle": angle, "power": power, "dx": direction.x, "dz": direction.z})
+
+
+func request_place_prop(prop_id: StringName, x: float, z: float, yaw: float, _from: Vector3) -> void:
+	net.send(Protocol.PLACE_PROP, {"prop": String(prop_id), "x": x, "z": z, "yaw": yaw})
+
+
+func request_pickup_prop(key: String) -> void:
+	net.send(Protocol.PICKUP_PROP, {"key": key})
+
+
+func is_mine(entry: Dictionary) -> bool:
+	return str(entry.get("owner", "")) == net.session_id()
 
 
 func request_buy(item_id: StringName) -> void:
@@ -339,6 +354,18 @@ func _on_message(type: String, data: Variant) -> void:
 				EventBus.toast_requested.emit(str(data.get("reason", "")))
 		Protocol.KICKED:
 			_kicked_reason = str((data as Dictionary).get("reason", "Disconnected.")) if data is Dictionary else "Disconnected."
+		Protocol.PROPS:
+			placed_props.clear()
+			var list: Variant = (data as Dictionary).get("list", []) if data is Dictionary else []
+			if list is Array:
+				for entry: Variant in list:
+					if entry is Dictionary:
+						placed_props.append({"key": str(entry.get("key", "")), "prop": StringName(str(entry.get("prop", ""))),
+							"owner": str(entry.get("owner", "")), "x": float(entry.get("x", 0)), "z": float(entry.get("z", 0)),
+							"yaw": float(entry.get("yaw", 0))})
+			props_changed.emit()
+		Protocol.PROP_REFUSED:
+			prop_refused.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
 		Protocol.SKIPPED:
 			if data is Dictionary:
 				var skipper := str(data.get("id", ""))
@@ -377,6 +404,7 @@ func _apply_progress(data: Dictionary) -> void:
 	player.best_skips = state.best_skips
 	player.journal = state.journal
 	player.owned_cosmetics = state.owned_cosmetics
+	player.owned_props = state.owned_props
 	var gear_changes := state.gear.to_dict() != player.gear.to_dict()
 	player.gear = state.gear
 	var appearance_changes := (state.appearance == null) != (player.appearance == null) \

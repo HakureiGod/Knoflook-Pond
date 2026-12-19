@@ -32,6 +32,7 @@ export interface SavedProgress {
   gear?: unknown;
   bestSkips?: number;
   journal?: unknown;
+  ownedProps?: unknown;
 }
 
 export class PlayerProgress {
@@ -49,6 +50,8 @@ export class PlayerProgress {
   bestSkips = 0;
   /** Every kind of fish caught so far, by fish id. */
   journal: Record<string, JournalEntry> = {};
+  /** Props bought at the General Store. */
+  ownedProps: string[] = [];
 
   constructor(public capacity: number) {}
 
@@ -109,6 +112,7 @@ export class PlayerProgress {
       gear: gearToData(this.gear),
       bestSkips: this.bestSkips,
       journal: copyJournal(this.journal),
+      ownedProps: [...this.ownedProps],
     };
   }
 
@@ -131,6 +135,9 @@ export class PlayerProgress {
     progress.appearance = saved.appearance ? checkAppearance(saved.appearance) : null;
     progress.gear = gearFromData(saved.gear);
     progress.bestSkips = count(saved.bestSkips);
+    if (Array.isArray(saved.ownedProps)) {
+      progress.ownedProps = [...new Set(saved.ownedProps.filter((p): p is string => typeof p === "string"))];
+    }
     if (saved.journal && typeof saved.journal === "object") {
       for (const [id, e] of Object.entries(saved.journal as Record<string, Partial<JournalEntry>>)) {
         if (!isKnownFish(id) || !e || count(e.count) < 1 || !(typeof e.heaviest_kg === "number" && e.heaviest_kg > 0)) continue;
@@ -156,6 +163,7 @@ export class PlayerProgress {
       gear: gearToData(this.gear),
       best_skips: this.bestSkips,
       journal: copyJournal(this.journal),
+      owned_props: [...this.ownedProps],
       inventory: {
         capacity: this.capacity,
         next_uid: this.nextUid,

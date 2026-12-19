@@ -52,6 +52,9 @@ var character_creator: CharacterCreator
 var sell_screen: SellScreen
 var clothes_shop: ClothesShop
 var tackle_shop: TackleShop
+var prop_shop: PropShop
+var props_panel: PropsPanel
+var _prop_layer: PropLayer
 var settings_screen: SettingsScreen
 var journal_screen: JournalScreen
 var emote_bar: EmoteBar
@@ -107,7 +110,7 @@ func _ready() -> void:
 	add_child(chat_box)
 	chat_box.can_open = func() -> bool:
 		return not bag_screen.visible and not journal_screen.visible and not sell_screen.visible and not clothes_shop.visible \
-			and not tackle_shop.visible and not character_creator.visible and not settings_screen.visible
+			and not tackle_shop.visible and not prop_shop.visible and not character_creator.visible and not settings_screen.visible
 	chat_box.typing_changed.connect(_on_typing_changed)
 	chat_box.emote_typed.connect(_emote)
 	emote_bar = EmoteBar.new()
@@ -134,6 +137,12 @@ func _ready() -> void:
 		move_child(_fullscreen_button, _touch_controls.get_index())  # under the menus
 	emote_bar.emote_chosen.connect(_emote)
 	emote_bar.bread_chosen.connect(_throw_bread)
+	props_panel = PropsPanel.new()
+	props_panel.name = "PropsPanel"
+	props_panel.position = Vector2(24, 124)
+	add_child(props_panel)
+	move_child(props_panel, _touch_controls.get_index())
+	emote_bar.props_chosen.connect(props_panel.toggle)
 	bag_screen = BagScreen.new()
 	bag_screen.name = "BagScreen"
 	add_child(bag_screen)
@@ -146,6 +155,9 @@ func _ready() -> void:
 	tackle_shop = TackleShop.new()
 	tackle_shop.name = "TackleShop"
 	add_child(tackle_shop)
+	prop_shop = PropShop.new()
+	prop_shop.name = "PropShop"
+	add_child(prop_shop)
 	journal_screen = JournalScreen.new()
 	journal_screen.name = "JournalScreen"
 	add_child(journal_screen)
@@ -176,6 +188,7 @@ func _ready() -> void:
 	sell_screen.open_changed.connect(_on_menu_open_changed)
 	clothes_shop.open_changed.connect(_on_menu_open_changed)
 	tackle_shop.open_changed.connect(_on_menu_open_changed)
+	prop_shop.open_changed.connect(_on_menu_open_changed)
 	settings_screen.open_changed.connect(_on_menu_open_changed)
 	_settings_button.pressed.connect(func() -> void:
 		if not settings_screen.visible:
@@ -184,7 +197,7 @@ func _ready() -> void:
 		if bag_screen.visible:
 			Sound.play(&"ui_open", 0.8))
 	authority.buy_refused.connect(func(reason: String) -> void:
-		if not clothes_shop.visible and not tackle_shop.visible:
+		if not clothes_shop.visible and not tackle_shop.visible and not prop_shop.visible:
 			EventBus.toast_requested.emit(reason))
 	reel_minigame.finished.connect(func(summary: ReelSummary) -> void:
 		if fishing != null:
@@ -280,6 +293,16 @@ func load_location(id: StringName) -> void:
 	_location.add_child(_wildlife)
 	_wildlife.setup(id, player)
 
+	_prop_layer = PropLayer.new()
+	_prop_layer.name = "Props"
+	_location.add_child(_prop_layer)
+	_prop_layer.seat_added.connect(func(seat: Seat) -> void:
+		seat.interaction.interacted.connect(func() -> void:
+			if player != null and not player.movement_locked:
+				player.sit(seat)))
+	_prop_layer.setup(player)
+	props_panel.player = player
+
 	fishing = FishingController.new()
 	_location.add_child(fishing)
 	fishing.setup(player)
@@ -310,7 +333,7 @@ func load_location(id: StringName) -> void:
 	for node: Node in get_tree().get_nodes_in_group(MarketStall.GROUP):
 		if _location.is_ancestor_of(node):
 			var stall := node as MarketStall
-			var screens: Array[Callable] = [sell_screen.open, clothes_shop.open, tackle_shop.open]
+			var screens: Array[Callable] = [sell_screen.open, clothes_shop.open, tackle_shop.open, prop_shop.open]
 			stall.interaction.interacted.connect(screens[stall.goods])
 	for node: Node in get_tree().get_nodes_in_group(Seat.GROUP):
 		if _location.is_ancestor_of(node):
@@ -349,6 +372,7 @@ func _unload_location() -> void:
 	sell_screen.close()
 	clothes_shop.close()
 	tackle_shop.close()
+	prop_shop.close()
 	settings_screen.close()
 	character_creator.close()
 	_fishing_prompt = ""
@@ -366,6 +390,7 @@ func _unload_location() -> void:
 	_day_night = null
 	_rain = null
 	_wildlife = null
+	_prop_layer = null
 
 
 ## While typing in chat: no walking, casting or camera keys (letters and arrows are for the text).
@@ -496,8 +521,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif index == Poses.EMOTES.size():
 		_throw_bread()
 		get_viewport().set_input_as_handled()
+	elif key.physical_keycode == KEY_6:
+		props_panel.toggle()
+		get_viewport().set_input_as_handled()
 	elif key.physical_keycode == KEY_J and not character_creator.visible and not settings_screen.visible \
-			and not sell_screen.visible and not clothes_shop.visible and not tackle_shop.visible:
+			and not sell_screen.visible and not clothes_shop.visible and not tackle_shop.visible and not prop_shop.visible:
 		journal_screen.toggle()
 		get_viewport().set_input_as_handled()
 

@@ -11,6 +11,7 @@ const CHARACTERS_PATH := "res://data/characters.json"
 const COSMETICS_PATH := "res://data/cosmetics.json"
 const GEAR_PATH := "res://data/gear.json"
 const WEATHER_PATH := "res://data/weather.json"
+const PROPS_PATH := "res://data/props.json"
 const PLACEHOLDER_SPRITE_PATH := "res://assets/fish_sprites/_placeholder.png"
 
 ## Problems that make the data unusable. Empty means everything loaded fine.
@@ -24,6 +25,7 @@ var _fishing_settings := FishingSettings.new()
 var _character_options := CharacterOptions.new()
 var _cosmetic_options := CosmeticOptions.new()
 var _gear_options := GearOptions.new()
+var _prop_catalog := PropCatalog.new()
 var _weather_settings := WeatherSettings.new()
 
 
@@ -54,6 +56,7 @@ func load_all() -> void:
 	_character_options = CharacterOptions.from_dict(_read_dict(CHARACTERS_PATH), errors)
 	_cosmetic_options = CosmeticOptions.from_dict(_read_dict(COSMETICS_PATH), errors)
 	_gear_options = GearOptions.from_dict(_read_dict(GEAR_PATH), errors)
+	_prop_catalog = PropCatalog.from_dict(_read_dict(PROPS_PATH), errors)
 	_weather_settings = WeatherSettings.from_dict(_read_dict(WEATHER_PATH), errors)
 
 	_check_cross_references()
@@ -92,6 +95,10 @@ func cosmetic_options() -> CosmeticOptions:
 
 func gear_options() -> GearOptions:
 	return _gear_options
+
+
+func prop_catalog() -> PropCatalog:
+	return _prop_catalog
 
 
 func weather_settings() -> WeatherSettings:

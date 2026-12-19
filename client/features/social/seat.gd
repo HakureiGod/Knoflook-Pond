@@ -13,14 +13,17 @@ const WOOD_LIGHT := Color("9a6c48")
 
 ## Set before it enters the tree.
 var kind := Kind.LOG
+## False for a seat that is part of something else's model (a deck chair prop).
+var show_visual := true
 var interaction: Interactable
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	match kind:
-		Kind.LOG: _build_log()
-		Kind.BENCH: _build_bench()
+	if show_visual:
+		match kind:
+			Kind.LOG: _build_log()
+			Kind.BENCH: _build_bench()
 	interaction = Interactable.new()
 	interaction.name = "Interaction"
 	interaction.prompt = "Press E to sit"

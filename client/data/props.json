@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "props": [
+    { "id": "cooler_box", "name": "Cooler box", "price": 90, "about": "A little blue cooler. Keeps the drinks cold." },
+    { "id": "picnic_blanket", "name": "Picnic blanket", "price": 120, "about": "A red checked blanket with a picnic basket." },
+    { "id": "lantern", "name": "Lantern", "price": 150, "about": "A warm light that glows at night." },
+    { "id": "deck_chair", "name": "Deck chair", "price": 180, "about": "Sit back and watch the water. Anyone can sit in it.", "seat": true },
+    { "id": "beach_umbrella", "name": "Beach umbrella", "price": 200, "about": "Shade for sunny days, in bright stripes." },
+    { "id": "campfire", "name": "Campfire", "price": 250, "about": "Crackles and flickers, and lights up the night." }
+  ]
+}

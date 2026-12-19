@@ -31,6 +31,7 @@ static func build() -> Dictionary:
 		"gear_effects": _gear_effects(settings),
 		"weather": _weather(),
 		"skips": _skips(),
+		"prop_place": _prop_place(),
 	}
 
 
@@ -191,6 +192,20 @@ static func _gear_effects(settings: FishingSettings) -> Dictionary:
 		var gear := GearState.from_dict({"owned": owned})
 		bags.append({"owned": owned, "capacity": GearRules.bag_capacity(settings, gear, options)})
 	return {"reel": reel, "hook": hook, "bait": bait, "bags": bags}
+
+
+## Placing props: owned or not, already out, the limit, reach and spacing (edges included).
+static func _prop_place() -> Array:
+	var result: Array = []
+	var owned_lists: Array = [[], ["campfire"], ["campfire", "lantern", "cooler_box", "deck_chair"]]
+	var out_lists: Array = [[], ["campfire"], ["lantern", "cooler_box", "deck_chair"], ["lantern"]]
+	for owned: Array in owned_lists:
+		for out: Array in out_lists:
+			for distance: float in [0.0, 2.99, 3.0, 3.01]:
+				for nearest: float in [0.5, 1.19, 1.2, 99.0]:
+					result.append({"prop": "campfire", "owned": owned, "out": out, "distance": distance, "nearest": nearest,
+						"refusal": PropRules.place_refusal("campfire", owned, out, distance, nearest)})
+	return result
 
 
 ## Skip counts over a grid of angles, throw presses and luck (edges of every zone included).

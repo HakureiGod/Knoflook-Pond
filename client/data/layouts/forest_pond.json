@@ -122,6 +122,46 @@
       ]
     },
     {
+      "id": "GeneralStall",
+      "inside": true,
+      "kind": "general_stall",
+      "point": [
+        -3.877,
+        1.27,
+        -9.596
+      ]
+    },
+    {
+      "id": "GeneralStall",
+      "inside": true,
+      "kind": "general_stall",
+      "point": [
+        -5.735,
+        1.27,
+        -9.924
+      ]
+    },
+    {
+      "id": "GeneralStall",
+      "inside": false,
+      "kind": "general_stall",
+      "point": [
+        -5.732,
+        1.27,
+        -8.847
+      ]
+    },
+    {
+      "id": "GeneralStall",
+      "inside": false,
+      "kind": "general_stall",
+      "point": [
+        -3.353,
+        1.27,
+        -8.298
+      ]
+    },
+    {
       "id": "quiet_lake",
       "inside": true,
       "kind": "signpost",
@@ -410,6 +450,21 @@
     },
     {
       "center": [
+        -3.877,
+        1.27,
+        -9.596
+      ],
+      "id": "GeneralStall",
+      "kind": "general_stall",
+      "size": [
+        3.4,
+        2.0,
+        2.2
+      ],
+      "yaw": -2.7576
+    },
+    {
+      "center": [
         -1.051,
         1.227,
         15.155
@@ -506,7 +561,7 @@
     "min_z": -30.0
   },
   "location": "forest_pond",
-  "source_hash": "75853ab91688a3d3799f881f03c69d36",
+  "source_hash": "f1345d14848dea8545031679de12a560",
   "spawn": [
     1.5,
     1.0,

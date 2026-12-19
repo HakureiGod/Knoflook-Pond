@@ -104,6 +104,14 @@ export interface GearOptions {
   maxBait: number;
 }
 
+/** A prop from the General Store (data/props.json). */
+export interface PropItem {
+  id: string;
+  name: string;
+  price: number;
+  seat: boolean;
+}
+
 /** What a player owns and uses (the game's GearState). */
 export interface Gear {
   owned: string[];
@@ -258,6 +266,22 @@ export function parseGearOptions(data: Json, errors: string[]): GearOptions {
     if ([...items.values()].filter((i) => i.kind === kind && i.starter).length !== 1) errors.push(`gear.json: there must be exactly one starter ${kind}.`);
   }
   return { items, maxBait: int(data.max_bait, 99) };
+}
+
+export function parseProps(data: Json, errors: string[]): Map<string, PropItem> {
+  const props = new Map<string, PropItem>();
+  for (const entry of Array.isArray(data.props) ? data.props : []) {
+    const e = obj(entry);
+    const id = String(e.id ?? "");
+    if (!id || props.has(id)) {
+      errors.push(`props.json: a prop has no id or a duplicate id ('${id}').`);
+      continue;
+    }
+    const item: PropItem = { id, name: String(e.name ?? id), price: int(e.price, 0), seat: e.seat === true };
+    if (item.price <= 0) errors.push(`props.json: prop '${id}' needs a price above 0.`);
+    props.set(id, item);
+  }
+  return props;
 }
 
 /** A clean copy of `value` if it is a valid appearance, otherwise null. Worn items that aren't

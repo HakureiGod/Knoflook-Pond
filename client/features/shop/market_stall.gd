@@ -1,13 +1,13 @@
 class_name MarketStall
 extends StaticBody3D
-## A small wooden market stall: a fish stall (sell fish), a clothes stall (buy cosmetics) or a
-## tackle stall (buy fishing gear), set with `goods` before it enters the tree. Built from simple meshes (a model can replace them
+## A small wooden market stall: a fish stall (sell fish), a clothes stall (buy cosmetics), a
+## tackle stall (buy fishing gear) or the General Store (buy props), set with `goods` before it enters the tree. Built from simple meshes (a model can replace them
 ## later). The counter faces -Z; stand in front of it and press E to open its screen.
 ## GameWorld finds stalls through the "market_stalls" group and connects `interaction.interacted`
 ## to the screen for its goods. The server knows the areas as "stall", "clothes_stall" and
-## "tackle_stall".
+## "tackle_stall" and "general_stall".
 
-enum Goods { FISH, CLOTHES, TACKLE }
+enum Goods { FISH, CLOTHES, TACKLE, GENERAL }
 
 const GROUP := &"market_stalls"
 const WIDTH := 2.4
@@ -21,6 +21,7 @@ const AWNING_A := Color("d8433a")
 const AWNING_B := Color("f2ede0")
 const CLOTHES_AWNING_A := Color("3f7fc4")
 const TACKLE_AWNING_A := Color("4f9a4a")
+const GENERAL_AWNING_A := Color("e0a23c")
 const SIGN := Color("e8d6a8")
 
 var goods := Goods.FISH
@@ -32,6 +33,7 @@ func area_kind() -> String:
 	match goods:
 		Goods.CLOTHES: return "clothes_stall"
 		Goods.TACKLE: return "tackle_stall"
+		Goods.GENERAL: return "general_stall"
 	return "stall"
 
 
@@ -41,7 +43,8 @@ func _ready() -> void:
 	_build_collision()
 	interaction = Interactable.new()
 	interaction.name = "Interaction"
-	interaction.prompt = ["Press E to sell fish", "Press E to look at clothes", "Press E to look at fishing gear"][goods]
+	interaction.prompt = ["Press E to sell fish", "Press E to look at clothes", "Press E to look at fishing gear",
+		"Press E to look at props"][goods]
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(WIDTH + 1.0, 2.0, 2.2)
 	var collision := CollisionShape3D.new()
@@ -67,14 +70,14 @@ func _build_visuals() -> void:
 		var stripe_width := (WIDTH + 0.3) / stripes
 		var x := -(WIDTH + 0.3) / 2.0 + stripe_width * (i + 0.5)
 		var stripe := _box(Vector3(stripe_width, 0.06, DEPTH + 0.5), Vector3(x, ROOF_HEIGHT, -0.1),
-			LowPoly.solid_material([AWNING_A, CLOTHES_AWNING_A, TACKLE_AWNING_A][goods] if i % 2 == 0 else AWNING_B))
+			LowPoly.solid_material([AWNING_A, CLOTHES_AWNING_A, TACKLE_AWNING_A, GENERAL_AWNING_A][goods] if i % 2 == 0 else AWNING_B))
 		stripe.rotation_degrees.x = -12.0
 	# Sign above the counter
 	var sign_width := 1.3 if goods == Goods.FISH else 1.7
 	var sign_board := _box(Vector3(sign_width, 0.34, 0.06), Vector3(0.0, ROOF_HEIGHT - 0.45, -DEPTH / 2.0 - 0.02),
 		LowPoly.solid_material(SIGN))
 	var label := Label3D.new()
-	label.text = ["FISH", "CLOTHES", "TACKLE"][goods]
+	label.text = ["FISH", "CLOTHES", "TACKLE", "GENERAL"][goods]
 	label.font_size = 64
 	label.pixel_size = 0.0045
 	label.modulate = Color("5e3d29")
@@ -87,6 +90,9 @@ func _build_visuals() -> void:
 		return
 	if goods == Goods.TACKLE:
 		_build_tackle_display(wood_dark)
+		return
+	if goods == Goods.GENERAL:
+		_build_general_display(wood_dark)
 		return
 	# A crate of fish and a scale on the counter
 	_box(Vector3(0.6, 0.22, 0.4), Vector3(-0.6, COUNTER_HEIGHT + 0.19, 0.05), wood_dark)
@@ -117,6 +123,24 @@ func _build_clothes_display(wood_dark: Material) -> void:
 			add_child(brim)
 	_box(Vector3(0.36, 0.08, 0.24), Vector3(0.75, COUNTER_HEIGHT + 0.04, 0.0), LowPoly.solid_material(Color("f0c040")))
 	_box(Vector3(0.36, 0.06, 0.24), Vector3(0.75, COUNTER_HEIGHT + 0.11, 0.0), LowPoly.solid_material(Color("4a78c0")))
+
+
+## A little lantern, a folded checked blanket and a cooler on the counter.
+func _build_general_display(wood_dark: Material) -> void:
+	_box(Vector3(0.42, 0.1, 0.3), Vector3(-0.7, COUNTER_HEIGHT + 0.05, 0.05), LowPoly.solid_material(Color("c9413a")))
+	_box(Vector3(0.42, 0.04, 0.3), Vector3(-0.7, COUNTER_HEIGHT + 0.12, 0.05), LowPoly.solid_material(Color("f2ede0")))
+	_box(Vector3(0.36, 0.26, 0.26), Vector3(0.0, COUNTER_HEIGHT + 0.13, 0.05), LowPoly.solid_material(Color("3f7fc4")))
+	_box(Vector3(0.38, 0.05, 0.28), Vector3(0.0, COUNTER_HEIGHT + 0.28, 0.05), LowPoly.solid_material(Color("f2ede0")))
+	var lantern := MeshInstance3D.new()
+	lantern.mesh = LowPoly.cylinder(0.09, 0.09, 0.22, 6)
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color("ffe08a")
+	glow.emission_enabled = true
+	glow.emission = Color("ffcf5a")
+	lantern.material_override = glow
+	lantern.position = Vector3(0.7, COUNTER_HEIGHT + 0.11, 0.05)
+	add_child(lantern)
+	_box(Vector3(0.2, 0.04, 0.2), Vector3(0.7, COUNTER_HEIGHT + 0.24, 0.05), wood_dark)
 
 
 ## Rods leaning against the counter, a bait tin and a few bobbers.

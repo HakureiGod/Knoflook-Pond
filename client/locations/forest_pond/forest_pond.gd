@@ -30,6 +30,8 @@ const BENCH_SPOT := Vector2(4.0, 13.4)
 const CLOTHES_STALL_ANGLE_DEGREES := -40.0
 ## The tackle stall, on the far side between the east and north shores.
 const TACKLE_STALL_ANGLE_DEGREES := 135.0
+## The General Store (props), between the two south-west fishing spots.
+const GENERAL_STALL_ANGLE_DEGREES := 202.0
 const EDGE_SEGMENTS := 72
 ## Piles of flat stones for skipping: angles around the pond (0 = the pier) and the distance out.
 const STONE_PILE_ANGLES: Array[float] = [112.0, 305.0]
@@ -362,6 +364,7 @@ func _add_market_stall() -> void:
 	_add_stall("MarketStall", MarketStall.Goods.FISH, STALL_ANGLE_DEGREES)
 	_add_stall("ClothesStall", MarketStall.Goods.CLOTHES, CLOTHES_STALL_ANGLE_DEGREES)
 	_add_stall("TackleStall", MarketStall.Goods.TACKLE, TACKLE_STALL_ANGLE_DEGREES)
+	_add_stall("GeneralStall", MarketStall.Goods.GENERAL, GENERAL_STALL_ANGLE_DEGREES)
 
 
 func _add_stall(stall_name: String, goods: MarketStall.Goods, angle_degrees: float) -> void:
@@ -458,7 +461,7 @@ func _add_fishing_spot(id: StringName, center: Vector3, size: Vector3, yaw: floa
 ## True within `radius` of a stall or the space in front of it (or near the campfire circle or the
 ## bench), so no tree or rock grows there.
 func _near_stall(spot: Vector2, radius: float) -> bool:
-	for angle_degrees: float in [STALL_ANGLE_DEGREES, CLOTHES_STALL_ANGLE_DEGREES, TACKLE_STALL_ANGLE_DEGREES]:
+	for angle_degrees: float in [STALL_ANGLE_DEGREES, CLOTHES_STALL_ANGLE_DEGREES, TACKLE_STALL_ANGLE_DEGREES, GENERAL_STALL_ANGLE_DEGREES]:
 		var angle := deg_to_rad(angle_degrees)
 		var stall := Vector2(sin(angle), cos(angle)) * STALL_DISTANCE
 		var front := Vector2(sin(angle), cos(angle)) * (STALL_DISTANCE - 1.6)

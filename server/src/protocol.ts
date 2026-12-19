@@ -2,7 +2,7 @@
 // Every message is described in docs/protocol.md.
 
 /** Bump when a message or the room state changes in a way old games can't handle. */
-export const PROTOCOL_VERSION = 11;
+export const PROTOCOL_VERSION = 12;
 
 /** The room the game joins, one per location (split by the `location` join option). */
 export const LOCATION_ROOM = "location";
@@ -24,6 +24,8 @@ export const Msg = {
   equip: "equip",
   pose: "pose",
   skip: "skip",
+  placeProp: "place_prop",
+  pickupProp: "pickup_prop",
   // server -> game
   pong: "pong",
   moveRejected: "move_rejected",
@@ -43,9 +45,11 @@ export const Msg = {
   bought: "bought",
   buyRefused: "buy_refused",
   skipRefused: "skip_refused",
+  propRefused: "prop_refused",
   // server -> everyone in the room
   caught: "caught",
   skipped: "skipped",
+  props: "props",
 } as const;
 
 /** Close code for a connection replaced by a newer join with the same guest key. 4000 is Colyseus's

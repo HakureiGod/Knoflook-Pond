@@ -7514,6 +7514,2376 @@
       "xp": 100000000
     }
   ],
+  "prop_place": [
+    {
+      "distance": 0.0,
+      "nearest": 0.5,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.19,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.2,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 99.0,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 0.5,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.19,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.2,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 99.0,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 0.5,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.19,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.2,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 99.0,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 0.5,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.19,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.2,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 99.0,
+      "out": [],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 0.5,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.19,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.2,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 99.0,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 0.5,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.19,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.2,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 99.0,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 0.5,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.19,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.2,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 99.0,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 0.5,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.19,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.2,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 99.0,
+      "out": [
+        "campfire"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 0.5,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.19,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.2,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 99.0,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 0.5,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.19,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.2,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 99.0,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 0.5,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.19,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.2,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 99.0,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 0.5,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.19,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.2,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 99.0,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 0.5,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.19,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.2,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 99.0,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 0.5,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.19,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.2,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 99.0,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 0.5,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.19,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.2,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 99.0,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 0.5,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.19,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.2,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 99.0,
+      "out": [
+        "lantern"
+      ],
+      "owned": [],
+      "prop": "campfire",
+      "refusal": "You don't have that."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 0.5,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.19,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.2,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 0.0,
+      "nearest": 99.0,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 2.99,
+      "nearest": 0.5,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.19,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.2,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 2.99,
+      "nearest": 99.0,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 3.0,
+      "nearest": 0.5,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.19,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.2,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 3.0,
+      "nearest": 99.0,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 3.01,
+      "nearest": 0.5,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.19,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.2,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 99.0,
+      "out": [],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 0.5,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.19,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.2,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 99.0,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 0.5,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.19,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.2,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 99.0,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 0.5,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.19,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.2,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 99.0,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 0.5,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.19,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.2,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 99.0,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 0.5,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.19,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.2,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 99.0,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 0.5,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.19,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.2,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 99.0,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 0.5,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.19,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.2,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 99.0,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 0.5,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.19,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.2,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 99.0,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 0.5,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.19,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.2,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 0.0,
+      "nearest": 99.0,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 2.99,
+      "nearest": 0.5,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.19,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.2,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 2.99,
+      "nearest": 99.0,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 3.0,
+      "nearest": 0.5,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.19,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.2,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 3.0,
+      "nearest": 99.0,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 3.01,
+      "nearest": 0.5,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.19,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.2,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 99.0,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 0.5,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.19,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.2,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 0.0,
+      "nearest": 99.0,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 2.99,
+      "nearest": 0.5,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.19,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.2,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 2.99,
+      "nearest": 99.0,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 3.0,
+      "nearest": 0.5,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.19,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.2,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 3.0,
+      "nearest": 99.0,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 3.01,
+      "nearest": 0.5,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.19,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.2,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 99.0,
+      "out": [],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 0.5,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.19,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.2,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 99.0,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 0.5,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.19,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.2,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 99.0,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 0.5,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.19,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.2,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 99.0,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 0.5,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.19,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.2,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 99.0,
+      "out": [
+        "campfire"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's already out."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 0.5,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.19,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.2,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 99.0,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 0.5,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.19,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.2,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 99.0,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 0.5,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.19,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.2,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 99.0,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 0.5,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.19,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.2,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 99.0,
+      "out": [
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "You can have 3 props out at once."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 0.5,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.19,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 0.0,
+      "nearest": 1.2,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 0.0,
+      "nearest": 99.0,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 2.99,
+      "nearest": 0.5,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.19,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 2.99,
+      "nearest": 1.2,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 2.99,
+      "nearest": 99.0,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 3.0,
+      "nearest": 0.5,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.19,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "Too close to another prop."
+    },
+    {
+      "distance": 3.0,
+      "nearest": 1.2,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 3.0,
+      "nearest": 99.0,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": ""
+    },
+    {
+      "distance": 3.01,
+      "nearest": 0.5,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.19,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 1.2,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    },
+    {
+      "distance": 3.01,
+      "nearest": 99.0,
+      "out": [
+        "lantern"
+      ],
+      "owned": [
+        "campfire",
+        "lantern",
+        "cooler_box",
+        "deck_chair"
+      ],
+      "prop": "campfire",
+      "refusal": "That's too far away."
+    }
+  ],
   "reel": [
     {
       "landed": true,

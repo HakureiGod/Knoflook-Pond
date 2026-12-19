@@ -17,6 +17,7 @@ import { buyRefusal } from "../src/rules/cosmeticRules.js";
 import * as gearRules from "../src/rules/gearRules.js";
 import { weatherAt, weatherForSpell } from "../src/rules/weatherRules.js";
 import { skipCount } from "../src/rules/skipRules.js";
+import { placeRefusal } from "../src/rules/propRules.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -134,4 +135,11 @@ test("weather matches for every spell and seed", () => {
 test("skip counts match for every angle, throw and luck", () => {
   assert.ok(vectors.skips.length > 100);
   for (const v of vectors.skips) assert.equal(skipCount(v.angle, v.power, v.luck), v.skips, `${v.angle}° ${v.power} luck ${v.luck}`);
+});
+
+test("prop placement answers match", () => {
+  assert.ok(vectors.prop_place.length > 100);
+  for (const v of vectors.prop_place) {
+    assert.equal(placeRefusal(v.prop, v.owned, v.out, v.distance, v.nearest), v.refusal, JSON.stringify(v));
+  }
 });
