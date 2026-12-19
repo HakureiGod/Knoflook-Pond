@@ -8,10 +8,20 @@ const PATH := "user://online.json"
 const DEFAULT_SERVER := "ws://localhost:2567"
 
 var player_name := ""
-var server := DEFAULT_SERVER
+var server := default_server()
 var guest_key := ""
 ## The location the player was last in online (where "Play online" joins next time).
 var last_location := "forest_pond"
+
+
+## Where to look for the server the first time: in the web version, the PC the page came from
+## (so a phone opened through "Play on phone.bat" finds the server by itself); otherwise this PC.
+static func default_server() -> String:
+	if OS.has_feature("web"):
+		var host := str(JavaScriptBridge.eval("location.hostname", true))
+		if not host.is_empty() and host != "null":
+			return "ws://%s:2567" % host
+	return DEFAULT_SERVER
 
 
 static func load_or_create() -> OnlineIdentity:
@@ -20,7 +30,7 @@ static func load_or_create() -> OnlineIdentity:
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 		if data is Dictionary:
 			identity.player_name = str(data.get("name", ""))
-			identity.server = str(data.get("server", DEFAULT_SERVER))
+			identity.server = str(data.get("server", default_server()))
 			identity.guest_key = str(data.get("guest_key", ""))
 			identity.last_location = str(data.get("last_location", "forest_pond"))
 	if identity.guest_key.length() < 16:

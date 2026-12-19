@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.34-alpha**, Milestone 6 (atmosphere and hanging out) in progress.
+Status: **0.0.35-alpha**, Milestone 6 (atmosphere and hanging out) in progress.
 
 ## What's in this repository
 
@@ -107,3 +107,11 @@ See `docs/conventions.md` before writing code.
 
 `MAJOR.MINOR.PATCH-stage`, set in `client/project.godot` (`config/version`).
 During alpha: PATCH goes up for small changes and fixes, MINOR goes up when a milestone is finished.
+
+## Play on your phone (same Wi-Fi)
+
+1. In Godot: **Project → Export → Web → Export Project** (it saves to `builds/web/index.html`; export again after changes).
+2. Double-click **Play on phone.bat**. It shows the link to open on your phone, like `http://192.168.1.23:8080`.
+3. To play online too, also start `server/start_server.bat`. The phone finds the server by itself.
+
+If Windows asks about the firewall, allow Node.js on **private** networks. If the phone still can't open the page, set your Wi-Fi to **Private** in Windows (Settings → Network → Wi-Fi → your network).
