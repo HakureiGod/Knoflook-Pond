@@ -111,4 +111,6 @@ func face(direction: Vector3) -> void:
 
 
 func _look_point() -> Vector3:
-	return target.global_position + Vector3.UP * look_height
+	# The player's smoothed position, so the camera moves as evenly as the drawn character.
+	var feet: Vector3 = (target as Player).smooth_position() if target is Player else target.global_position
+	return feet + Vector3.UP * look_height

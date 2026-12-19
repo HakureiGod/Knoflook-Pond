@@ -47,6 +47,13 @@ var pose: StringName = &""
 var _pose_time := 0.0
 var _bubble: Label3D
 var _time_since_jump_pressed := INF
+## Smoothing between physics steps: the body moves 60 times a second, but phones draw frames at
+## an uneven pace (some frames get two steps, some none), which made the character jerk against
+## the camera. The model is drawn between the last two physics positions instead.
+var _previous_position := Vector3.ZERO
+var _current_position := Vector3.ZERO
+## Moving further than this between two steps is a teleport (sitting down, travel): no smoothing.
+const TELEPORT_DISTANCE := 1.5
 
 
 func _physics_process(delta: float) -> void:
@@ -57,12 +64,14 @@ func _physics_process(delta: float) -> void:
 		set_pose(&"")  # moving ends sitting and emotes
 	if Poses.is_sitting(pose):
 		velocity = Vector3.ZERO
+		_remember_step()
 		return  # stays put on the seat (no sliding, no gravity)
 	var direction := _camera_relative(input)
 	_apply_horizontal(direction, delta)
 	_apply_vertical(delta)
 	_fall_speed = maxf(-velocity.y, 0.0)
 	move_and_slide()
+	_remember_step()
 	if direction.length() > 0.1:
 		_turn_towards(direction, delta)
 	_play_movement_sounds(delta)
@@ -81,7 +90,24 @@ func facing() -> Vector3:
 	return forward.normalized()
 
 
+## Where the body is drawn this frame: between the last two physics positions.
+func smooth_position() -> Vector3:
+	if global_position.distance_to(_current_position) > TELEPORT_DISTANCE:
+		return global_position  # moved since the last step (a teleport): no smoothing
+	return _previous_position.lerp(_current_position, Engine.get_physics_interpolation_fraction())
+
+
+func _remember_step() -> void:
+	if global_position.distance_to(_current_position) > TELEPORT_DISTANCE:
+		_previous_position = global_position
+	else:
+		_previous_position = _current_position
+	_current_position = global_position
+
+
 func _process(delta: float) -> void:
+	# Draw the model at the smoothed spot (only the model moves; the body stays where physics put it).
+	_visual.position = smooth_position() - global_position
 	_pose_time += delta
 	if Poses.ONE_SHOT_SECONDS.has(pose) and _pose_time >= Poses.ONE_SHOT_SECONDS[pose]:
 		set_pose(&"")
@@ -90,7 +116,7 @@ func _process(delta: float) -> void:
 		Poses.apply(model, pose, _pose_time)
 	if _bubble == null:
 		_bubble = Poses.make_bubble()
-		add_child(_bubble)
+		_visual.add_child(_bubble)  # moves with the smoothed model
 	Poses.show_bubble(_bubble, pose, _pose_time)
 
 
