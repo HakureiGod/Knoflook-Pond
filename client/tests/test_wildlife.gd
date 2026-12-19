@@ -3,7 +3,7 @@ extends TestCase
 
 
 func test_water_maps_load_for_built_locations() -> void:
-	for location_id: StringName in [&"forest_pond", &"quiet_lake"]:
+	for location_id: StringName in [&"forest_pond", &"quiet_lake", &"mountain_lake"]:
 		var map := WaterMap.load_for(location_id)
 		check(map != null, "%s has a water map" % location_id)
 		if map == null:

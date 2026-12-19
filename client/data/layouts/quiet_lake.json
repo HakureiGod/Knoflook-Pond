@@ -82,6 +82,46 @@
       ]
     },
     {
+      "id": "mountain_lake",
+      "inside": true,
+      "kind": "signpost",
+      "point": [
+        1.251,
+        1.334,
+        20.745
+      ]
+    },
+    {
+      "id": "mountain_lake",
+      "inside": true,
+      "kind": "signpost",
+      "point": [
+        2.189,
+        1.334,
+        19.002
+      ]
+    },
+    {
+      "id": "mountain_lake",
+      "inside": false,
+      "kind": "signpost",
+      "point": [
+        0.733,
+        1.334,
+        19.021
+      ]
+    },
+    {
+      "id": "mountain_lake",
+      "inside": false,
+      "kind": "signpost",
+      "point": [
+        -0.473,
+        1.334,
+        21.262
+      ]
+    },
+    {
       "id": "dock_end",
       "inside": true,
       "kind": "fishing_spot",
@@ -315,6 +355,21 @@
     },
     {
       "center": [
+        1.251,
+        1.334,
+        20.745
+      ],
+      "id": "mountain_lake",
+      "kind": "signpost",
+      "size": [
+        3.0,
+        2.0,
+        3.0
+      ],
+      "yaw": 1.8623
+    },
+    {
+      "center": [
         0.0,
         1.36,
         11.2
@@ -396,7 +451,7 @@
     "min_z": -38.0
   },
   "location": "quiet_lake",
-  "source_hash": "2abbd1df11babd2e8655add62d9083c5",
+  "source_hash": "bd85a2c0347740d0e7a78f6de409e3e1",
   "spawn": [
     1.5,
     2.0,

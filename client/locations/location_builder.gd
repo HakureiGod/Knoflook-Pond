@@ -150,7 +150,9 @@ func add_dock() -> void:
 
 
 ## Invisible walls just inside the shoreline (gap for the dock) and railings along the dock.
-func add_shore_edge(segments := 96) -> void:
+## `gap_degrees` leaves a gap of `gap_width` metres at that angle (0 = the dock side), e.g. where
+## a stream flows in (negative: no gap).
+func add_shore_edge(segments := 96, gap_degrees := -1.0, gap_width := 0.0) -> void:
 	var edge := StaticBody3D.new()
 	edge.name = "ShoreEdge"
 	edge.collision_layer = PLAYER_BLOCKER_LAYER_BIT
@@ -163,6 +165,10 @@ func add_shore_edge(segments := 96) -> void:
 		var spot := Vector3(sin(angle) * radius, EDGE_HEIGHT / 2.0, cos(angle) * radius)
 		if absf(spot.x) < dock_width / 2.0 + 0.1 and spot.z > 0.0:
 			continue
+		if gap_degrees >= 0.0:
+			var gap_center := Vector3(sin(deg_to_rad(gap_degrees)), 0.0, cos(deg_to_rad(gap_degrees))) * radius
+			if Vector2(spot.x - gap_center.x, spot.z - gap_center.z).length() < gap_width / 2.0:
+				continue
 		var shape := BoxShape3D.new()
 		shape.size = Vector3(segment_length, EDGE_HEIGHT, 0.2)
 		var wall := CollisionShape3D.new()

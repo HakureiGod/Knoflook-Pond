@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://locations/mountain_lake/mountain_lake.gd" id="1_mountain"]
+
+[node name="MountainLake" type="Node3D"]
+script = ExtResource("1_mountain")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2, 21)
