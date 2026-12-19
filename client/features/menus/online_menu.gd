@@ -10,6 +10,7 @@ var _identity: OnlineIdentity
 var _authority: NetworkAuthority
 var _name_edit: LineEdit
 var _server_edit: LineEdit
+var _public_button: Button
 var _connect_button: Button
 var _test_guest: CheckBox
 var _join_key := ""
@@ -21,15 +22,24 @@ func _ready() -> void:
 	_build()
 	_name_edit.text = _identity.player_name
 	_server_edit.text = _identity.server
-	_status.text = "Start the server on this PC first (server/start_server.bat)."
+	var public := OnlineIdentity.public_server()
+	_public_button.visible = not public.is_empty()
+	if _identity.server == public and not public.is_empty():
+		_status.text = "Join to play with everyone on the shared server."
+	elif OnlineIdentity.page_is_secure():
+		_status.text = "Type the address of a secure server (wss://...)."
+	else:
+		_status.text = "Start the server on this PC first (server/start_server.bat)."
 
 
 func _connect() -> void:
 	_identity.player_name = _name_edit.text.strip_edges()
-	_identity.server = _server_edit.text.strip_edges()
-	if not _identity.server.begins_with("ws://") and not _identity.server.begins_with("wss://"):
-		_status.text = "The server address starts with ws:// (for example ws://localhost:2567)."
+	_identity.server = OnlineIdentity.normalize_address(_server_edit.text)
+	var problem := OnlineIdentity.address_problem(_identity.server, OnlineIdentity.page_is_secure())
+	if not problem.is_empty():
+		_status.text = problem
 		return
+	_server_edit.text = _identity.server
 	_identity.save()
 	_connect_button.disabled = true
 	_status.text = "Connecting to %s..." % _identity.server
@@ -61,6 +71,11 @@ func _on_join_failed(message: String) -> void:
 	_status.text = "Couldn't join: %s" % message
 
 
+func _use_public() -> void:
+	_server_edit.text = OnlineIdentity.public_server()
+	_status.text = "Join to play with everyone on the shared server."
+
+
 func _back() -> void:
 	if _authority != null:
 		_authority.leave()
@@ -87,6 +102,10 @@ func _build() -> void:
 	column.add_child(_label("Server", 18))
 	_server_edit = _line_edit(OnlineIdentity.DEFAULT_SERVER)
 	column.add_child(_server_edit)
+	_public_button = _button("Use the shared server", _use_public)
+	_public_button.custom_minimum_size = Vector2(0, 40)
+	_public_button.add_theme_font_size_override("font_size", 16)
+	column.add_child(_public_button)
 	# Development only: a second game window on the same PC needs its own guest.
 	_test_guest = CheckBox.new()
 	_test_guest.text = "New test guest (for a second window on this PC)"
