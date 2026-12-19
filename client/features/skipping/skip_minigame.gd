@@ -73,6 +73,8 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_running():
 		return
+	if event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return  # a finger's pretend mouse click (camera swipes); on touch, the CAST button presses
 	if event.is_action_pressed("cast"):
 		get_viewport().set_input_as_handled()
 		press()

@@ -85,6 +85,10 @@ func setup(player: Player) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _player == null:
 		return
+	# A finger on a touchscreen also makes a pretend mouse click; without this, swiping the camera
+	# or pushing the joystick would cast or reel in. On touch, fishing uses the CAST button.
+	if event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if event.is_action_pressed("cast"):
 		if input_blocked and state == State.IDLE:
 			return
@@ -108,8 +112,9 @@ func _physics_process(delta: float) -> void:
 			_spot = _find_spot()
 			_set_prompt(("Hold %s to cast" % _cast_control_name()) if _spot != null else "")
 		State.CHARGING:
+			# The cast goes where the character faces (the way they last walked), so the camera
+			# can look around freely while charging.
 			_charge = minf(_charge + delta / CHARGE_TIME, 1.0)
-			_player.face_direction(_camera_forward())
 			charge_changed.emit(_charge)
 		State.CASTING, State.WAITING, State.BITE:
 			if _wants_to_move():
@@ -275,11 +280,6 @@ func _find_spot() -> FishingSpot:
 
 func _wants_to_move() -> bool:
 	return Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.3
-
-
-func _camera_forward() -> Vector3:
-	var camera := get_viewport().get_camera_3d()
-	return -camera.global_basis.z if camera != null else _player.facing()
 
 
 func _cast_control_name() -> String:

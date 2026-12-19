@@ -2,7 +2,7 @@ class_name FollowCamera
 extends Node3D
 ## Third-person camera that follows a target.
 ##
-## Rotate: hold the right mouse button and drag, use Q/E, the gamepad's right stick, or swipe
+## Rotate: hold the right mouse button and drag, use Z/C, the gamepad's right stick, or swipe
 ## on a touchscreen (see TouchControls and add_touch_drag()).
 ## Zoom: mouse wheel. A SpringArm3D finds how close the camera must come to stay above the
 ## ground (physics layer 2, "camera": only the ground is on it). Trees, rocks and stalls don't
