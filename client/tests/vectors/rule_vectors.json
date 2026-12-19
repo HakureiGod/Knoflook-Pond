@@ -15429,61 +15429,61 @@
     },
     {
       "location": "coast_pier",
-      "reason": "Coast and Pier isn't open yet.",
+      "reason": "Reach level 15 to travel to Coast and Pier.",
       "skip": false,
       "xp": 0
     },
     {
       "location": "coast_pier",
-      "reason": "Coast and Pier isn't open yet.",
+      "reason": "",
       "skip": true,
       "xp": 0
     },
     {
       "location": "coast_pier",
-      "reason": "Coast and Pier isn't open yet.",
+      "reason": "Reach level 15 to travel to Coast and Pier.",
       "skip": false,
       "xp": 419
     },
     {
       "location": "coast_pier",
-      "reason": "Coast and Pier isn't open yet.",
+      "reason": "",
       "skip": true,
       "xp": 419
     },
     {
       "location": "coast_pier",
-      "reason": "Coast and Pier isn't open yet.",
+      "reason": "Reach level 15 to travel to Coast and Pier.",
       "skip": false,
       "xp": 420
     },
     {
       "location": "coast_pier",
-      "reason": "Coast and Pier isn't open yet.",
+      "reason": "",
       "skip": true,
       "xp": 420
     },
     {
       "location": "coast_pier",
-      "reason": "Coast and Pier isn't open yet.",
+      "reason": "Reach level 15 to travel to Coast and Pier.",
       "skip": false,
       "xp": 3569
     },
     {
       "location": "coast_pier",
-      "reason": "Coast and Pier isn't open yet.",
+      "reason": "",
       "skip": true,
       "xp": 3569
     },
     {
       "location": "coast_pier",
-      "reason": "Coast and Pier isn't open yet.",
+      "reason": "",
       "skip": false,
       "xp": 3570
     },
     {
       "location": "coast_pier",
-      "reason": "Coast and Pier isn't open yet.",
+      "reason": "",
       "skip": true,
       "xp": 3570
     },

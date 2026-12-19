@@ -35,7 +35,7 @@ func test_minigame_sweep_goes_there_and_back() -> void:
 
 func test_stone_piles_face_open_water() -> void:
 	var root := Engine.get_main_loop().root as Window
-	for location_id: StringName in [&"forest_pond", &"quiet_lake", &"mountain_lake"]:
+	for location_id: StringName in [&"forest_pond", &"quiet_lake", &"mountain_lake", &"coast_pier"]:
 		var map := WaterMap.load_for(location_id)
 		var scene := (load(ContentDB.location(location_id).scene_path) as PackedScene).instantiate()
 		root.add_child(scene)

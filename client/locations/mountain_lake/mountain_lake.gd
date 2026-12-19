@@ -54,6 +54,7 @@ func _ready() -> void:
 	_add_world_edge()
 	add_market_stall(STALL_ANGLE_DEGREES, LAKE_RADIUS + 2.9)
 	add_signpost(&"quiet_lake", -2.2, LAKE_RADIUS + 5.0, Vector2(1.0, 0.3).normalized())
+	add_signpost(&"coast_pier", 2.4, LAKE_RADIUS + 5.4, Vector2(-1.0, 0.3).normalized())
 	add_dock_edge_seats()
 	for spot: Vector2 in [Vector2(5.8, 16.4), Vector2(7.5, 15.0)]:  # two logs on the shore, facing the lake
 		add_seat(Seat.Kind.LOG, spot.x, spot.y, -spot.normalized())
@@ -423,4 +424,5 @@ func _near_landmark(spot: Vector2) -> bool:
 			return true
 	if spot.distance_to(Vector2(6.6, 15.7)) < 2.5 or spot.distance_to(_bridge_center()) < 5.0:
 		return true
-	return spot.distance_to(Vector2(-2.2, LAKE_RADIUS + 5.0)) < 2.0  # the signpost
+	return spot.distance_to(Vector2(-2.2, LAKE_RADIUS + 5.0)) < 2.0 \
+		or spot.distance_to(Vector2(2.4, LAKE_RADIUS + 5.4)) < 2.0  # the signposts

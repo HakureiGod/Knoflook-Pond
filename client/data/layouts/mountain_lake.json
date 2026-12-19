@@ -82,6 +82,46 @@
       ]
     },
     {
+      "id": "coast_pier",
+      "inside": true,
+      "kind": "signpost",
+      "point": [
+        1.251,
+        1.721,
+        18.745
+      ]
+    },
+    {
+      "id": "coast_pier",
+      "inside": true,
+      "kind": "signpost",
+      "point": [
+        2.189,
+        1.721,
+        17.002
+      ]
+    },
+    {
+      "id": "coast_pier",
+      "inside": false,
+      "kind": "signpost",
+      "point": [
+        0.733,
+        1.721,
+        17.021
+      ]
+    },
+    {
+      "id": "coast_pier",
+      "inside": false,
+      "kind": "signpost",
+      "point": [
+        -0.473,
+        1.721,
+        19.262
+      ]
+    },
+    {
       "id": "dock_end",
       "inside": true,
       "kind": "fishing_spot",
@@ -315,6 +355,21 @@
     },
     {
       "center": [
+        1.251,
+        1.721,
+        18.745
+      ],
+      "id": "coast_pier",
+      "kind": "signpost",
+      "size": [
+        3.0,
+        2.0,
+        3.0
+      ],
+      "yaw": 1.8623
+    },
+    {
+      "center": [
         0.0,
         1.36,
         9.7
@@ -396,7 +451,7 @@
     "min_z": -42.0
   },
   "location": "mountain_lake",
-  "source_hash": "9e5e9476cd6c73f9015255164f11ec7b",
+  "source_hash": "a0afa7312d605bf716981a58809764fb",
   "spawn": [
     1.5,
     2.0,

@@ -12,7 +12,7 @@ const content = new ContentDb();
 
 test("every built location has a layout", () => {
   assert.deepEqual(content.errors, []);
-  assert.deepEqual([...content.layouts.keys()].sort(), ["forest_pond", "mountain_lake", "quiet_lake"]);
+  assert.deepEqual([...content.layouts.keys()].sort(), ["coast_pier", "forest_pond", "mountain_lake", "quiet_lake"]);
 });
 
 test("inside/outside answers match Godot's for every area", () => {

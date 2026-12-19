@@ -45,10 +45,24 @@ func test_unbuilt_and_unknown_places_are_refused() -> void:
 	var authority := _authority_at_level(50)
 	var reasons: Array[String] = []
 	authority.travel_refused.connect(func(_id: StringName, reason: String) -> void: reasons.append(reason))
+	# Every place is built now, so pretend one isn't for a moment.
+	var coast := ContentDB.location(&"coast_pier")
+	var scene := coast.scene_path
+	coast.scene_path = ""
 	authority.request_travel(&"coast_pier")
+	coast.scene_path = scene
 	authority.request_travel(&"atlantis")
 	check_equal(reasons.size(), 2, "both refused")
 	check(reasons[0].contains("isn't open yet"), "unbuilt location")
+
+
+func test_the_coast_opens_at_level_15() -> void:
+	var low := _authority_at_level(14)
+	low.request_travel(&"coast_pier")
+	check(low.location_id != &"coast_pier", "level 14 can't go yet")
+	var high := _authority_at_level(15)
+	high.request_travel(&"coast_pier")
+	check_equal(high.location_id, &"coast_pier", "level 15 can")
 
 
 func test_debug_skip_works_once() -> void:
