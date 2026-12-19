@@ -70,7 +70,7 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
-	if motion != null and motion.device == InputEvent.DEVICE_ID_EMULATION:
+	if TouchControls.is_finger_mouse(event):
 		return  # a finger's pretend mouse: touch turns the camera through TouchControls only
 	if motion != null and Input.is_action_pressed("camera_drag"):
 		rotate_view(motion.relative * mouse_sensitivity)

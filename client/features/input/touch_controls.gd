@@ -27,11 +27,10 @@ var _stick_finger := -1
 var _stick_origin := Vector2.ZERO
 var _stick_vector := Vector2.ZERO
 var _camera_finger := -1
-## Where the stick and camera fingers last were. Drags are matched to the nearest finger, not only
-## by number: phone browsers don't always keep a finger's number steady, which sent stick movement
-## to the camera.
-var _stick_last := Vector2.ZERO
-var _camera_last := Vector2.ZERO
+## Where each finger on the screen last was, by finger number. The game works out how far a finger
+## moved from this itself: Godot's web version reports a wrong `relative` while two fingers are
+## down (it compares with the other finger's old position), which made the camera spaz.
+var _finger_positions: Dictionary = {}
 ## A camera finger must move this far before it turns the camera, so a resting thumb or the edge of
 ## a hand on the screen doesn't make the camera wobble.
 const CAMERA_START_DISTANCE := 15.0
@@ -47,6 +46,15 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 
 
+## True for a mouse event that really comes from a finger: Godot's own pretend mouse, and on phone
+## browsers every mouse event (the browser turns taps into clicks that look real). Fishing and
+## the camera ignore these; on touch they use the CAST button and right-half swipes.
+static func is_finger_mouse(event: InputEvent) -> bool:
+	if not event is InputEventMouse:
+		return false
+	return event.device == InputEvent.DEVICE_ID_EMULATION or OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_on_touch(event)
@@ -56,6 +64,10 @@ func _input(event: InputEvent) -> void:
 
 func _on_touch(event: InputEventScreenTouch) -> void:
 	visible = true
+	if event.pressed:
+		_finger_positions[event.index] = event.position
+	else:
+		_finger_positions.erase(event.index)
 	if event.pressed:
 		if event.position.y < size.y * TOP_BAR_SHARE:
 			return
@@ -68,11 +80,9 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 		elif _stick_finger == -1 and event.position.x < size.x * 0.5:
 			_stick_finger = event.index
 			_stick_origin = event.position
-			_stick_last = event.position
 			_set_stick(Vector2.ZERO)
 		elif _camera_finger == -1 and event.position.x >= size.x * 0.5:
 			_camera_finger = event.index
-			_camera_last = event.position
 			_camera_start = event.position
 			_camera_swiping = false
 	elif event.index == _jump_finger:
@@ -86,22 +96,16 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 		_set_stick(Vector2.ZERO)
 	elif event.index == _camera_finger:
 		_camera_finger = -1
-	elif _stick_finger != -1 or _camera_finger != -1:
-		# A finger lifted with a number we don't know: let go of whichever of ours was nearest.
-		var stick_near := _stick_finger != -1 and (_camera_finger == -1 \
-				or event.position.distance_to(_stick_last) <= event.position.distance_to(_camera_last))
-		if stick_near:
-			_stick_finger = -1
-			_set_stick(Vector2.ZERO)
-		else:
-			_camera_finger = -1
 	queue_redraw()
 
 
 func _on_drag(event: InputEventScreenDrag) -> void:
-	var finger := _finger_for(event)
-	if finger == _stick_finger and finger != -1:
-		_stick_last = event.position
+	var previous: Vector2 = _finger_positions.get(event.index, event.position)
+	_finger_positions[event.index] = event.position
+	var moved := event.position - previous  # not event.relative: wrong on the web with two fingers
+	# Only the finger that started on the stick moves it, and only the camera finger turns the camera
+	# (a finger on JUMP or CAST that slides a little does neither).
+	if event.index == _stick_finger:
 		var offset := event.position - _stick_origin
 		if offset.length() > STICK_RADIUS:
 			# The base follows the thumb, so the stick never gets "stuck" at the edge.
@@ -109,24 +113,11 @@ func _on_drag(event: InputEventScreenDrag) -> void:
 			offset = event.position - _stick_origin
 		_set_stick(offset / STICK_RADIUS)
 		queue_redraw()
-	elif finger == _camera_finger and finger != -1:
-		_camera_last = event.position
+	elif event.index == _camera_finger:
 		if not _camera_swiping and event.position.distance_to(_camera_start) >= CAMERA_START_DISTANCE:
 			_camera_swiping = true
 		if _camera_swiping:
-			camera_dragged.emit(event.relative)
-
-
-## Which of our fingers this drag belongs to: by number when that matches one finger, otherwise
-## (or when both are down) the finger that was last nearest to where this drag came from.
-func _finger_for(event: InputEventScreenDrag) -> int:
-	var both := _stick_finger != -1 and _camera_finger != -1
-	if not both:
-		if event.index == _stick_finger or event.index == _camera_finger:
-			return event.index
-		return _stick_finger if _stick_finger != -1 else _camera_finger
-	var from := event.position - event.relative
-	return _stick_finger if from.distance_to(_stick_last) <= from.distance_to(_camera_last) else _camera_finger
+			camera_dragged.emit(moved)
 
 
 func _set_stick(vector: Vector2) -> void:

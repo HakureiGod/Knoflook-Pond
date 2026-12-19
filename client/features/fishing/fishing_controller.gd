@@ -87,7 +87,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	# A finger on a touchscreen also makes a pretend mouse click; without this, swiping the camera
 	# or pushing the joystick would cast or reel in. On touch, fishing uses the CAST button.
-	if event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION:
+	if TouchControls.is_finger_mouse(event):
 		return
 	if event.is_action_pressed("cast"):
 		if input_blocked and state == State.IDLE:

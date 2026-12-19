@@ -39,19 +39,31 @@ func test_a_resting_thumb_does_not_wobble_the_camera() -> void:
 	controls.free()
 
 
-func test_stick_drags_with_a_changed_number_still_move() -> void:
+func test_the_webs_wrong_relative_is_ignored() -> void:
 	var controls := _controls()
-	var turned := [0.0]
-	controls.camera_dragged.connect(func(r: Vector2) -> void: turned[0] += r.length())
+	var turned := [Vector2.ZERO]
+	controls.camera_dragged.connect(func(r: Vector2) -> void: turned[0] += r)
 	controls._on_touch(_touch(0, Vector2(200, 500), true))
 	controls._on_touch(_touch(1, Vector2(1100, 400), true))
-	# The browser reports the stick thumb's movement under the other finger's number.
-	for i: int in 20:
-		controls._on_drag(_drag(1, Vector2(200 + i * 4, 500), Vector2(4, 0)))
-	check_equal(turned[0], 0.0, "stick movement never turns the camera")
-	check(controls._stick_vector.x > 0.5, "it moves the stick instead")
-	controls._on_touch(_touch(7, Vector2(280, 500), false))
-	check_equal(controls._stick_finger, -1, "an unknown lift lets go of the nearest finger")
+	# Like Godot's web version with two fingers down: `relative` measured from the other finger.
+	for i: int in 10:
+		controls._on_drag(_drag(1, Vector2(1100 + (i + 1) * 5, 400), Vector2(900, -100)))
+	check_near(turned[0].x, 40.0, 0.01, "the camera turns by how far the finger really moved (from the step that passes 15 px)")
+	check_near(turned[0].y, 0.0, 0.01, "and not up or down")
 	controls.free()
-	Input.action_release("move_right")
-	Input.action_release("run")
+
+
+func test_a_sliding_cast_finger_never_moves_the_stick() -> void:
+	var controls := _controls()
+	controls._on_touch(_touch(0, Vector2(200, 500), true))
+	controls._on_drag(_drag(0, Vector2(200, 440), Vector2(0, -60)))
+	var before: Vector2 = controls._stick_vector
+	var cast_at: Vector2 = controls._cast_center()
+	controls._on_touch(_touch(1, cast_at, true))
+	for i: int in 5:
+		controls._on_drag(_drag(1, cast_at + Vector2(i * 6, 0), Vector2(6, 0)))
+	check_equal(controls._stick_vector, before, "the stick stays with its own thumb")
+	controls._on_touch(_touch(1, cast_at, false))
+	controls._on_touch(_touch(0, Vector2(200, 440), false))
+	controls.free()
+	Input.action_release("cast")
