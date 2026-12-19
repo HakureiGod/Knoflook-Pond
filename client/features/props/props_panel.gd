@@ -1,12 +1,15 @@
 class_name PropsPanel
 extends PanelContainer
 ## A small panel (Emotes > Props, or key 6) listing the player's props: "Put down" puts one just in
-## front of the player, "Pick up" takes it back. Refusals (too close to another prop, in the water)
+## front of the player, "Pick up" takes it back, and "Play" plays an instrument. Refusals (too close to another prop, in the water)
 ## show at the bottom.
 
 const COLOR_PANEL := Color("1f2a30e8")
 const COLOR_TEXT := Color("f2ede0")
 const COLOR_REFUSED := Color("ff9a8a")
+
+## "Play" was pressed for this instrument (GameWorld starts playing).
+signal instrument_chosen(instrument: StringName)
 
 var player: Player
 var _list: VBoxContainer
@@ -82,7 +85,11 @@ func _refresh() -> void:
 		name_label.custom_minimum_size = Vector2(150, 0)
 		row.add_child(name_label)
 		var prop_id: StringName = item.id
-		if prop_id in out:
+		if item.instrument:
+			row.add_child(_button("Play", func() -> void:
+				close()
+				instrument_chosen.emit(prop_id)))
+		elif prop_id in out:
 			row.add_child(_button("Pick up", func() -> void: _pick_up(prop_id)))
 		else:
 			row.add_child(_button("Put down", func() -> void: _put_down(prop_id)))

@@ -4,7 +4,7 @@ Every message between the game and the server, one row each. Names live in
 `client/core/net/protocol.gd` and `server/src/protocol.ts`; the room state layout in
 `client/core/net/location_schema.gd` and `server/src/schema/LocationState.ts`.
 
-Protocol version: **11** (2: fishing; 3: saved progress, selling, takeover; 4: travel; 5: chat; 6: characters; 7: clothes; 8: gear; 9: weather; 10: sitting and emotes; 11: stone skipping; 12: props). Bump it on both sides when a message or the state changes in a way an
+Protocol version: **11** (2: fishing; 3: saved progress, selling, takeover; 4: travel; 5: chat; 6: characters; 7: clothes; 8: gear; 9: weather; 10: sitting and emotes; 11: stone skipping; 12: props; 13: instruments). Bump it on both sides when a message or the state changes in a way an
 older game can't handle; the server then refuses older games with "please update".
 
 ## Joining
@@ -119,6 +119,15 @@ they are.
 | `pickup_prop` | game → server | `{key}` | Takes one of the player's own props back. |
 | `prop_refused` | server → game | `{reason}` | Shown to the player. |
 | `props` | server → everyone in the room | `{list: [{key, prop, owner, x, z, yaw}]}` | Every prop out in this place (owner = session id). Sent on join and after every change. A player's props go back in their bag when they leave the room. |
+
+## Instruments (version 13)
+
+Guitar and ocarina are props with `"instrument": true` (bought like props, never put down: `place_prop` refuses them). Holding one is a pose, `play_guitar` or `play_ocarina`, accepted only if the player owns that instrument.
+
+| Message | Direction | Data | What happens |
+| --- | --- | --- | --- |
+| `note` | game → server | `{n}` | Note 0 to 7 (a major scale) on the instrument the player is holding. Ignored unless holding one, and more than one every 60 ms. |
+| `note` | server → everyone else in the room | `{id, instrument, n}` | Someone played a note. Games play it quieter the further away it is and float a music note above the player. The player who played it isn't sent it (they heard it already). |
 
 ## Fish journal
 

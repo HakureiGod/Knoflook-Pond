@@ -96,6 +96,19 @@ func play(sound_name: StringName, volume := 1.0, pitch_spread := 0.06) -> void:
 	player.play()
 
 
+## Plays an effect at an exact pitch (1 = as recorded, 2 = an octave up): instrument notes.
+func play_note(sound_name: StringName, pitch: float, volume := 1.0) -> void:
+	var stream := _find_stream(SFX_DIR + sound_name)
+	if stream == null or volume <= 0.0:
+		return
+	var player := _pool[_next_player]
+	_next_player = (_next_player + 1) % _pool.size()
+	player.stream = stream
+	player.volume_db = linear_to_db(volume)
+	player.pitch_scale = pitch
+	player.play()
+
+
 ## How loud each ambience layer should be (0 to 1); layers not named fade out. They fade there.
 func set_ambience(levels: Dictionary) -> void:
 	for layer: StringName in AMBIENCE_LAYERS:

@@ -174,6 +174,10 @@ func request_place_prop(prop_id: StringName, x: float, z: float, yaw: float, _fr
 	net.send(Protocol.PLACE_PROP, {"prop": String(prop_id), "x": x, "z": z, "yaw": yaw})
 
 
+func request_note(index: int) -> void:
+	net.send(Protocol.NOTE, {"n": index})
+
+
 func request_pickup_prop(key: String) -> void:
 	net.send(Protocol.PICKUP_PROP, {"key": key})
 
@@ -364,6 +368,9 @@ func _on_message(type: String, data: Variant) -> void:
 							"owner": str(entry.get("owner", "")), "x": float(entry.get("x", 0)), "z": float(entry.get("z", 0)),
 							"yaw": float(entry.get("yaw", 0))})
 			props_changed.emit()
+		Protocol.NOTE:
+			if data is Dictionary:
+				note_played.emit(str(data.get("id", "")), StringName(str(data.get("instrument", ""))), int(data.get("n", 0)))
 		Protocol.PROP_REFUSED:
 			prop_refused.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
 		Protocol.SKIPPED:

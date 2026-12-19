@@ -15,11 +15,22 @@ const BUBBLES := {&"wave": "Hi!", &"cheer": "Yay!", &"dance": "La la la!", &"nap
 ## body sits from where the player stands]. Must match Seat.Kind's names, lower case.
 const SEATS := {&"sit_log": [0.36, 0.3], &"sit_bench": [0.44, 0.28], &"sit_edge": [-0.12, -0.3]}
 ## Every pose a player may have ("" = standing normally). The server accepts only these.
-const ALL: Array[StringName] = [&"", &"wave", &"cheer", &"dance", &"nap", &"sit_log", &"sit_bench", &"sit_edge"]
+const ALL: Array[StringName] = [&"", &"wave", &"cheer", &"dance", &"nap", &"sit_log", &"sit_bench", &"sit_edge",
+	&"play_guitar", &"play_ocarina"]
+## Playing an instrument: the pose for each instrument (a prop id), and back.
+const PLAYING := {&"guitar": &"play_guitar", &"ocarina": &"play_ocarina"}
 
 
 static func is_sitting(pose: StringName) -> bool:
 	return SEATS.has(pose)
+
+
+## The instrument (prop id) this pose plays, or &"".
+static func instrument_of(pose: StringName) -> StringName:
+	for instrument: StringName in PLAYING:
+		if PLAYING[instrument] == pose:
+			return instrument
+	return &""
 
 
 ## Places `model` (a CharacterModel, standing on y = 0 and facing -Z) for `pose`, `time` seconds
@@ -28,6 +39,7 @@ static func apply(model: Node3D, pose: StringName, time: float) -> void:
 	model.position = Vector3.ZERO
 	model.rotation = Vector3.ZERO
 	model.scale = Vector3.ONE
+	InstrumentVisuals.hold(model, instrument_of(pose))
 	if SEATS.has(pose):
 		var seat: Array = SEATS[pose]
 		model.scale = Vector3(1.0, 0.72, 1.0)
@@ -45,6 +57,12 @@ static func apply(model: Node3D, pose: StringName, time: float) -> void:
 			model.rotation.y = sin(time * 4.0) * 0.7
 			model.rotation.z = sin(time * 4.0 + 1.0) * 0.12
 			model.position.y = absf(sin(time * 8.0)) * 0.1
+		&"play_guitar":
+			model.rotation.z = sin(time * 3.0) * 0.06  # swaying to the music
+			model.position.y = absf(sin(time * 3.0)) * 0.02
+		&"play_ocarina":
+			model.rotation.x = -0.08 + sin(time * 2.0) * 0.04
+			model.position.y = absf(sin(time * 2.5)) * 0.025
 		&"nap":
 			model.rotation.x = PI / 2.0 * 0.95  # lying on its back
 			model.position = Vector3(0.0, 0.3, 0.0)

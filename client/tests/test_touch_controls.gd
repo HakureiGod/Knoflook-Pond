@@ -67,3 +67,23 @@ func test_a_sliding_cast_finger_never_moves_the_stick() -> void:
 	controls._on_touch(_touch(0, Vector2(200, 440), false))
 	controls.free()
 	Input.action_release("cast")
+
+
+func test_the_use_button_pops_up_for_e_prompts() -> void:
+	var controls := _controls()
+	var at: Vector2 = controls._use_center()
+	controls._on_touch(_touch(0, at, true))
+	check(not Input.is_action_pressed("interact"), "no USE button without something to use")
+	controls._on_touch(_touch(0, at, false))
+	controls.use_available = true
+	controls._on_touch(_touch(1, at, true))
+	check_equal(controls._use_finger, 1, "the USE button takes the tap")
+	check_equal(controls._stick_finger, -1, "and the stick doesn't")
+	controls._on_touch(_touch(1, at, false))
+	check_equal(controls._use_finger, -1, "let go")
+	controls.free()
+
+
+func test_prompts_in_touch_words() -> void:
+	check_equal(GameWorld.touch_words("Press E to sit"), "Tap USE to sit", "E is USE")
+	check_equal(GameWorld.touch_words("Hold F or left click to cast"), "Hold CAST to cast", "F is CAST")

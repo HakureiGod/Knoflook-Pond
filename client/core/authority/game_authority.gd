@@ -58,6 +58,8 @@ signal skip_refused(reason: String)
 signal props_changed()
 ## Putting a prop down was refused, with a reason to show.
 signal prop_refused(reason: String)
+## Online: someone else played a note (0 to 7) on an instrument (guitar, ocarina).
+signal note_played(id: String, instrument: StringName, index: int)
 
 ## Props out in this place: [{key, prop, owner, x, z, yaw}]. `owner` is a session id online and ""
 ## offline; is_mine() tells whose. They go back in the owner's bag when the owner leaves.
@@ -171,6 +173,12 @@ func request_skip(_angle: float, _power: float, _from: Vector3, _direction: Vect
 ## (online the server uses its own record). Answered with props_changed or prop_refused.
 func request_place_prop(_prop_id: StringName, _x: float, _z: float, _yaw: float, _from: Vector3) -> void:
 	_not_implemented("request_place_prop")
+
+
+## Tells others that the player played note `index` (0 to 7) on the instrument they're holding.
+## Offline there's nobody to tell.
+func request_note(_index: int) -> void:
+	pass
 
 
 ## Picks one of the player's own props back up.

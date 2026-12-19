@@ -60,7 +60,10 @@ export function devUnlocksAllowed(): boolean {
 const chatLimiter = new ChatLimiter();
 
 /** Poses a player may show (client/features/social/poses.gd Poses.ALL); "" = standing. */
-export const POSES = ["", "wave", "cheer", "dance", "nap", "sit_log", "sit_bench", "sit_edge"];
+export const POSES = ["", "wave", "cheer", "dance", "nap", "sit_log", "sit_bench", "sit_edge", "play_guitar", "play_ocarina"];
+/** Playing an instrument: the pose says which (play_guitar = the guitar). Notes 0 to 7 of a scale. */
+export const NOTE_COUNT = 8;
+export const NOTE_MIN_GAP_MS = 60;
 
 /** Skipping stones: one throw per player this often, and the water must start this far ahead. */
 export const SKIP_COOLDOWN_MS = 1500;
@@ -93,6 +96,7 @@ interface Seat {
   lastZ: number;
   lastMoveAt: number;
   lastSkipAt: number;
+  lastNoteAt?: number;
 }
 
 export interface SkipData {
@@ -181,6 +185,9 @@ export class LocationRoom extends Room {
     },
     [Msg.pickupProp]: (client: Client, data: { key?: unknown }) => {
       this.handlePickupProp(client, data);
+    },
+    [Msg.note]: (client: Client, data: { n?: unknown }) => {
+      this.handleNote(client, data);
     },
   };
 
@@ -483,7 +490,23 @@ export class LocationRoom extends Room {
   handlePose(client: Client, data: { pose?: unknown }): void {
     const player = this.state.players.get(client.sessionId);
     const pose = data?.pose;
-    if (player && typeof pose === "string" && POSES.includes(pose)) player.pose = pose;
+    if (!player || typeof pose !== "string" || !POSES.includes(pose)) return;
+    // Holding an instrument needs owning it.
+    if (pose.startsWith("play_") && !this.seats.get(client.sessionId)?.progress.ownedProps.includes(pose.slice(5))) return;
+    player.pose = pose;
+  }
+
+  /** `note` message: one note (0 to 7) on the instrument the player is holding; everyone else in
+   *  the room hears it (`note` with who and which instrument). At most one every NOTE_MIN_GAP_MS. */
+  handleNote(client: Client, data: { n?: unknown }, now = Date.now()): void {
+    const seat = this.seats.get(client.sessionId);
+    const player = this.state.players.get(client.sessionId);
+    const n = data?.n;
+    if (!seat || !player || !player.pose.startsWith("play_")) return;
+    if (!Number.isInteger(n) || (n as number) < 0 || (n as number) >= NOTE_COUNT) return;
+    if (now - (seat.lastNoteAt ?? 0) < NOTE_MIN_GAP_MS) return;
+    seat.lastNoteAt = now;
+    this.broadcast(Msg.note, { id: client.sessionId, instrument: player.pose.slice(5), n }, { except: client });
   }
 
   /** `skip` message: a stone thrown from where the player stands, in direction (dx, dz), with the
@@ -526,7 +549,8 @@ export class LocationRoom extends Room {
     const mine = this.props.filter((p) => p.owner === client.sessionId).map((p) => p.prop);
     const nearest = Math.min(Infinity, ...this.props.map((p) => Math.hypot(p.x - px, p.z - pz)));
     const owned = seat.progress.ownedProps.filter((id) => content.props.has(id));
-    let reason = placeRefusal(prop, owned, mine, Math.hypot(px - seat.lastX, pz - seat.lastZ), nearest);
+    let reason = content.props.get(prop)?.instrument ? "Play it instead (Props > Play)." : "";
+    reason ||= placeRefusal(prop, owned, mine, Math.hypot(px - seat.lastX, pz - seat.lastZ), nearest);
     if (!reason && (!isInBounds(this.layout, px, pz) || isWater(this.layout, px, pz))) reason = "It can't go there.";
     if (!reason && PROP_FREE_AREAS.some((kind) => areaAt(this.layout, kind, px, pz))) reason = "That would be in the way.";
     if (reason) {

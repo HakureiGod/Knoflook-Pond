@@ -99,8 +99,10 @@ func request_place_prop(prop_id: StringName, x: float, z: float, yaw: float, fro
 	var nearest := INF
 	for entry: Dictionary in placed_props:
 		nearest = minf(nearest, Vector2(float(entry.x), float(entry.z)).distance_to(Vector2(x, z)))
-	var reason := PropRules.place_refusal(String(prop_id), player.owned_props, props_out(),
-		Vector2(x, z).distance_to(Vector2(from.x, from.z)), nearest)
+	var reason := "Play it instead (Props > Play)." if ContentDB.prop_catalog().item(prop_id).get("instrument", false) else ""
+	if reason.is_empty():
+		reason = PropRules.place_refusal(String(prop_id), player.owned_props, props_out(),
+			Vector2(x, z).distance_to(Vector2(from.x, from.z)), nearest)
 	if reason.is_empty():
 		var map := WaterMap.load_for(location_id)
 		if map != null and map.is_water(x, z):

@@ -38,6 +38,12 @@ var _camera_start := Vector2.ZERO
 var _camera_swiping := false
 var _jump_finger := -1
 var _cast_finger := -1
+var _use_finger := -1
+## Shows the USE button (the touch E key): GameWorld sets it while a "Press E" prompt shows.
+var use_available := false:
+	set(value):
+		use_available = value
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -77,6 +83,9 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 		elif _cast_finger == -1 and event.position.distance_to(_cast_center()) <= JUMP_RADIUS * 1.2:
 			_cast_finger = event.index
 			_send_action("cast", true)
+		elif use_available and _use_finger == -1 and event.position.distance_to(_use_center()) <= JUMP_RADIUS * 1.2:
+			_use_finger = event.index
+			_send_action("interact", true)
 		elif _stick_finger == -1 and event.position.x < size.x * 0.5:
 			_stick_finger = event.index
 			_stick_origin = event.position
@@ -91,6 +100,9 @@ func _on_touch(event: InputEventScreenTouch) -> void:
 	elif event.index == _cast_finger:
 		_cast_finger = -1
 		_send_action("cast", false)
+	elif event.index == _use_finger:
+		_use_finger = -1
+		_send_action("interact", false)
 	elif event.index == _stick_finger:
 		_stick_finger = -1
 		_set_stick(Vector2.ZERO)
@@ -153,6 +165,11 @@ func _cast_center() -> Vector2:
 	return _jump_center() + Vector2(-JUMP_RADIUS * 0.6, -JUMP_RADIUS * 2.5)
 
 
+## The USE button sits to the left of JUMP, where the thumb reaches easily.
+func _use_center() -> Vector2:
+	return _jump_center() + Vector2(-JUMP_RADIUS * 2.6, -JUMP_RADIUS * 0.4)
+
+
 func _draw() -> void:
 	var light := Color(1, 1, 1, 0.22)
 	var strong := Color(1, 1, 1, 0.5)
@@ -168,6 +185,13 @@ func _draw() -> void:
 	draw_arc(_cast_center(), JUMP_RADIUS, 0.0, TAU, 40, Color(1, 1, 1, 0.6), 2.0)
 	draw_string(ThemeDB.fallback_font, _cast_center() + Vector2(-JUMP_RADIUS, 8.0), "CAST",
 		HORIZONTAL_ALIGNMENT_CENTER, JUMP_RADIUS * 2.0, 22, Color(1, 1, 1, 0.85))
+	# Use button (only while there's something to use): bright, so it's noticed when it pops up.
+	if use_available:
+		var use_color := Color(1.0, 0.85, 0.4, 0.75) if _use_finger != -1 else Color(1.0, 0.82, 0.35, 0.45)
+		draw_circle(_use_center(), JUMP_RADIUS, use_color)
+		draw_arc(_use_center(), JUMP_RADIUS, 0.0, TAU, 40, Color(1, 1, 1, 0.8), 3.0)
+		draw_string(ThemeDB.fallback_font, _use_center() + Vector2(-JUMP_RADIUS, 8.0), "USE",
+			HORIZONTAL_ALIGNMENT_CENTER, JUMP_RADIUS * 2.0, 24, Color(1, 1, 1, 0.95))
 	# Joystick: a faint hint where it usually sits, the real stick while a thumb is down.
 	if _stick_finger == -1:
 		var hint := Vector2(STICK_RADIUS + 64.0, size.y - STICK_RADIUS - 72.0)

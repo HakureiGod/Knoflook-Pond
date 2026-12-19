@@ -271,6 +271,36 @@ def plunk():
     return normalize(x + filt(noise(n), "low", 1100) * decay(n, 0.04) * 0.5, 0.75)
 
 
+def guitar_note():
+    """A plucked guitar string (C3), Karplus-Strong: a burst of noise in a short delay line that
+    loses its brightness every pass. The game plays it faster for higher notes."""
+    freq = 130.81
+    seconds = 1.6
+    n = int(seconds * RATE)
+    period = int(RATE / freq)
+    rng = np.random.default_rng(3)
+    line = rng.uniform(-1.0, 1.0, period)
+    out = np.zeros(n)
+    for i in range(n):
+        j = i % period
+        out[i] = line[j]
+        line[j] = 0.996 * 0.5 * (line[j] + line[(j + 1) % period])
+    body = filt(out, "low", 3500)
+    return normalize(body * env(n, 0.002, 0.3), 0.8)
+
+
+def ocarina_note():
+    """A soft clay-flute note (C5): a round tone with a little breath and a gentle wobble."""
+    seconds = 0.9
+    n = int(seconds * RATE)
+    t = np.arange(n) / RATE
+    wobble = 1.0 + 0.004 * np.sin(2 * np.pi * 5.0 * t) * np.clip(t * 3.0, 0.0, 1.0)
+    phase = 2 * np.pi * np.cumsum(523.25 * wobble) / RATE
+    x = np.sin(phase) + 0.12 * np.sin(2 * phase) + 0.04 * np.sin(3 * phase)
+    breath = filt(noise(n), "band", (900, 3000)) * 0.08
+    return normalize((x + breath) * env(n, 0.04, 0.25), 0.7)
+
+
 def birds(seconds=24.0):
     n = int(seconds * RATE)
     out = np.zeros(n)
@@ -351,6 +381,7 @@ def main(out_dir):
         "step_wood": footstep("wood"), "jump": jump(), "land": land(), "ui_click": ui_click(),
         "ui_open": ui_open(), "chat_pop": chat_pop(), "quack": quack(), "bird_flap": bird_flap(),
         "skip": skip(), "plunk": plunk(),
+        "guitar_note": guitar_note(), "ocarina_note": ocarina_note(),
     }
     for name, x in effects.items():
         write_wav(os.path.join(out_dir, "sfx", name + ".wav"), x)

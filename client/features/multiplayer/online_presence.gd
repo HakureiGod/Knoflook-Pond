@@ -69,6 +69,13 @@ func other_count() -> int:
 	return _others.size()
 
 
+## Where another player is drawn now (their feet), or Vector3.INF if they aren't here.
+func position_of(id: String) -> Vector3:
+	if not _others.has(id):
+		return Vector3.INF
+	return (_others[id].node as Node3D).global_position
+
+
 func _send_position(delta: float) -> void:
 	if _player == null:
 		return

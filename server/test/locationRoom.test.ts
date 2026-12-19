@@ -404,3 +404,33 @@ test("props: buy at the General Store, put down with the rules, pick up, gone wh
   assert.equal(room.props.length, 0, "the owner's props leave with them");
   assert.deepEqual(shown.at(-1), ["props", { list: [] }]);
 });
+
+test("instruments: holding one needs owning it, notes reach the others, not too fast", () => {
+  const room = makeRoom();
+  const heard: Array<[string, any, any]> = []; // eslint-disable-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (room as any).broadcast = (type: string, data: unknown, options: unknown) => heard.push([type, data, options]);
+  const client = fakeClient("ins1");
+  join(room, client, { guestKey: key(95) });
+  const player = room.state.players.get("ins1")!;
+  room.handleNote(client, { n: 3 }, 1000);
+  assert.equal(heard.length, 0, "not holding an instrument");
+  room.handlePose(client, { pose: "play_guitar" });
+  assert.equal(player.pose, "", "no guitar, no guitar pose");
+  room.seatOf("ins1")!.progress.ownedProps.push("guitar");
+  room.handlePose(client, { pose: "play_guitar" });
+  assert.equal(player.pose, "play_guitar");
+  room.handleNote(client, { n: 3 }, 1000);
+  assert.equal(heard.length, 1);
+  assert.deepEqual(heard[0][1], { id: "ins1", instrument: "guitar", n: 3 });
+  assert.deepEqual(heard[0][2], { except: client }, "everyone but the player (they hear it already)");
+  room.handleNote(client, { n: 4 }, 1030);
+  assert.equal(heard.length, 1, "too fast");
+  room.handleNote(client, { n: 8 }, 2000);
+  room.handleNote(client, { n: "1" }, 2000);
+  assert.equal(heard.length, 1, "only notes 0 to 7");
+  room.handleNote(client, { n: 7 }, 2000);
+  assert.equal(heard.length, 2);
+  room.handlePlaceProp(client, { prop: "guitar", x: 1, z: 15, yaw: 0 });
+  assert.deepEqual(client.sent.at(-1), ["prop_refused", { reason: "Play it instead (Props > Play)." }]);
+});

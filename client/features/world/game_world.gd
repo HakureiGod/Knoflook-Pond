@@ -1,3 +1,4 @@
+class_name GameWorld
 extends Control
 ## The play screen: loads a location into the low-resolution viewport, places the player at the
 ## location's SpawnPoint and sets up the camera. It also runs the world clock and passes the time
@@ -55,6 +56,7 @@ var tackle_shop: TackleShop
 var prop_shop: PropShop
 var props_panel: PropsPanel
 var _prop_layer: PropLayer
+var note_bar: NoteBar
 var settings_screen: SettingsScreen
 var journal_screen: JournalScreen
 var emote_bar: EmoteBar
@@ -143,6 +145,24 @@ func _ready() -> void:
 	add_child(props_panel)
 	move_child(props_panel, _touch_controls.get_index())
 	emote_bar.props_chosen.connect(props_panel.toggle)
+	props_panel.instrument_chosen.connect(_start_playing)
+	note_bar = NoteBar.new()
+	note_bar.name = "NoteBar"
+	note_bar.anchor_left = 0.5
+	note_bar.anchor_right = 0.5
+	note_bar.anchor_top = 1.0
+	note_bar.anchor_bottom = 1.0
+	note_bar.offset_left = -330.0
+	note_bar.offset_right = 330.0
+	note_bar.offset_top = -190.0
+	note_bar.offset_bottom = -90.0
+	add_child(note_bar)
+	move_child(note_bar, _touch_controls.get_index() + 1)  # above the touch buttons: they're tapped
+	note_bar.note_pressed.connect(_play_note)
+	note_bar.stop_pressed.connect(func() -> void:
+		if player != null:
+			player.set_pose(&""))
+	authority.note_played.connect(_on_note_played)
 	bag_screen = BagScreen.new()
 	bag_screen.name = "BagScreen"
 	add_child(bag_screen)
@@ -226,6 +246,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if note_bar != null:  # the note buttons show while an instrument is out
+		var instrument := playing_instrument()
+		if instrument.is_empty() and note_bar.visible:
+			note_bar.visible = false
+		elif not instrument.is_empty() and not note_bar.visible:
+			note_bar.show_for(str(ContentDB.prop_catalog().item(instrument).get("name", "instrument")))
 	# Development shortcut: hold T to watch a whole day in about 12 seconds.
 	var fast := OS.is_debug_build() and Input.is_physical_key_pressed(KEY_T) and not chat_box.is_typing()
 	var speed := DEBUG_FAST_TIME if fast else 1.0
@@ -324,6 +350,7 @@ func load_location(id: StringName) -> void:
 	interaction.setup(player)
 	interaction.prompt_changed.connect(func(text: String) -> void:
 		_interaction_prompt = text
+		_touch_controls.use_available = not text.is_empty()
 		_update_prompt())
 	if GameSession.authority.is_online():
 		presence = OnlinePresence.new()
@@ -504,6 +531,42 @@ func _toggle_fullscreen() -> void:
 		_fullscreen_button.text = Fullscreen.button_text()
 
 
+## Picks up an instrument and starts playing (the pose shows it; moving or Stop puts it away).
+func _start_playing(instrument: StringName) -> void:
+	if player == null or player.movement_locked or not instrument in GameSession.authority.player.owned_props:
+		return
+	player.velocity = Vector3.ZERO
+	player.set_pose(Poses.PLAYING.get(instrument, &""))
+
+
+## The instrument the player is playing now, or &"".
+func playing_instrument() -> StringName:
+	return Poses.instrument_of(player.pose) if player != null else &""
+
+
+## Plays note `index` (0 to 7): heard here right away, and by everyone else online.
+func _play_note(index: int) -> void:
+	var instrument := playing_instrument()
+	if instrument.is_empty():
+		return
+	InstrumentVisuals.play(instrument, index)
+	InstrumentVisuals.float_note(_location, player.smooth_position() + Vector3(0.0, 1.5, 0.0), index)
+	GameSession.authority.request_note(index)
+
+
+## Someone else played a note: hear it (quieter further away) and see it float up from them.
+func _on_note_played(id: String, instrument: StringName, index: int) -> void:
+	if presence == null or player == null or _location == null:
+		return
+	var at := presence.position_of(id)
+	if at == Vector3.INF:
+		return
+	var distance := at.distance_to(player.global_position)
+	if distance < 30.0:
+		InstrumentVisuals.play(instrument, index, clampf(1.0 - distance / 30.0, 0.0, 1.0))
+	InstrumentVisuals.float_note(_location, at + Vector3(0.0, 1.5, 0.0), index)
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
@@ -514,6 +577,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if chat_box.is_typing():
 		return
+	if not playing_instrument().is_empty():  # while playing, 1 to 8 are notes and Esc stops
+		var note := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8].find(key.physical_keycode)
+		if note >= 0:
+			_play_note(note)
+			get_viewport().set_input_as_handled()
+			return
+		if key.physical_keycode == KEY_ESCAPE:
+			player.set_pose(&"")
+			get_viewport().set_input_as_handled()
+			return
 	var index := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5].find(key.physical_keycode)
 	if index >= 0 and index < Poses.EMOTES.size():
 		_emote(Poses.EMOTES[index])
@@ -606,15 +679,22 @@ func _on_travel_refused(id: StringName, reason: String) -> void:
 
 
 ## One hint line at the bottom: a nearby interaction (like the stall) wins over fishing hints.
+## A prompt in touchscreen words: the E key is the USE button and F (or a click) is CAST.
+static func touch_words(text: String) -> String:
+	return text.replace("Press E", "Tap USE").replace("Hold F or left click", "Hold CAST") \
+		.replace("Press F or left click", "Tap CAST").replace("F or left click", "CAST")
+
+
 func _update_prompt() -> void:
 	if skip_minigame != null and skip_minigame.is_running():
-		_prompt_label.text = "F or left click at the green  ·  Esc to stop"
+		_prompt_label.text = "CAST at the green  ·  move to stop" if _touch_controls.visible else "F or left click at the green  ·  Esc to stop"
 		return
 	if player != null and Poses.is_sitting(player.pose):
 		# Seated: fishing hints still show (the pier edge is a fishing spot), else how to get up.
 		_prompt_label.text = _fishing_prompt if not _fishing_prompt.is_empty() else "Move to stand up"
 		return
-	_prompt_label.text = _interaction_prompt if not _interaction_prompt.is_empty() else _fishing_prompt
+	var text := _interaction_prompt if not _interaction_prompt.is_empty() else _fishing_prompt
+	_prompt_label.text = touch_words(text) if _touch_controls.visible else text
 
 
 func _style_xp_bar() -> void:

@@ -110,6 +110,7 @@ export interface PropItem {
   name: string;
   price: number;
   seat: boolean;
+  instrument: boolean;
 }
 
 /** What a player owns and uses (the game's GearState). */
@@ -277,7 +278,7 @@ export function parseProps(data: Json, errors: string[]): Map<string, PropItem> 
       errors.push(`props.json: a prop has no id or a duplicate id ('${id}').`);
       continue;
     }
-    const item: PropItem = { id, name: String(e.name ?? id), price: int(e.price, 0), seat: e.seat === true };
+    const item: PropItem = { id, name: String(e.name ?? id), price: int(e.price, 0), seat: e.seat === true, instrument: e.instrument === true };
     if (item.price <= 0) errors.push(`props.json: prop '${id}' needs a price above 0.`);
     props.set(id, item);
   }
