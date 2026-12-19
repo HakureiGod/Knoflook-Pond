@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.46-alpha**, Milestone 6 (atmosphere and hanging out) in progress.
+Status: **0.0.47-alpha**, Milestone 7 (reasons to come back) in progress.
 
 ## What's in this repository
 
@@ -120,4 +120,16 @@ If Windows asks about the firewall, allow Node.js on **private** networks. If th
 
 The web version in `play/` is what GitHub Pages serves: https://hakureigod.github.io/Knoflook-Pond/ (the `index.html` at the top opens `play/`). To update it, export the web version (it saves to `play/`), commit and push. In the repository's **Settings → Pages**, the source is **Deploy from a branch**, branch **main**, folder **/ (root)**.
 
-Online play doesn't work from GitHub Pages yet: the page is `https://`, and browsers don't let a secure page talk to an unsecured `ws://` server. That needs a secure (`wss://`) server address, which comes with the Raspberry Pi step. Playing offline works.
+Online play from GitHub Pages needs a secure (`wss://`) server: see the next section. Once one is hosted, the web page offers it by itself.
+
+## Host online for everyone (internet)
+
+**Host online.bat** starts the server and opens it to the internet with [Tailscale Funnel](https://tailscale.com/kb/1223/funnel), which gives this PC a fixed, secure address like `wss://shiro-pc.tail1234.ts.net`. Friends anywhere, and the GitHub Pages version, can then play online.
+
+One-time setup:
+
+1. Install Tailscale from https://tailscale.com/download and sign in (a free personal account).
+2. Double-click **Host online.bat**. The first time, Tailscale shows a link to switch Funnel on for your account: open it and allow it.
+3. The window shows the address. It also saves it in `client/data/online.json`, so the next exports offer **Use the shared server** under Play online. Export the web version again and push it, so the website uses it too.
+
+Friends can type the address with or without `wss://`. The server is reachable only while the window is open; closing it switches Funnel off again. Anyone with the address can join, the same as a public game server: the server decides every outcome, and progress is tied to each player's own guest key.
