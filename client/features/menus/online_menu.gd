@@ -99,9 +99,11 @@ func _build() -> void:
 	_name_edit = _line_edit("Sleepy Carp")
 	_name_edit.max_length = 16
 	column.add_child(_name_edit)
+	WebTextInput.attach(_name_edit, "Your name (3 to 16 letters, numbers or spaces)")
 	column.add_child(_label("Server", 18))
 	_server_edit = _line_edit(OnlineIdentity.DEFAULT_SERVER)
 	column.add_child(_server_edit)
+	WebTextInput.attach(_server_edit, "Server address")
 	_public_button = _button("Use the shared server", _use_public)
 	_public_button.custom_minimum_size = Vector2(0, 40)
 	_public_button.add_theme_font_size_override("font_size", 16)
