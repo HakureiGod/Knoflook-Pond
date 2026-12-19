@@ -58,6 +58,12 @@ const server = createServer((req, res) => {
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Embedder-Policy": "require-corp",
   };
+  if ((!existsSync(file) || !statSync(file).isFile()) && path.endsWith(".html") && path !== "/index.html") {
+    // An old link (like an earlier export's name): always go to the current game.
+    res.writeHead(302, { ...headers, Location: "/" });
+    res.end();
+    return;
+  }
   if (!existsSync(file) || !statSync(file).isFile()) {
     const missingGame = path === "/index.html";
     res.writeHead(404, { ...headers, "Content-Type": "text/html; charset=utf-8" });
