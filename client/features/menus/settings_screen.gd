@@ -15,6 +15,8 @@ var _sliders: Dictionary = {}
 var _music_note: Label
 
 
+var _controllers: Label
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -29,6 +31,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open() -> void:
+	if _controllers != null:
+		_controllers.text = controllers_text()
 	for bus_name: StringName in _sliders:
 		(_sliders[bus_name] as HSlider).set_value_no_signal(Sound.volumes[bus_name] * 100.0)
 	_music_note.visible = not Sound.has_music()
@@ -90,6 +94,10 @@ func _build() -> void:
 	_music_note.modulate = Color(1, 1, 1, 0.7)
 	_music_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_music_note)
+	_controllers = _label(controllers_text(), 14)
+	_controllers.modulate = Color(1, 1, 1, 0.6)
+	_controllers.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_controllers)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(buttons)
@@ -110,6 +118,16 @@ func _build() -> void:
 	close_button.add_theme_font_size_override("font_size", 18)
 	close_button.pressed.connect(close)
 	buttons.add_child(close_button)
+
+
+## Which controllers the game can see (handy when the camera or the character moves by itself).
+static func controllers_text() -> String:
+	var names: Array[String] = []
+	for device: int in Input.get_connected_joypads():
+		names.append("%s (stick: %.2f, %.2f)" % [Input.get_joy_name(device),
+			Input.get_joy_axis(device, JOY_AXIS_RIGHT_X), Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y)])
+	var touch := "touchscreen" if DisplayServer.is_touchscreen_available() else "no touchscreen"
+	return "Controllers: %s · %s" % [", ".join(names) if not names.is_empty() else "none", touch]
 
 
 func _label(text: String, size: int) -> Label:

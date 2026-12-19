@@ -47,6 +47,9 @@ var _shoulder := 0.0
 var _shoulder_target := 0.0
 ## How far the camera actually is from the pivot (follows the arm's hit length smoothly).
 var _camera_distance := 5.5
+## A gamepad's right stick only turns the camera after one of its buttons was pressed: some phones
+## report a sensor as a "gamepad" whose stick always leans a little, which turned the camera by itself.
+static var gamepad_confirmed := false
 
 
 func _ready() -> void:
@@ -59,8 +62,16 @@ func _ready() -> void:
 			_arm.add_excluded_object((target as CollisionObject3D).get_rid())
 
 
+func _input(event: InputEvent) -> void:
+	var button := event as InputEventJoypadButton
+	if button != null and button.pressed:
+		gamepad_confirmed = true
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
+	if motion != null and motion.device == InputEvent.DEVICE_ID_EMULATION:
+		return  # a finger's pretend mouse: touch turns the camera through TouchControls only
 	if motion != null and Input.is_action_pressed("camera_drag"):
 		rotate_view(motion.relative * mouse_sensitivity)
 	elif event.is_action_pressed("zoom_in"):
@@ -81,7 +92,10 @@ func add_touch_drag(relative: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
-	var look := Vector2.ZERO if input_blocked else Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
+	var keys := Input.is_physical_key_pressed(KEY_Z) or Input.is_physical_key_pressed(KEY_C)
+	var look := Vector2.ZERO
+	if not input_blocked and (keys or gamepad_confirmed):
+		look = Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	_yaw -= look.x * turn_speed * delta
 	_pitch = clampf(_pitch - look.y * turn_speed * delta,
 		deg_to_rad(min_pitch_degrees), deg_to_rad(max_pitch_degrees))
