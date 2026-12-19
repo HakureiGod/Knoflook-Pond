@@ -93,6 +93,16 @@ func _build() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(buttons)
+	var fullscreen_button := Button.new()
+	fullscreen_button.text = Fullscreen.button_text()
+	fullscreen_button.focus_mode = Control.FOCUS_NONE
+	fullscreen_button.custom_minimum_size = Vector2(170, 44)
+	fullscreen_button.add_theme_font_size_override("font_size", 18)
+	fullscreen_button.pressed.connect(func() -> void:
+		Fullscreen.toggle()
+		await get_tree().process_frame
+		fullscreen_button.text = Fullscreen.button_text())
+	buttons.add_child(fullscreen_button)
 	var close_button := Button.new()
 	close_button.text = "Close"
 	close_button.focus_mode = Control.FOCUS_NONE

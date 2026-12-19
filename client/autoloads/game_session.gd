@@ -19,6 +19,8 @@ var _save_pending := false
 
 func _ready() -> void:
 	_load_progress()
+	if Fullscreen.wants_button():  # phones: the game is made for landscape
+		add_child.call_deferred(RotateHint.new())
 	var local := offline_authority
 	local.inventory_changed.connect(request_save)
 	local.wallet_changed.connect(func(_money: int) -> void: request_save())

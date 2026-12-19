@@ -55,6 +55,7 @@ var tackle_shop: TackleShop
 var settings_screen: SettingsScreen
 var journal_screen: JournalScreen
 var emote_bar: EmoteBar
+var _fullscreen_button: Button
 var interaction: InteractionController
 var presence: OnlinePresence
 var _status_timer := 0.0
@@ -113,6 +114,24 @@ func _ready() -> void:
 	emote_bar.name = "EmoteBar"
 	emote_bar.position = Vector2(24, 76)
 	add_child(emote_bar)
+	if Fullscreen.wants_button():
+		_fullscreen_button = Button.new()
+		_fullscreen_button.name = "FullscreenButton"
+		_fullscreen_button.text = Fullscreen.button_text()
+		_fullscreen_button.focus_mode = Control.FOCUS_NONE
+		_fullscreen_button.add_theme_font_size_override("font_size", 16)
+		_fullscreen_button.anchor_left = 1.0
+		_fullscreen_button.anchor_right = 1.0
+		_fullscreen_button.offset_left = -170.0
+		_fullscreen_button.offset_right = -24.0
+		_fullscreen_button.offset_top = 76.0
+		_fullscreen_button.offset_bottom = 116.0
+		_fullscreen_button.modulate = Color(1, 1, 1, 0.85)
+		_fullscreen_button.pressed.connect(_toggle_fullscreen)
+		# Leaving full screen with the phone's back gesture doesn't press our button: keep the text right.
+		get_viewport().size_changed.connect(func() -> void: _fullscreen_button.text = Fullscreen.button_text())
+		add_child(_fullscreen_button)
+		move_child(_fullscreen_button, _touch_controls.get_index())  # under the menus
 	emote_bar.emote_chosen.connect(_emote)
 	emote_bar.bread_chosen.connect(_throw_bread)
 	bag_screen = BagScreen.new()
@@ -453,9 +472,22 @@ func _on_stone_skipped(_id: String, player_name: String, skips: int, from: Vecto
 		EventBus.toast_requested.emit("%s skipped a stone %d times, a new best!" % [player_name, skips])
 
 
+func _toggle_fullscreen() -> void:
+	Fullscreen.toggle()
+	await get_tree().process_frame
+	if _fullscreen_button != null:
+		_fullscreen_button.text = Fullscreen.button_text()
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo or chat_box.is_typing():
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.physical_keycode == KEY_F11:
+		_toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+		return
+	if chat_box.is_typing():
 		return
 	var index := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5].find(key.physical_keycode)
 	if index >= 0 and index < Poses.EMOTES.size():

@@ -4,8 +4,10 @@ extends Node3D
 ##
 ## Rotate: hold the right mouse button and drag, use Q/E, the gamepad's right stick, or swipe
 ## on a touchscreen (see TouchControls and add_touch_drag()).
-## Zoom: mouse wheel. A SpringArm3D pulls the camera closer instead of clipping through
-## trees and walls: it collides with physics layers 1 ("world") and 2 ("camera_only").
+## Zoom: mouse wheel. A SpringArm3D finds how close the camera must come to stay out of the
+## ground, trunks and buildings (physics layer 1, "world"; tree crowns are ignored, or walking
+## through a forest makes the camera jump). The camera follows that distance smoothly: in quickly,
+## back out slowly, so passing a trunk is a short glide instead of a jolt.
 ## Reads only named input actions (camera_*, zoom_*).
 
 ## The node to follow, usually the Player.
@@ -30,15 +32,21 @@ var input_blocked := false
 @export var zoom_smoothing := 10.0
 ## How far to the right the camera moves in over-the-shoulder view (metres).
 @export var shoulder_distance := 1.0
+## How fast the camera moves in when something is in the way, and back out when it's clear.
+@export var obstacle_in_speed := 18.0
+@export var obstacle_out_speed := 3.0
 
 @onready var _pivot: Node3D = $Pivot
 @onready var _arm: SpringArm3D = $Pivot/SpringArm3D
+@onready var _camera: Camera3D = $Pivot/Camera3D
 
 var _yaw := 0.0
 var _pitch := deg_to_rad(-22.0)
 var _distance := 5.5
 var _shoulder := 0.0
 var _shoulder_target := 0.0
+## How far the camera actually is from the pivot (follows the arm's hit length smoothly).
+var _camera_distance := 5.5
 
 
 func _ready() -> void:
@@ -85,6 +93,10 @@ func _process(delta: float) -> void:
 	_arm.spring_length = lerpf(_arm.spring_length, _distance, 1.0 - exp(-zoom_smoothing * delta))
 	_shoulder = lerpf(_shoulder, _shoulder_target, 1.0 - exp(-6.0 * delta))
 	_pivot.position = Vector3(_shoulder, 0.0, 0.0)
+	var free_length := _arm.get_hit_length()
+	var speed := obstacle_in_speed if free_length < _camera_distance else obstacle_out_speed
+	_camera_distance = lerpf(_camera_distance, free_length, 1.0 - exp(-speed * delta))
+	_camera.position = Vector3(0.0, 0.0, minf(_camera_distance, _arm.spring_length))
 
 
 ## Over-the-shoulder view: moves the camera to the right of the target so it doesn't block
