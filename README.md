@@ -110,8 +110,14 @@ During alpha: PATCH goes up for small changes and fixes, MINOR goes up when a mi
 
 ## Play on your phone (same Wi-Fi)
 
-1. In Godot: **Project → Export → Web → Export Project** (it saves to `builds/web/index.html`; export again after changes).
+1. In Godot: **Project → Export → Web → Export Project** (it saves to `play/index.html`; export again after changes).
 2. Double-click **Play on phone.bat**. It shows the link to open on your phone, like `http://192.168.1.23:8080`.
 3. To play online too, also start `server/start_server.bat`. The phone finds the server by itself.
 
 If Windows asks about the firewall, allow Node.js on **private** networks. If the phone still can't open the page, set your Wi-Fi to **Private** in Windows (Settings → Network → Wi-Fi → your network).
+
+## Play in the browser (GitHub Pages)
+
+The web version in `play/` is what GitHub Pages serves: https://hakureigod.github.io/Knoflook-Pond/ (the `index.html` at the top opens `play/`). To update it, export the web version (it saves to `play/`), commit and push. In the repository's **Settings → Pages**, the source is **Deploy from a branch**, branch **main**, folder **/ (root)**.
+
+Online play doesn't work from GitHub Pages yet: the page is `https://`, and browsers don't let a secure page talk to an unsecured `ws://` server. That needs a secure (`wss://`) server address, which comes with the Raspberry Pi step. Playing offline works.

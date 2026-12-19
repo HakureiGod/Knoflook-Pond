@@ -10,6 +10,6 @@ if errorlevel 1 (
   exit /b 1
 )
 
-if not exist builds\web mkdir builds\web
+if not exist play mkdir play
 node tools\play_on_phone.mjs
 pause

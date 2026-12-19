@@ -2,7 +2,7 @@
 // same Wi-Fi can play it in its browser. Started by "Play on phone.bat"; plain Node, no packages.
 //
 // Export the web version first: in Godot, Project > Export > Web > Export Project
-// (it saves to builds/web/index.html). Export again after changes, then refresh the phone.
+// (it saves to play/index.html). Export again after changes, then refresh the phone.
 
 import { createServer } from "node:http";
 import { networkInterfaces } from "node:os";
@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const PORT = Number(process.env.KP_WEB_PORT ?? 8080);
 const GAME_SERVER_PORT = 2567;
-const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)), "builds", "web");
+const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)), "play");
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
