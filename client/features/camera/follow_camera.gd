@@ -4,10 +4,10 @@ extends Node3D
 ##
 ## Rotate: hold the right mouse button and drag, use Q/E, the gamepad's right stick, or swipe
 ## on a touchscreen (see TouchControls and add_touch_drag()).
-## Zoom: mouse wheel. A SpringArm3D finds how close the camera must come to stay out of the
-## ground, trunks and buildings (physics layer 1, "world"; tree crowns are ignored, or walking
-## through a forest makes the camera jump). The camera follows that distance smoothly: in quickly,
-## back out slowly, so passing a trunk is a short glide instead of a jolt.
+## Zoom: mouse wheel. A SpringArm3D finds how close the camera must come to stay above the
+## ground (physics layer 2, "camera": only the ground is on it). Trees, rocks and stalls don't
+## push the camera: dodging them made it jump around while walking, so it may see through them.
+## The camera follows that distance smoothly: in quickly, back out slowly.
 ## Reads only named input actions (camera_*, zoom_*).
 
 ## The node to follow, usually the Player.

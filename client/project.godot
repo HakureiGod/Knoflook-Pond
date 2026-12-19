@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Knoflook Pond"
-config/version="0.0.36-alpha"
+config/version="0.0.37-alpha"
 run/main_scene="res://features/menus/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
@@ -582,7 +582,7 @@ cast={
 [layer_names]
 
 3d_physics/layer_1="world"
-3d_physics/layer_2="camera_only"
+3d_physics/layer_2="camera"
 3d_physics/layer_3="water"
 3d_physics/layer_4="player_blockers"
 

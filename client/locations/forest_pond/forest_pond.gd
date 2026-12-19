@@ -35,8 +35,10 @@ const EDGE_SEGMENTS := 72
 const STONE_PILE_ANGLES: Array[float] = [112.0, 305.0]
 const STONE_PILE_DISTANCE := 10.3
 
-## Physics layer 2 ("camera_only"): solid for the camera, not for the player.
-const CAMERA_ONLY_LAYER := 2
+## Physics layer 2 ("camera"): what the camera stays out of. Only the ground is on it: dodging
+## trunks, rocks and stalls made the camera jump around while walking (it may see through them).
+## Bit value 2; the ground is on layers 1 and 2.
+const CAMERA_LAYER_BIT := 2
 ## Physics layer 3 ("water"): marks the water surface for bobbers. Bit value 4.
 const WATER_LAYER_BIT := 4
 ## Physics layer 4 ("player_blockers"): invisible walls that stop the player but not the camera.
@@ -115,6 +117,7 @@ func _add_ground() -> void:
 
 	var ground := StaticBody3D.new()
 	ground.name = "Ground"
+	ground.collision_layer = 1 | CAMERA_LAYER_BIT
 	var visual := MeshInstance3D.new()
 	visual.mesh = mesh
 	visual.material_override = LowPoly.vertex_color_material()
@@ -165,12 +168,6 @@ func _add_trees() -> void:
 	var bodies := StaticBody3D.new()
 	bodies.name = "TreeCollision"
 	add_child(bodies)
-	# Crowns only block the camera (physics layer 2), so it never ends up inside a tree.
-	var crown_bodies := StaticBody3D.new()
-	crown_bodies.name = "TreeCrownCameraCollision"
-	crown_bodies.collision_layer = CAMERA_ONLY_LAYER
-	crown_bodies.collision_mask = 0
-	add_child(crown_bodies)
 
 	var greens: Array[Color] = [Color("2f6b45"), Color("3c7d4a"), Color("27594a"), Color("4a8a3f")]
 	var half: float = WORLD_SIZE / 2.0 - 2.0
@@ -195,7 +192,6 @@ func _add_trees() -> void:
 		var crown_color: Color = Color("c8743a") if _rng.randf() < 0.1 else greens[_rng.randi() % greens.size()]
 		crowns.multimesh.set_instance_color(placed, crown_color)
 		_add_shape(bodies, _cylinder_shape(0.2 * size, 3.8 * size), Vector3(spot.x, ground_y + 1.9 * size, spot.y))
-		_add_shape(crown_bodies, _cylinder_shape(1.0 * size, 2.2 * size), Vector3(spot.x, ground_y + 2.5 * size, spot.y))
 		placed += 1
 
 

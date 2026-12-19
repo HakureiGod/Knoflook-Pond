@@ -10,7 +10,8 @@ extends Node3D
 const WATER_SHADER: Shader = preload("res://assets/shaders/water.gdshader")
 const DAY_NIGHT_CYCLE_SCENE: PackedScene = preload("res://features/environment/day_night_cycle.tscn")
 
-const CAMERA_ONLY_LAYER := 2
+## Physics layer 2 ("camera"): only the ground, which the camera stays above (see FollowCamera).
+const CAMERA_LAYER_BIT := 2
 const WATER_LAYER_BIT := 4
 const PLAYER_BLOCKER_LAYER_BIT := 8
 const EDGE_HEIGHT := 3.0
@@ -71,6 +72,7 @@ func add_ground() -> void:
 	var mesh := st.commit()
 	var ground := StaticBody3D.new()
 	ground.name = "Ground"
+	ground.collision_layer = 1 | CAMERA_LAYER_BIT
 	var visual := MeshInstance3D.new()
 	visual.mesh = mesh
 	visual.material_override = LowPoly.vertex_color_material()

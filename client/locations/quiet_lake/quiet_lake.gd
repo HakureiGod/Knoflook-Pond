@@ -91,11 +91,6 @@ func _add_trees() -> void:
 	var bodies := StaticBody3D.new()
 	bodies.name = "TreeCollision"
 	add_child(bodies)
-	var crown_bodies := StaticBody3D.new()
-	crown_bodies.name = "TreeCrownCameraCollision"
-	crown_bodies.collision_layer = CAMERA_ONLY_LAYER
-	crown_bodies.collision_mask = 0
-	add_child(crown_bodies)
 
 	var half: float = world_size / 2.0 - 2.0
 	var pines := 0
@@ -129,9 +124,6 @@ func _add_trees() -> void:
 		else:
 			continue
 		add_shape(bodies, cylinder_shape(0.2 * size, 2.0 * size), Vector3(spot.x, ground_y + size, spot.y))
-		var crown_shape := SphereShape3D.new()
-		crown_shape.radius = 1.0 * size
-		add_shape(crown_bodies, crown_shape, Vector3(spot.x, crown_height, spot.y))
 
 
 func _add_rocks() -> void:
