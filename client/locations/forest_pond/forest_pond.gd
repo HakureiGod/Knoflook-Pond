@@ -26,6 +26,8 @@ const STALL_DISTANCE := 11.9
 const CAMPFIRE_SPOT := Vector2(-POND_RADIUS - 2.5, 3.0)
 ## A bench by the path from the spawn, looking out over the pond.
 const BENCH_SPOT := Vector2(4.0, 13.4)
+## The record board, beside the path from the spawn, facing the path.
+const RECORD_BOARD_SPOT := Vector2(-3.1, 12.4)
 ## The clothes stall, mirrored on the other side of the pier.
 const CLOTHES_STALL_ANGLE_DEGREES := -40.0
 ## The tackle stall, on the far side between the east and north shores.
@@ -70,6 +72,7 @@ func _ready() -> void:
 	_add_campfire()
 	_add_market_stall()
 	_add_signpost()
+	_add_record_board()
 	_add_seats()
 	_add_stone_piles()
 	_add_fishing_spots()
@@ -430,6 +433,14 @@ func _add_signpost() -> void:
 	add_child(post)
 
 
+func _add_record_board() -> void:
+	var board := RecordBoard.new()
+	board.name = "RecordBoard"
+	board.position = Vector3(RECORD_BOARD_SPOT.x, height_at(RECORD_BOARD_SPOT.x, RECORD_BOARD_SPOT.y) - 0.05, RECORD_BOARD_SPOT.y)
+	board.rotation.y = atan2(-1.0, 0.0)  # the front (-Z) faces the path (+X)
+	add_child(board)
+
+
 ## Where the player can fish: the end of the pier and four stretches of shore.
 func _add_fishing_spots() -> void:
 	var pier_end_z: float = POND_RADIUS + 1.5 - PIER_LENGTH
@@ -472,7 +483,8 @@ func _near_stall(spot: Vector2, radius: float) -> bool:
 		var angle := deg_to_rad(angle_degrees)
 		if spot.distance_to(Vector2(sin(angle), cos(angle)) * STONE_PILE_DISTANCE) < 1.8:
 			return true
-	return spot.distance_to(CAMPFIRE_SPOT) < 3.2 or spot.distance_to(BENCH_SPOT) < 1.8
+	return spot.distance_to(CAMPFIRE_SPOT) < 3.2 or spot.distance_to(BENCH_SPOT) < 1.8 \
+		or spot.distance_to(RECORD_BOARD_SPOT) < 2.0
 
 
 ## True near the path from the spawn area to the pier, so nothing blocks the way.

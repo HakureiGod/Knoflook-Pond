@@ -15,6 +15,7 @@ const server = defineServer({
 });
 
 server.listen(PORT).then(() => {
+  LocationRoom.recordBook(); // read everyone's records from the saves now, not at the first join
   console.log(`Knoflook Pond server ready on ws://localhost:${PORT} (protocol ${PROTOCOL_VERSION}, ` +
     `${content.fish.size} fish, locations: ${[...content.layouts.keys()].join(", ")})`);
 });

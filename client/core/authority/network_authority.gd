@@ -178,6 +178,10 @@ func request_note(index: int) -> void:
 	net.send(Protocol.NOTE, {"n": index})
 
 
+func request_records() -> void:
+	net.send(Protocol.RECORDS, {})
+
+
 func request_pickup_prop(key: String) -> void:
 	net.send(Protocol.PICKUP_PROP, {"key": key})
 
@@ -371,6 +375,9 @@ func _on_message(type: String, data: Variant) -> void:
 		Protocol.NOTE:
 			if data is Dictionary:
 				note_played.emit(str(data.get("id", "")), StringName(str(data.get("instrument", ""))), int(data.get("n", 0)))
+		Protocol.RECORDS:
+			if data is Dictionary:
+				records_received.emit(data)
 		Protocol.PROP_REFUSED:
 			prop_refused.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
 		Protocol.SKIPPED:

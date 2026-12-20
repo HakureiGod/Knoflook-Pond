@@ -60,6 +60,8 @@ signal props_changed()
 signal prop_refused(reason: String)
 ## Online: someone else played a note (0 to 7) on an instrument (guitar, ocarina).
 signal note_played(id: String, instrument: StringName, index: int)
+## The record board arrived (RecordRules.board): the answer to request_records().
+signal records_received(board: Dictionary)
 
 ## Props out in this place: [{key, prop, owner, x, z, yaw}]. `owner` is a session id online and ""
 ## offline; is_mine() tells whose. They go back in the owner's bag when the owner leaves.
@@ -179,6 +181,11 @@ func request_place_prop(_prop_id: StringName, _x: float, _z: float, _yaw: float,
 ## Offline there's nobody to tell.
 func request_note(_index: int) -> void:
 	pass
+
+
+## Asks for the record board; answered with records_received.
+func request_records() -> void:
+	_not_implemented("request_records")
 
 
 ## Picks one of the player's own props back up.

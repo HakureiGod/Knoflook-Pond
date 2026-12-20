@@ -1,7 +1,7 @@
 // Where online players' progress is kept between visits. The interface keeps storage swappable
 // (SQLite or Supabase later); JsonProgressStore writes one small JSON file per player.
 
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { SavedProgress } from "../players/progress.js";
@@ -21,6 +21,8 @@ export interface ProgressStore {
   /** The saved player, or null for a new player (or one whose file was unusable). */
   load(guestId: string): SavedPlayer | null;
   save(player: SavedPlayer): void;
+  /** Every saved player (for the record board). Unreadable saves are skipped. */
+  list(): SavedPlayer[];
 }
 
 /** server/saves, next to src/ (git ignores it). KP_SAVE_DIR overrides it. */
@@ -55,6 +57,21 @@ export class JsonProgressStore implements ProgressStore {
     const temp = `${path}.tmp`;
     writeFileSync(temp, JSON.stringify(player, null, 1));
     renameSync(temp, path);
+  }
+
+  list(): SavedPlayer[] {
+    if (!existsSync(this.dir)) return [];
+    const players: SavedPlayer[] = [];
+    for (const file of readdirSync(this.dir)) {
+      if (!/^[0-9a-f]{16}\.json$/.test(file)) continue;
+      try {
+        const data = JSON.parse(readFileSync(join(this.dir, file), "utf8")) as SavedPlayer;
+        if (typeof data?.guestId === "string" && typeof data.progress === "object" && data.progress !== null) players.push(data);
+      } catch {
+        // load() deals with a damaged save when that player comes back.
+      }
+    }
+    return players;
   }
 
   private pathFor(guestId: string): string {
