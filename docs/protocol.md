@@ -129,6 +129,15 @@ Guitar and ocarina are props with `"instrument": true` (bought like props, never
 | `note` | game → server | `{n}` | Note 0 to 7 (a major scale) on the instrument the player is holding. Ignored unless holding one, and more than one every 60 ms. |
 | `note` | server → everyone else in the room | `{id, instrument, n}` | Someone played a note. Games play it quieter the further away it is and float a music note above the player. The player who played it isn't sent it (they heard it already). |
 
+## Record board (version 14)
+
+| Message | Direction | Data | Meaning |
+|---|---|---|---|
+| `records` | game → server | `{}` | Asks for the record board (the board at Forest Pond). At most once a second per player. |
+| `records` | server → game | `{fish, kinds, skips, caught, players, me}` | The board as this player sees it, built by RecordRules (`core/rules/record_rules.gd` = `rules/recordRules.ts`) from every saved player: `fish` is `[{fish, kg, name, mine}]` (the heaviest of each kind and who caught it), `kinds`/`skips`/`caught` are the top 10 `[{name, value, mine}]`, `players` how many players the board knows, `me` the player's own `{kinds, skips, caught: {rank, value}, fish_records}` (rank 0 = not on the list yet). Only names are sent, never guest keys. |
+
+The server reads everyone's records from the saves when it starts and updates a player's whenever their progress is saved.
+
 ## Fish journal
 
 `progress` also carries `journal`: `{fish_id: {count, heaviest_kg, first_at}}` (first_at in Unix seconds), every kind of fish the player has caught, including fish let go because the bag was full. `catch_result` also carries `new_species` (the first of its kind) and `new_record` (heavier than any before). Saves from before the journal start it from the fish in the bag. Older games ignore these fields, so the protocol version stays 11.

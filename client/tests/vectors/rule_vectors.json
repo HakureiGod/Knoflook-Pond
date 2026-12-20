@@ -9884,6 +9884,2438 @@
       "refusal": "That's too far away."
     }
   ],
+  "records": [
+    {
+      "board": {
+        "caught": [],
+        "fish": [],
+        "kinds": [],
+        "me": {},
+        "players": 0,
+        "skips": []
+      },
+      "entries": [],
+      "fish_order": [
+        "bluegill",
+        "bream",
+        "perch",
+        "barbel",
+        "pike",
+        "catfish",
+        "koi",
+        "carp",
+        "not_a_fish"
+      ],
+      "me": -1
+    },
+    {
+      "board": {
+        "caught": [
+          {
+            "mine": true,
+            "name": "Carp Fan",
+            "value": 20
+          }
+        ],
+        "fish": [
+          {
+            "fish": "bluegill",
+            "kg": 3.47,
+            "mine": true,
+            "name": "Carp Fan"
+          },
+          {
+            "fish": "bream",
+            "kg": 0.28,
+            "mine": true,
+            "name": "Carp Fan"
+          },
+          {
+            "fish": "barbel",
+            "kg": 4.42,
+            "mine": true,
+            "name": "Carp Fan"
+          },
+          {
+            "fish": "pike",
+            "kg": 0.63,
+            "mine": true,
+            "name": "Carp Fan"
+          },
+          {
+            "fish": "catfish",
+            "kg": 0.76,
+            "mine": true,
+            "name": "Carp Fan"
+          },
+          {
+            "fish": "carp",
+            "kg": 4.54,
+            "mine": true,
+            "name": "Carp Fan"
+          }
+        ],
+        "kinds": [
+          {
+            "mine": true,
+            "name": "Carp Fan",
+            "value": 6
+          }
+        ],
+        "me": {
+          "caught": {
+            "rank": 1,
+            "value": 20
+          },
+          "fish_records": 6,
+          "kinds": {
+            "rank": 1,
+            "value": 6
+          },
+          "skips": {
+            "rank": 1,
+            "value": 10
+          }
+        },
+        "players": 1,
+        "skips": [
+          {
+            "mine": true,
+            "name": "Carp Fan",
+            "value": 10
+          }
+        ]
+      },
+      "entries": [
+        {
+          "best_skips": 10,
+          "journal": {
+            "barbel": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 4.42
+            },
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.47
+            },
+            "bream": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.28
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 4.54
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.76
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.63
+            }
+          },
+          "name": "Carp Fan"
+        }
+      ],
+      "fish_order": [
+        "bluegill",
+        "bream",
+        "perch",
+        "barbel",
+        "pike",
+        "catfish",
+        "koi",
+        "carp",
+        "not_a_fish"
+      ],
+      "me": 0
+    },
+    {
+      "board": {
+        "caught": [
+          {
+            "mine": false,
+            "name": "Jo",
+            "value": 32
+          },
+          {
+            "mine": false,
+            "name": "Gus",
+            "value": 31
+          },
+          {
+            "mine": false,
+            "name": "Ivy",
+            "value": 30
+          },
+          {
+            "mine": false,
+            "name": "Hal",
+            "value": 27
+          },
+          {
+            "mine": false,
+            "name": "Eli",
+            "value": 23
+          },
+          {
+            "mine": false,
+            "name": "Kai",
+            "value": 23
+          },
+          {
+            "mine": false,
+            "name": "Dee",
+            "value": 22
+          },
+          {
+            "mine": false,
+            "name": "Fen",
+            "value": 21
+          },
+          {
+            "mine": false,
+            "name": "Ana",
+            "value": 20
+          },
+          {
+            "mine": true,
+            "name": "Bo",
+            "value": 20
+          }
+        ],
+        "fish": [
+          {
+            "fish": "bluegill",
+            "kg": 4.31,
+            "mine": false,
+            "name": "Fen"
+          },
+          {
+            "fish": "bream",
+            "kg": 3.84,
+            "mine": false,
+            "name": "Mo"
+          },
+          {
+            "fish": "perch",
+            "kg": 4.41,
+            "mine": false,
+            "name": "Ivy"
+          },
+          {
+            "fish": "barbel",
+            "kg": 4.42,
+            "mine": false,
+            "name": "Carp Fan"
+          },
+          {
+            "fish": "pike",
+            "kg": 3.63,
+            "mine": false,
+            "name": "Kai"
+          },
+          {
+            "fish": "catfish",
+            "kg": 4.96,
+            "mine": false,
+            "name": "Kai"
+          },
+          {
+            "fish": "koi",
+            "kg": 4.17,
+            "mine": false,
+            "name": "Ivy"
+          },
+          {
+            "fish": "carp",
+            "kg": 4.58,
+            "mine": false,
+            "name": "Ivy"
+          }
+        ],
+        "kinds": [
+          {
+            "mine": false,
+            "name": "Jo",
+            "value": 8
+          },
+          {
+            "mine": false,
+            "name": "Kai",
+            "value": 8
+          },
+          {
+            "mine": false,
+            "name": "Ana",
+            "value": 7
+          },
+          {
+            "mine": false,
+            "name": "Dee",
+            "value": 7
+          },
+          {
+            "mine": false,
+            "name": "Gus",
+            "value": 7
+          },
+          {
+            "mine": false,
+            "name": "Bo",
+            "value": 6
+          },
+          {
+            "mine": true,
+            "name": "Bo",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Carp Fan",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Eli",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Hal",
+            "value": 6
+          }
+        ],
+        "me": {
+          "caught": {
+            "rank": 9,
+            "value": 20
+          },
+          "fish_records": 0,
+          "kinds": {
+            "rank": 6,
+            "value": 6
+          },
+          "skips": {
+            "rank": 4,
+            "value": 9
+          }
+        },
+        "players": 15,
+        "skips": [
+          {
+            "mine": false,
+            "name": "Eli",
+            "value": 12
+          },
+          {
+            "mine": false,
+            "name": "Jo",
+            "value": 11
+          },
+          {
+            "mine": false,
+            "name": "Carp Fan",
+            "value": 10
+          },
+          {
+            "mine": false,
+            "name": "Bo",
+            "value": 9
+          },
+          {
+            "mine": true,
+            "name": "Bo",
+            "value": 9
+          },
+          {
+            "mine": false,
+            "name": "Gus",
+            "value": 9
+          },
+          {
+            "mine": false,
+            "name": "Lu",
+            "value": 8
+          },
+          {
+            "mine": false,
+            "name": "Ivy",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Fen",
+            "value": 4
+          },
+          {
+            "mine": false,
+            "name": "Kai",
+            "value": 3
+          }
+        ]
+      },
+      "entries": [
+        {
+          "best_skips": 0,
+          "journal": {
+            "barbel": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 0.74
+            },
+            "bluegill": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 1.07
+            },
+            "bream": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 2.76
+            },
+            "catfish": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 4.6
+            },
+            "koi": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.93
+            },
+            "perch": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 4.25
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.79
+            }
+          },
+          "name": "Ana"
+        },
+        {
+          "best_skips": 9,
+          "journal": {
+            "barbel": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 1.98
+            },
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.11
+            },
+            "bream": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.68
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.86
+            },
+            "catfish": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 0.72
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.83
+            }
+          },
+          "name": "Bo"
+        },
+        {
+          "best_skips": 10,
+          "journal": {
+            "barbel": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 4.42
+            },
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.47
+            },
+            "bream": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.28
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 4.54
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.76
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.63
+            }
+          },
+          "name": "Carp Fan"
+        },
+        {
+          "best_skips": 2,
+          "journal": {
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 2.11
+            },
+            "bream": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 3.08
+            },
+            "carp": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 2.54
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.76
+            },
+            "koi": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 0.01
+            },
+            "perch": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 4.2
+            },
+            "pike": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.55
+            }
+          },
+          "name": "Dee"
+        },
+        {
+          "best_skips": 9,
+          "journal": {
+            "bluegill": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 2.35
+            },
+            "bream": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 2.84
+            },
+            "carp": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 4.3
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 1.08
+            },
+            "perch": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 2.57
+            },
+            "pike": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 3.15
+            }
+          },
+          "name": "Bo"
+        },
+        {
+          "best_skips": 12,
+          "journal": {
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 4.23
+            },
+            "carp": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 0.42
+            },
+            "catfish": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 0.2
+            },
+            "koi": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 2.13
+            },
+            "perch": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.77
+            },
+            "pike": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 0.03
+            }
+          },
+          "name": "Eli"
+        },
+        {
+          "best_skips": 4,
+          "journal": {
+            "bluegill": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 4.31
+            },
+            "catfish": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 2.28
+            },
+            "perch": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 0.09
+            },
+            "pike": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 2.83
+            }
+          },
+          "name": "Fen"
+        },
+        {
+          "best_skips": 9,
+          "journal": {
+            "barbel": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 3.58
+            },
+            "bluegill": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 2.87
+            },
+            "bream": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 1.24
+            },
+            "carp": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.98
+            },
+            "catfish": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 2.76
+            },
+            "koi": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 0.33
+            },
+            "perch": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 4.2
+            }
+          },
+          "name": "Gus"
+        },
+        {
+          "best_skips": 1,
+          "journal": {
+            "barbel": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.98
+            },
+            "bluegill": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 3.11
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.58
+            },
+            "catfish": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 0.88
+            },
+            "koi": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 2.81
+            },
+            "perch": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.17
+            }
+          },
+          "name": "Hal"
+        },
+        {
+          "best_skips": 6,
+          "journal": {
+            "bluegill": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 3.67
+            },
+            "bream": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 1.92
+            },
+            "carp": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 4.58
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 4.12
+            },
+            "koi": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 4.17
+            },
+            "perch": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 4.41
+            }
+          },
+          "name": "Ivy"
+        },
+        {
+          "best_skips": 11,
+          "journal": {
+            "barbel": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 1.06
+            },
+            "bluegill": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 1.31
+            },
+            "bream": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 1.76
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 3.02
+            },
+            "catfish": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 3.64
+            },
+            "koi": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 1.33
+            },
+            "perch": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 3.05
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.55
+            }
+          },
+          "name": "Jo"
+        },
+        {
+          "best_skips": 3,
+          "journal": {
+            "barbel": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 3.62
+            },
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 1.71
+            },
+            "bream": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 3.76
+            },
+            "carp": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 3.86
+            },
+            "catfish": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 4.96
+            },
+            "koi": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 3.81
+            },
+            "perch": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.25
+            },
+            "pike": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 3.63
+            }
+          },
+          "name": "Kai"
+        },
+        {
+          "best_skips": 8,
+          "journal": {
+            "barbel": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 2.78
+            },
+            "bream": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 1.24
+            },
+            "carp": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 2.82
+            },
+            "catfish": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 2.44
+            },
+            "perch": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 0.13
+            }
+          },
+          "name": "Lu"
+        },
+        {
+          "best_skips": 0,
+          "journal": {
+            "bream": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.84
+            },
+            "carp": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.82
+            },
+            "catfish": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 1.76
+            },
+            "koi": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 0.17
+            },
+            "perch": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 1.89
+            }
+          },
+          "name": "Mo"
+        },
+        {
+          "best_skips": 0,
+          "journal": {},
+          "name": "New Fry"
+        }
+      ],
+      "fish_order": [
+        "bluegill",
+        "bream",
+        "perch",
+        "barbel",
+        "pike",
+        "catfish",
+        "koi",
+        "carp",
+        "not_a_fish"
+      ],
+      "me": 4
+    },
+    {
+      "board": {
+        "caught": [
+          {
+            "mine": false,
+            "name": "Jo",
+            "value": 32
+          },
+          {
+            "mine": false,
+            "name": "Gus",
+            "value": 31
+          },
+          {
+            "mine": false,
+            "name": "Ivy",
+            "value": 30
+          },
+          {
+            "mine": false,
+            "name": "Hal",
+            "value": 27
+          },
+          {
+            "mine": false,
+            "name": "Eli",
+            "value": 23
+          },
+          {
+            "mine": false,
+            "name": "Kai",
+            "value": 23
+          },
+          {
+            "mine": false,
+            "name": "Dee",
+            "value": 22
+          },
+          {
+            "mine": false,
+            "name": "Fen",
+            "value": 21
+          },
+          {
+            "mine": false,
+            "name": "Ana",
+            "value": 20
+          },
+          {
+            "mine": false,
+            "name": "Bo",
+            "value": 20
+          }
+        ],
+        "fish": [
+          {
+            "fish": "bluegill",
+            "kg": 4.31,
+            "mine": false,
+            "name": "Fen"
+          },
+          {
+            "fish": "bream",
+            "kg": 3.84,
+            "mine": false,
+            "name": "Mo"
+          },
+          {
+            "fish": "perch",
+            "kg": 4.41,
+            "mine": false,
+            "name": "Ivy"
+          },
+          {
+            "fish": "barbel",
+            "kg": 4.42,
+            "mine": false,
+            "name": "Carp Fan"
+          },
+          {
+            "fish": "pike",
+            "kg": 3.63,
+            "mine": false,
+            "name": "Kai"
+          },
+          {
+            "fish": "catfish",
+            "kg": 4.96,
+            "mine": false,
+            "name": "Kai"
+          },
+          {
+            "fish": "koi",
+            "kg": 4.17,
+            "mine": false,
+            "name": "Ivy"
+          },
+          {
+            "fish": "carp",
+            "kg": 4.58,
+            "mine": false,
+            "name": "Ivy"
+          }
+        ],
+        "kinds": [
+          {
+            "mine": false,
+            "name": "Jo",
+            "value": 8
+          },
+          {
+            "mine": false,
+            "name": "Kai",
+            "value": 8
+          },
+          {
+            "mine": false,
+            "name": "Ana",
+            "value": 7
+          },
+          {
+            "mine": false,
+            "name": "Dee",
+            "value": 7
+          },
+          {
+            "mine": false,
+            "name": "Gus",
+            "value": 7
+          },
+          {
+            "mine": false,
+            "name": "Bo",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Bo",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Carp Fan",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Eli",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Hal",
+            "value": 6
+          }
+        ],
+        "me": {
+          "caught": {
+            "rank": 0,
+            "value": 0
+          },
+          "fish_records": 0,
+          "kinds": {
+            "rank": 0,
+            "value": 0
+          },
+          "skips": {
+            "rank": 0,
+            "value": 0
+          }
+        },
+        "players": 15,
+        "skips": [
+          {
+            "mine": false,
+            "name": "Eli",
+            "value": 12
+          },
+          {
+            "mine": false,
+            "name": "Jo",
+            "value": 11
+          },
+          {
+            "mine": false,
+            "name": "Carp Fan",
+            "value": 10
+          },
+          {
+            "mine": false,
+            "name": "Bo",
+            "value": 9
+          },
+          {
+            "mine": false,
+            "name": "Bo",
+            "value": 9
+          },
+          {
+            "mine": false,
+            "name": "Gus",
+            "value": 9
+          },
+          {
+            "mine": false,
+            "name": "Lu",
+            "value": 8
+          },
+          {
+            "mine": false,
+            "name": "Ivy",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Fen",
+            "value": 4
+          },
+          {
+            "mine": false,
+            "name": "Kai",
+            "value": 3
+          }
+        ]
+      },
+      "entries": [
+        {
+          "best_skips": 0,
+          "journal": {
+            "barbel": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 0.74
+            },
+            "bluegill": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 1.07
+            },
+            "bream": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 2.76
+            },
+            "catfish": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 4.6
+            },
+            "koi": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.93
+            },
+            "perch": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 4.25
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.79
+            }
+          },
+          "name": "Ana"
+        },
+        {
+          "best_skips": 9,
+          "journal": {
+            "barbel": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 1.98
+            },
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.11
+            },
+            "bream": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.68
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.86
+            },
+            "catfish": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 0.72
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.83
+            }
+          },
+          "name": "Bo"
+        },
+        {
+          "best_skips": 10,
+          "journal": {
+            "barbel": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 4.42
+            },
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.47
+            },
+            "bream": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.28
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 4.54
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.76
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.63
+            }
+          },
+          "name": "Carp Fan"
+        },
+        {
+          "best_skips": 2,
+          "journal": {
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 2.11
+            },
+            "bream": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 3.08
+            },
+            "carp": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 2.54
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.76
+            },
+            "koi": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 0.01
+            },
+            "perch": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 4.2
+            },
+            "pike": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.55
+            }
+          },
+          "name": "Dee"
+        },
+        {
+          "best_skips": 9,
+          "journal": {
+            "bluegill": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 2.35
+            },
+            "bream": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 2.84
+            },
+            "carp": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 4.3
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 1.08
+            },
+            "perch": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 2.57
+            },
+            "pike": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 3.15
+            }
+          },
+          "name": "Bo"
+        },
+        {
+          "best_skips": 12,
+          "journal": {
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 4.23
+            },
+            "carp": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 0.42
+            },
+            "catfish": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 0.2
+            },
+            "koi": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 2.13
+            },
+            "perch": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.77
+            },
+            "pike": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 0.03
+            }
+          },
+          "name": "Eli"
+        },
+        {
+          "best_skips": 4,
+          "journal": {
+            "bluegill": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 4.31
+            },
+            "catfish": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 2.28
+            },
+            "perch": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 0.09
+            },
+            "pike": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 2.83
+            }
+          },
+          "name": "Fen"
+        },
+        {
+          "best_skips": 9,
+          "journal": {
+            "barbel": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 3.58
+            },
+            "bluegill": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 2.87
+            },
+            "bream": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 1.24
+            },
+            "carp": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.98
+            },
+            "catfish": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 2.76
+            },
+            "koi": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 0.33
+            },
+            "perch": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 4.2
+            }
+          },
+          "name": "Gus"
+        },
+        {
+          "best_skips": 1,
+          "journal": {
+            "barbel": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.98
+            },
+            "bluegill": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 3.11
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.58
+            },
+            "catfish": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 0.88
+            },
+            "koi": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 2.81
+            },
+            "perch": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.17
+            }
+          },
+          "name": "Hal"
+        },
+        {
+          "best_skips": 6,
+          "journal": {
+            "bluegill": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 3.67
+            },
+            "bream": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 1.92
+            },
+            "carp": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 4.58
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 4.12
+            },
+            "koi": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 4.17
+            },
+            "perch": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 4.41
+            }
+          },
+          "name": "Ivy"
+        },
+        {
+          "best_skips": 11,
+          "journal": {
+            "barbel": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 1.06
+            },
+            "bluegill": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 1.31
+            },
+            "bream": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 1.76
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 3.02
+            },
+            "catfish": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 3.64
+            },
+            "koi": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 1.33
+            },
+            "perch": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 3.05
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.55
+            }
+          },
+          "name": "Jo"
+        },
+        {
+          "best_skips": 3,
+          "journal": {
+            "barbel": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 3.62
+            },
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 1.71
+            },
+            "bream": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 3.76
+            },
+            "carp": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 3.86
+            },
+            "catfish": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 4.96
+            },
+            "koi": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 3.81
+            },
+            "perch": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.25
+            },
+            "pike": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 3.63
+            }
+          },
+          "name": "Kai"
+        },
+        {
+          "best_skips": 8,
+          "journal": {
+            "barbel": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 2.78
+            },
+            "bream": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 1.24
+            },
+            "carp": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 2.82
+            },
+            "catfish": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 2.44
+            },
+            "perch": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 0.13
+            }
+          },
+          "name": "Lu"
+        },
+        {
+          "best_skips": 0,
+          "journal": {
+            "bream": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.84
+            },
+            "carp": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.82
+            },
+            "catfish": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 1.76
+            },
+            "koi": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 0.17
+            },
+            "perch": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 1.89
+            }
+          },
+          "name": "Mo"
+        },
+        {
+          "best_skips": 0,
+          "journal": {},
+          "name": "New Fry"
+        }
+      ],
+      "fish_order": [
+        "bluegill",
+        "bream",
+        "perch",
+        "barbel",
+        "pike",
+        "catfish",
+        "koi",
+        "carp",
+        "not_a_fish"
+      ],
+      "me": 14
+    },
+    {
+      "board": {
+        "caught": [
+          {
+            "mine": false,
+            "name": "Jo",
+            "value": 32
+          },
+          {
+            "mine": false,
+            "name": "Gus",
+            "value": 31
+          },
+          {
+            "mine": false,
+            "name": "Ivy",
+            "value": 30
+          },
+          {
+            "mine": false,
+            "name": "Hal",
+            "value": 27
+          },
+          {
+            "mine": false,
+            "name": "Eli",
+            "value": 23
+          },
+          {
+            "mine": false,
+            "name": "Kai",
+            "value": 23
+          },
+          {
+            "mine": false,
+            "name": "Dee",
+            "value": 22
+          },
+          {
+            "mine": false,
+            "name": "Fen",
+            "value": 21
+          },
+          {
+            "mine": false,
+            "name": "Ana",
+            "value": 20
+          },
+          {
+            "mine": false,
+            "name": "Bo",
+            "value": 20
+          }
+        ],
+        "fish": [
+          {
+            "fish": "bluegill",
+            "kg": 4.31,
+            "mine": false,
+            "name": "Fen"
+          },
+          {
+            "fish": "bream",
+            "kg": 3.84,
+            "mine": false,
+            "name": "Mo"
+          },
+          {
+            "fish": "perch",
+            "kg": 4.41,
+            "mine": false,
+            "name": "Ivy"
+          },
+          {
+            "fish": "barbel",
+            "kg": 4.42,
+            "mine": false,
+            "name": "Carp Fan"
+          },
+          {
+            "fish": "pike",
+            "kg": 3.63,
+            "mine": false,
+            "name": "Kai"
+          },
+          {
+            "fish": "catfish",
+            "kg": 4.96,
+            "mine": false,
+            "name": "Kai"
+          },
+          {
+            "fish": "koi",
+            "kg": 4.17,
+            "mine": false,
+            "name": "Ivy"
+          },
+          {
+            "fish": "carp",
+            "kg": 4.58,
+            "mine": false,
+            "name": "Ivy"
+          }
+        ],
+        "kinds": [
+          {
+            "mine": false,
+            "name": "Jo",
+            "value": 8
+          },
+          {
+            "mine": false,
+            "name": "Kai",
+            "value": 8
+          },
+          {
+            "mine": false,
+            "name": "Ana",
+            "value": 7
+          },
+          {
+            "mine": false,
+            "name": "Dee",
+            "value": 7
+          },
+          {
+            "mine": false,
+            "name": "Gus",
+            "value": 7
+          },
+          {
+            "mine": false,
+            "name": "Bo",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Bo",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Carp Fan",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Eli",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Hal",
+            "value": 6
+          }
+        ],
+        "me": {},
+        "players": 15,
+        "skips": [
+          {
+            "mine": false,
+            "name": "Eli",
+            "value": 12
+          },
+          {
+            "mine": false,
+            "name": "Jo",
+            "value": 11
+          },
+          {
+            "mine": false,
+            "name": "Carp Fan",
+            "value": 10
+          },
+          {
+            "mine": false,
+            "name": "Bo",
+            "value": 9
+          },
+          {
+            "mine": false,
+            "name": "Bo",
+            "value": 9
+          },
+          {
+            "mine": false,
+            "name": "Gus",
+            "value": 9
+          },
+          {
+            "mine": false,
+            "name": "Lu",
+            "value": 8
+          },
+          {
+            "mine": false,
+            "name": "Ivy",
+            "value": 6
+          },
+          {
+            "mine": false,
+            "name": "Fen",
+            "value": 4
+          },
+          {
+            "mine": false,
+            "name": "Kai",
+            "value": 3
+          }
+        ]
+      },
+      "entries": [
+        {
+          "best_skips": 0,
+          "journal": {
+            "barbel": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 0.74
+            },
+            "bluegill": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 1.07
+            },
+            "bream": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 2.76
+            },
+            "catfish": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 4.6
+            },
+            "koi": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.93
+            },
+            "perch": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 4.25
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.79
+            }
+          },
+          "name": "Ana"
+        },
+        {
+          "best_skips": 9,
+          "journal": {
+            "barbel": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 1.98
+            },
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.11
+            },
+            "bream": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.68
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.86
+            },
+            "catfish": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 0.72
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.83
+            }
+          },
+          "name": "Bo"
+        },
+        {
+          "best_skips": 10,
+          "journal": {
+            "barbel": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 4.42
+            },
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.47
+            },
+            "bream": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.28
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 4.54
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.76
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.63
+            }
+          },
+          "name": "Carp Fan"
+        },
+        {
+          "best_skips": 2,
+          "journal": {
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 2.11
+            },
+            "bream": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 3.08
+            },
+            "carp": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 2.54
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.76
+            },
+            "koi": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 0.01
+            },
+            "perch": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 4.2
+            },
+            "pike": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.55
+            }
+          },
+          "name": "Dee"
+        },
+        {
+          "best_skips": 9,
+          "journal": {
+            "bluegill": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 2.35
+            },
+            "bream": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 2.84
+            },
+            "carp": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 4.3
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 1.08
+            },
+            "perch": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 2.57
+            },
+            "pike": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 3.15
+            }
+          },
+          "name": "Bo"
+        },
+        {
+          "best_skips": 12,
+          "journal": {
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 4.23
+            },
+            "carp": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 0.42
+            },
+            "catfish": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 0.2
+            },
+            "koi": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 2.13
+            },
+            "perch": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.77
+            },
+            "pike": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 0.03
+            }
+          },
+          "name": "Eli"
+        },
+        {
+          "best_skips": 4,
+          "journal": {
+            "bluegill": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 4.31
+            },
+            "catfish": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 2.28
+            },
+            "perch": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 0.09
+            },
+            "pike": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 2.83
+            }
+          },
+          "name": "Fen"
+        },
+        {
+          "best_skips": 9,
+          "journal": {
+            "barbel": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 3.58
+            },
+            "bluegill": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 2.87
+            },
+            "bream": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 1.24
+            },
+            "carp": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.98
+            },
+            "catfish": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 2.76
+            },
+            "koi": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 0.33
+            },
+            "perch": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 4.2
+            }
+          },
+          "name": "Gus"
+        },
+        {
+          "best_skips": 1,
+          "journal": {
+            "barbel": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.98
+            },
+            "bluegill": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 3.11
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 0.58
+            },
+            "catfish": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 0.88
+            },
+            "koi": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 2.81
+            },
+            "perch": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.17
+            }
+          },
+          "name": "Hal"
+        },
+        {
+          "best_skips": 6,
+          "journal": {
+            "bluegill": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 3.67
+            },
+            "bream": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 1.92
+            },
+            "carp": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 4.58
+            },
+            "catfish": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 4.12
+            },
+            "koi": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 4.17
+            },
+            "perch": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 4.41
+            }
+          },
+          "name": "Ivy"
+        },
+        {
+          "best_skips": 11,
+          "journal": {
+            "barbel": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 1.06
+            },
+            "bluegill": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 1.31
+            },
+            "bream": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 1.76
+            },
+            "carp": {
+              "count": 5,
+              "first_at": 0,
+              "heaviest_kg": 3.02
+            },
+            "catfish": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 3.64
+            },
+            "koi": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 1.33
+            },
+            "perch": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 3.05
+            },
+            "pike": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 0.55
+            }
+          },
+          "name": "Jo"
+        },
+        {
+          "best_skips": 3,
+          "journal": {
+            "barbel": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 3.62
+            },
+            "bluegill": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 1.71
+            },
+            "bream": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 3.76
+            },
+            "carp": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 3.86
+            },
+            "catfish": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 4.96
+            },
+            "koi": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 3.81
+            },
+            "perch": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 1.25
+            },
+            "pike": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 3.63
+            }
+          },
+          "name": "Kai"
+        },
+        {
+          "best_skips": 8,
+          "journal": {
+            "barbel": {
+              "count": 1,
+              "first_at": 0,
+              "heaviest_kg": 2.78
+            },
+            "bream": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 1.24
+            },
+            "carp": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 2.82
+            },
+            "catfish": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 2.44
+            },
+            "perch": {
+              "count": 7,
+              "first_at": 0,
+              "heaviest_kg": 0.13
+            }
+          },
+          "name": "Lu"
+        },
+        {
+          "best_skips": 0,
+          "journal": {
+            "bream": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.84
+            },
+            "carp": {
+              "count": 2,
+              "first_at": 0,
+              "heaviest_kg": 3.82
+            },
+            "catfish": {
+              "count": 3,
+              "first_at": 0,
+              "heaviest_kg": 1.76
+            },
+            "koi": {
+              "count": 6,
+              "first_at": 0,
+              "heaviest_kg": 0.17
+            },
+            "perch": {
+              "count": 4,
+              "first_at": 0,
+              "heaviest_kg": 1.89
+            }
+          },
+          "name": "Mo"
+        },
+        {
+          "best_skips": 0,
+          "journal": {},
+          "name": "New Fry"
+        }
+      ],
+      "fish_order": [
+        "bluegill",
+        "bream",
+        "perch",
+        "barbel",
+        "pike",
+        "catfish",
+        "koi",
+        "carp",
+        "not_a_fish"
+      ],
+      "me": -1
+    }
+  ],
   "reel": [
     {
       "landed": true,

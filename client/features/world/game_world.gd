@@ -59,8 +59,11 @@ var _prop_layer: PropLayer
 var note_bar: NoteBar
 var settings_screen: SettingsScreen
 var journal_screen: JournalScreen
+var records_screen: RecordsScreen
 var emote_bar: EmoteBar
 var _fullscreen_button: Button
+## Opens chat on touchscreens (there is no Enter key there). Online only.
+var _chat_button: Button
 var interaction: InteractionController
 var presence: OnlinePresence
 var _status_timer := 0.0
@@ -111,7 +114,7 @@ func _ready() -> void:
 	chat_box.name = "ChatBox"
 	add_child(chat_box)
 	chat_box.can_open = func() -> bool:
-		return not bag_screen.visible and not journal_screen.visible and not sell_screen.visible and not clothes_shop.visible \
+		return not bag_screen.visible and not journal_screen.visible and not records_screen.visible and not sell_screen.visible and not clothes_shop.visible \
 			and not tackle_shop.visible and not prop_shop.visible and not character_creator.visible and not settings_screen.visible
 	chat_box.typing_changed.connect(_on_typing_changed)
 	chat_box.emote_typed.connect(_emote)
@@ -137,6 +140,23 @@ func _ready() -> void:
 		get_viewport().size_changed.connect(func() -> void: _fullscreen_button.text = Fullscreen.button_text())
 		add_child(_fullscreen_button)
 		move_child(_fullscreen_button, _touch_controls.get_index())  # under the menus
+	if chat_box.visible and DisplayServer.is_touchscreen_available():
+		_chat_button = Button.new()
+		_chat_button.name = "ChatButton"
+		_chat_button.text = "Chat"
+		_chat_button.focus_mode = Control.FOCUS_NONE
+		_chat_button.add_theme_font_size_override("font_size", 16)
+		_chat_button.anchor_left = 1.0
+		_chat_button.anchor_right = 1.0
+		# Left of the Full screen button, inside the top bar strip the touch controls leave alone.
+		_chat_button.offset_left = -290.0
+		_chat_button.offset_right = -182.0
+		_chat_button.offset_top = 76.0
+		_chat_button.offset_bottom = 116.0
+		_chat_button.modulate = Color(1, 1, 1, 0.85)
+		_chat_button.pressed.connect(chat_box.open)
+		add_child(_chat_button)
+		move_child(_chat_button, _touch_controls.get_index())  # under the menus
 	emote_bar.emote_chosen.connect(_emote)
 	emote_bar.bread_chosen.connect(_throw_bread)
 	props_panel = PropsPanel.new()
@@ -182,6 +202,10 @@ func _ready() -> void:
 	journal_screen.name = "JournalScreen"
 	add_child(journal_screen)
 	journal_screen.open_changed.connect(_on_menu_open_changed)
+	records_screen = RecordsScreen.new()
+	records_screen.name = "RecordsScreen"
+	add_child(records_screen)
+	records_screen.open_changed.connect(_on_menu_open_changed)
 	settings_screen = SettingsScreen.new()
 	settings_screen.name = "SettingsScreen"
 	add_child(settings_screen)
@@ -372,6 +396,9 @@ func load_location(id: StringName) -> void:
 		if _location.is_ancestor_of(node):
 			var pile := node as StonePile
 			pile.interaction.interacted.connect(_start_skipping.bind(pile))
+	for node: Node in get_tree().get_nodes_in_group(RecordBoard.GROUP):
+		if _location.is_ancestor_of(node):
+			(node as RecordBoard).interaction.interacted.connect(records_screen.open)
 	for node: Node in get_tree().get_nodes_in_group(Signpost.GROUP):
 		if _location.is_ancestor_of(node):
 			var signpost := node as Signpost
@@ -396,6 +423,7 @@ func _unload_location() -> void:
 	catch_card.dismiss()
 	bag_screen.close()
 	journal_screen.close()
+	records_screen.close()
 	sell_screen.close()
 	clothes_shop.close()
 	tackle_shop.close()

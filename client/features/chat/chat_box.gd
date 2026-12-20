@@ -46,6 +46,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_open()
 
 
+## Opens the chat field (the touch Chat button). Same rules as the Enter key.
+func open() -> void:
+	if visible and not is_typing() and can_open.call():
+		_open()
+
+
 func _open() -> void:
 	_field.text = ""
 	_field.visible = true
@@ -134,3 +140,7 @@ func _build() -> void:
 	_field.gui_input.connect(_on_field_input)
 	_field.focus_exited.connect(_close)
 	column.add_child(_field)
+	# Phone browsers: typing happens in a web text box (it brings up the phone keyboard).
+	var web_input := WebTextInput.attach(_field, "Say something")
+	if web_input != null:
+		web_input.confirmed.connect(_on_submitted)

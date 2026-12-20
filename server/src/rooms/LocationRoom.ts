@@ -16,6 +16,7 @@ import { areaAt, isInBounds, isWater, type Layout } from "../content/layouts.js"
 import { FishingSystem, type FishingHost } from "../systems/fishing.js";
 import { PlayerProgress } from "../players/progress.js";
 import { JsonProgressStore, SAVE_VERSION, type ProgressStore } from "../persistence/progressStore.js";
+import { RecordBook } from "../systems/records.js";
 import { sellPrice } from "../rules/economyRules.js";
 import { refusalReason } from "../rules/travelRules.js";
 import { buyRefusal, wearsOnlyOwned } from "../rules/cosmeticRules.js";
@@ -64,6 +65,8 @@ export const POSES = ["", "wave", "cheer", "dance", "nap", "sit_log", "sit_bench
 /** Playing an instrument: the pose says which (play_guitar = the guitar). Notes 0 to 7 of a scale. */
 export const NOTE_COUNT = 8;
 export const NOTE_MIN_GAP_MS = 60;
+/** The record board may be asked for at most once a second per player. */
+export const RECORDS_MIN_GAP_MS = 1000;
 
 /** Skipping stones: one throw per player this often, and the water must start this far ahead. */
 export const SKIP_COOLDOWN_MS = 1500;
@@ -97,6 +100,7 @@ interface Seat {
   lastMoveAt: number;
   lastSkipAt: number;
   lastNoteAt?: number;
+  lastRecordsAt?: number;
 }
 
 export interface SkipData {
@@ -121,6 +125,18 @@ export function guestIdFor(guestKey: string): string {
 export class LocationRoom extends Room {
   /** Where progress is saved; tests swap in their own store. */
   static store: ProgressStore = new JsonProgressStore();
+  /** Everyone's records, shared by all rooms; read from the saves the first time it's needed. */
+  private static records: RecordBook | null = null;
+  private static recordsFrom: ProgressStore | null = null;
+
+  static recordBook(): RecordBook {
+    if (!LocationRoom.records || LocationRoom.recordsFrom !== LocationRoom.store) {
+      LocationRoom.records = new RecordBook(LocationRoom.store.list());
+      LocationRoom.recordsFrom = LocationRoom.store;
+      console.log(`Record board: ${LocationRoom.records.size} players.`);
+    }
+    return LocationRoom.records;
+  }
 
   maxClients = 50;
   maxMessagesPerSecond = 40;
@@ -188,6 +204,9 @@ export class LocationRoom extends Room {
     },
     [Msg.note]: (client: Client, data: { n?: unknown }) => {
       this.handleNote(client, data);
+    },
+    [Msg.records]: (client: Client) => {
+      this.handleRecords(client);
     },
   };
 
@@ -288,6 +307,7 @@ export class LocationRoom extends Room {
       lastX: player.x, lastY: player.y, lastZ: player.z, lastMoveAt: Date.now(), lastSkipAt: 0,
     });
     client.send(Msg.progress, this.seats.get(client.sessionId)!.progress.toMessage());
+    LocationRoom.recordBook().update(guestId, player.name, progress.bestSkips, progress.journal);
     client.send(Msg.props, { list: this.props });
     console.log(`${player.name} joined ${this.locationId} (${this.state.players.size} here)`);
   }
@@ -333,6 +353,7 @@ export class LocationRoom extends Room {
     const seat = this.seats.get(sessionId);
     if (!seat) return;
     try {
+      LocationRoom.recordBook().update(seat.guestId, seat.name, seat.progress.bestSkips, seat.progress.journal);
       LocationRoom.store.save({ version: SAVE_VERSION, guestId: seat.guestId, name: seat.name, progress: seat.progress.toSave(), savedAt: Date.now() });
     } catch (error) {
       console.error(`Saving ${seat.name} failed: ${(error as Error).message}`);
@@ -507,6 +528,14 @@ export class LocationRoom extends Room {
     if (now - (seat.lastNoteAt ?? 0) < NOTE_MIN_GAP_MS) return;
     seat.lastNoteAt = now;
     this.broadcast(Msg.note, { id: client.sessionId, instrument: player.pose.slice(5), n }, { except: client });
+  }
+
+  /** `records` message: the record board, as this player sees it (answered with `records`). */
+  handleRecords(client: Client, now = Date.now()): void {
+    const seat = this.seats.get(client.sessionId);
+    if (!seat || now - (seat.lastRecordsAt ?? -RECORDS_MIN_GAP_MS) < RECORDS_MIN_GAP_MS) return;
+    seat.lastRecordsAt = now;
+    client.send(Msg.records, LocationRoom.recordBook().boardFor(seat.guestId, [...content.fish.keys()]));
   }
 
   /** `skip` message: a stone thrown from where the player stands, in direction (dx, dz), with the

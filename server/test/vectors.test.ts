@@ -18,6 +18,7 @@ import * as gearRules from "../src/rules/gearRules.js";
 import { weatherAt, weatherForSpell } from "../src/rules/weatherRules.js";
 import { skipCount } from "../src/rules/skipRules.js";
 import { placeRefusal } from "../src/rules/propRules.js";
+import { board } from "../src/rules/recordRules.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -143,3 +144,11 @@ test("prop placement answers match", () => {
     assert.equal(placeRefusal(v.prop, v.owned, v.out, v.distance, v.nearest), v.refusal, JSON.stringify(v));
   }
 });
+
+test("record boards match", () => {
+  assert.equal(vectors.records.length, 5);
+  for (const v of vectors.records) {
+    assert.deepEqual(board(v.entries, v.fish_order, v.me), v.board, `me ${v.me}, ${v.entries.length} players`);
+  }
+});
+

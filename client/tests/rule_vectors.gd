@@ -32,6 +32,7 @@ static func build() -> Dictionary:
 		"weather": _weather(),
 		"skips": _skips(),
 		"prop_place": _prop_place(),
+		"records": _records(),
 	}
 
 
@@ -267,3 +268,44 @@ static func _toggles_for(pattern: String, challenge: ReelChallenge, seed: int) -
 				tick += 5 + (i * 37 + seed % 1000) % 31
 				i += 1
 	return toggles
+
+
+## Record boards for a few groups of players: nobody, one player alone, and a crowd with ties
+## (same values, same names, same weights). The inputs are stored too, so both sides use the same.
+static func _records() -> Array:
+	var fish_ids: Array = []
+	for fish: FishDef in ContentDB.all_fish():
+		fish_ids.append(String(fish.id))
+	var order: Array = fish_ids.slice(0, 8)
+	order.append("not_a_fish")
+	var crowd: Array = []
+	var state := 12345
+	var names: Array = ["Ana", "Bo", "Carp Fan", "Dee", "Bo", "Eli", "Fen", "Gus", "Hal", "Ivy", "Jo", "Kai", "Lu", "Mo"]
+	for i: int in names.size():
+		var journal := {}
+		for j: int in order.size() - 1:
+			state = (state * 1103515245 + 12345) % 2147483648
+			if state % 3 == 0:
+				continue
+			var kg := float(state % 500 + 1) / 100.0
+			if j == 2 and i in [3, 7]:
+				kg = 4.2  # the same weight twice
+			journal[order[j]] = {"count": state % 7 + 1, "heaviest_kg": kg, "first_at": 0}
+		var best := (i * 5) % 13
+		if i in [4, 1]:
+			best = 9  # "Bo" twice with the same skips
+		crowd.append({"name": names[i], "best_skips": best, "journal": journal})
+	crowd.append({"name": "New Fry", "best_skips": 0, "journal": {}})
+	var cases: Array = [
+		{"entries": [], "me": -1},
+		{"entries": [crowd[2]], "me": 0},
+		{"entries": crowd, "me": 4},
+		{"entries": crowd, "me": crowd.size() - 1},
+		{"entries": crowd, "me": -1},
+	]
+	var result: Array = []
+	for case: Dictionary in cases:
+		result.append({"entries": case.entries, "fish_order": order, "me": case.me,
+			"board": RecordRules.board(case.entries, order, case.me)})
+	return result
+

@@ -94,6 +94,13 @@ func request_skip(angle: float, power: float, from: Vector3, direction: Vector3)
 	stone_skipped.emit("", "", skips, from, direction, true, new_best)
 
 
+## Offline the board holds just this player.
+func request_records() -> void:
+	var order: Array = ContentDB.all_fish().map(func(f: FishDef) -> String: return String(f.id))
+	var me := {"name": "You", "best_skips": player.best_skips, "journal": player.journal.to_dict()}
+	records_received.emit(RecordRules.board([me], order, 0))
+
+
 ## Offline the player is alone: the same rules as the server, plus no props in the water.
 func request_place_prop(prop_id: StringName, x: float, z: float, yaw: float, from: Vector3) -> void:
 	var nearest := INF
