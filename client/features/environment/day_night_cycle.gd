@@ -40,6 +40,9 @@ const FOG_DENSITY := [
 	[0.0, 0.006], [5.5, 0.008], [7.5, 0.004], [18.0, 0.004], [20.5, 0.006],
 ]
 
+## How far the flat sky colour sits from the top colour towards the horizon colour.
+const FLAT_SKY_HORIZON_SHARE := 0.45
+
 ## Toon lighting: the shade tone is the ambient light alone, so it's raised (a soft darker tone, as
 ## in Knoflook Idle, not black) and the sun lowered to match, so lit surfaces show their own colour.
 const AMBIENT_SCALE := 8.0
@@ -75,7 +78,8 @@ func _ready() -> void:
 	var sky := Sky.new()
 	sky.sky_material = _sky_material
 	_sky_material.sun_angle_max = 20.0
-	_environment.background_mode = Environment.BG_SKY
+	# For now the sky is one flat colour (it still follows the time of day and the weather).
+	_environment.background_mode = Environment.BG_COLOR
 	_environment.sky = sky
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
@@ -125,6 +129,15 @@ func _apply() -> void:
 	_environment.fog_light_color = horizon.lerp(ground, 0.25)
 	_environment.fog_density = _sample(FOG_DENSITY, t)
 	_apply_weather()
+	_apply_flat_sky()
+
+
+## The flat sky: one colour between the sky's top and horizon colours, and the fog fades into
+## that same colour so distant hills melt into the sky.
+func _apply_flat_sky() -> void:
+	var flat := _sky_material.sky_top_color.lerp(_sky_material.sky_horizon_color, FLAT_SKY_HORIZON_SHARE)
+	_environment.background_color = flat
+	_environment.fog_light_color = flat.lerp(_environment.fog_light_color, _haze)
 
 
 ## Greys the sky, dims the sun and thickens the fog for clouds, rain and fog.
