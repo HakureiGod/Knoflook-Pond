@@ -40,6 +40,11 @@ const FOG_DENSITY := [
 	[0.0, 0.006], [5.5, 0.008], [7.5, 0.004], [18.0, 0.004], [20.5, 0.006],
 ]
 
+## Toon lighting: the shade tone is the ambient light alone, so it's raised (a soft darker tone, as
+## in Knoflook Idle, not black) and the sun lowered to match, so lit surfaces show their own colour.
+const AMBIENT_SCALE := 8.0
+const SUN_SCALE := 0.55
+
 ## How each weather looks: [cloud cover 0-1 (grey sky, dimmer sun), haze 0-1 (thicker fog)].
 const WEATHER_LOOK := {
 	&"clear": [0.0, 0.0], &"cloudy": [0.55, 0.1], &"rain": [0.9, 0.35], &"fog": [0.35, 1.0],
@@ -74,7 +79,9 @@ func _ready() -> void:
 	_environment.sky = sky
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# Linear: flat colours come out as they are set (and the outline pass, which reads the finished
+	# picture, passes them through unchanged).
+	_environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	_environment.fog_enabled = true
 	_environment.fog_sky_affect = 0.3
 	_world_environment.environment = _environment
@@ -104,7 +111,7 @@ func snap_weather() -> void:
 func _apply() -> void:
 	var t := time_of_day
 	_sun.light_color = _sample(SUN_COLOR, t)
-	_sun.light_energy = _sample(SUN_ENERGY, t)
+	_sun.light_energy = _sample(SUN_ENERGY, t) * SUN_SCALE
 	_sun.global_basis = Basis.looking_at(-_light_direction_towards_sky(t))
 
 	var horizon: Color = _sample(SKY_HORIZON, t)
@@ -114,7 +121,7 @@ func _apply() -> void:
 	_sky_material.ground_horizon_color = ground
 	_sky_material.ground_bottom_color = ground.darkened(0.5)
 	_environment.ambient_light_color = _sample(AMBIENT_COLOR, t)
-	_environment.ambient_light_energy = _sample(AMBIENT_ENERGY, t)
+	_environment.ambient_light_energy = _sample(AMBIENT_ENERGY, t) * AMBIENT_SCALE
 	_environment.fog_light_color = horizon.lerp(ground, 0.25)
 	_environment.fog_density = _sample(FOG_DENSITY, t)
 	_apply_weather()

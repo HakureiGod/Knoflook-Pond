@@ -9,5 +9,6 @@ script = ExtResource("1_cycle")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 shadow_enabled = true
+shadow_blur = 0.0
 directional_shadow_mode = 0
 directional_shadow_max_distance = 40.0

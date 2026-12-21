@@ -1,4 +1,5 @@
 shader_type spatial;
+render_mode diffuse_toon, specular_disabled;
 // Low-poly water: gentle vertex waves, colour shift and pixel-y sparkle lines.
 // No textures and no transparency, so it stays cheap on phones and in browsers.
 // rain_amount (0 to 1, set by the game world) adds expanding raindrop rings.
@@ -41,6 +42,6 @@ void fragment() {
 	}
 	ALBEDO = mix(color, sparkle_color, sparkle * 0.5 * (1.0 - rain_amount * 0.7) + rim * 0.15);
 	ALBEDO = mix(ALBEDO, vec3(0.75, 0.85, 0.9), rings * 0.6);
-	ROUGHNESS = 0.3;
-	SPECULAR = 0.6;
+	ROUGHNESS = 0.04;  // toon: a hard edge between lit and shade
+	SPECULAR = 0.0;
 }
