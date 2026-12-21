@@ -328,6 +328,7 @@ func load_location(id: StringName) -> void:
 	if spawn != null:
 		camera.face(-spawn.global_basis.z)
 	_location.add_child(camera)
+	OutlinePass.attach(camera.get_node("Pivot/Camera3D") as Camera3D)
 	_touch_controls.camera_dragged.connect(camera.add_touch_drag)
 
 	_rain = RainEffect.new()

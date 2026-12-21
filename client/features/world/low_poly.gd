@@ -75,14 +75,25 @@ static func vertex_color_material() -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
-	material.roughness = 1.0
-	return material
+	return toon(material)
 
 
 static func solid_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 1.0
+	return toon(material)
+
+
+## How soft the edge between lit and shade is in toon lighting (0 = a hard line).
+const TOON_SOFTNESS := 0.04
+
+
+## The game's flat look: light in a few hard tones (lit, shade, shadow) instead of smooth
+## shading, and no shine. Every lit material goes through here.
+static func toon(material: StandardMaterial3D) -> StandardMaterial3D:
+	material.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	material.roughness = TOON_SOFTNESS  # in toon mode roughness is how soft the light/shade edge is
 	return material
 
 

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Knoflook Pond"
-config/version="0.0.49-alpha"
+config/version="0.0.50-alpha"
 run/main_scene="res://features/menus/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
@@ -587,6 +587,9 @@ cast={
 3d_physics/layer_4="player_blockers"
 
 [rendering]
+
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=0
 
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
