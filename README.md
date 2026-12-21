@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.52-alpha**, Milestone 7 (reasons to come back) in progress.
+Status: **0.0.53-alpha**, Milestone 7 (reasons to come back) in progress.
 
 ## What's in this repository
 
@@ -136,4 +136,4 @@ Friends can type the address with or without `wss://`. The server is reachable o
 
 ## Art
 
-The ground uses the tileset from Knoflook Idle (`client/assets/art/knoflook_idle/`). `tools/make_ground_tiles.py` packs it into `client/assets/art/ground/ground_tiles.png` (with sand, rock, snow and lake-bed versions of the dirt patch); run it again after changing a tile. Each place paints its ground (grass, short grass, dirt paths, sand, rock, snow) with `GroundPaint`, and `assets/shaders/ground.gdshader` draws the tiles with their edge and corner pieces like Knoflook Idle does. Built things get small grey detail textures (`client/assets/art/detail/`: planks, wood grain, bark, stone, made by `tools/make_detail_textures.py`) that tint their own colours, through `LowPoly.planks_material()`, `wood_material()`, `bark_material()` and `stone_material()`. Lighting is flat toon shading tuned so a sunlit tile shows exactly its own colours, with 1-pixel outlines drawn over the low-resolution picture.
+The ground uses the tileset from Knoflook Idle (`client/assets/art/knoflook_idle/`). `tools/make_ground_tiles.py` packs it into `client/assets/art/ground/ground_tiles.png` (with sand, rock, snow and lake-bed versions of the dirt patch); run it again after changing a tile. Each place paints its ground (grass, short grass, dirt paths, sand, rock, snow) with `GroundPaint`, and `assets/shaders/ground.gdshader` draws the tiles with their edge and corner pieces like Knoflook Idle does. Built things get small grey detail textures (`client/assets/art/detail/`: planks, wood grain, bark, stone, leaves, made by `tools/make_detail_textures.py`) that tint their own colours, through `LowPoly.planks_material()`, `wood_material()`, `bark_material()`, `stone_material()` and `leaves_material()`. Lighting is flat toon shading tuned so a sunlit tile shows exactly its own colours, with 1-pixel outlines drawn over the low-resolution picture.

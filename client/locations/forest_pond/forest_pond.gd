@@ -202,7 +202,7 @@ func _add_water() -> void:
 
 func _add_trees() -> void:
 	var trunks := LowPoly.multimesh(LowPoly.cylinder(0.12, 0.18, 1.2, 5), TREE_COUNT, LowPoly.BARK)
-	var crowns := LowPoly.multimesh(LowPoly.cone(1.1, 2.6, 6), TREE_COUNT)
+	var crowns := LowPoly.multimesh(LowPoly.cone(1.1, 2.6, 6), TREE_COUNT, LowPoly.LEAVES)
 	trunks.name = "TreeTrunks"
 	crowns.name = "TreeCrowns"
 	add_child(trunks)
@@ -211,7 +211,7 @@ func _add_trees() -> void:
 	bodies.name = "TreeCollision"
 	add_child(bodies)
 
-	var greens: Array[Color] = [Color("2f6b45"), Color("3c7d4a"), Color("27594a"), Color("4a8a3f")]
+	var greens: Array[Color] = [Color("328464"), Color("2d7a5d"), Color("2a6f55"), Color("3a8f6c")]  # Knoflook Idle's oak greens
 	var half: float = WORLD_SIZE / 2.0 - 2.0
 	var placed: int = 0
 	while placed < TREE_COUNT:
@@ -229,7 +229,7 @@ func _add_trees() -> void:
 			placed += 1
 			continue
 		trunks.multimesh.set_instance_transform(placed, Transform3D(basis, Vector3(spot.x, ground_y + 0.6 * size, spot.y)))
-		trunks.multimesh.set_instance_color(placed, Color("6b4a32"))
+		trunks.multimesh.set_instance_color(placed, Color("8e5252"))
 		crowns.multimesh.set_instance_transform(placed, Transform3D(basis, Vector3(spot.x, ground_y + 2.5 * size, spot.y)))
 		var crown_color: Color = Color("c8743a") if _rng.randf() < 0.1 else greens[_rng.randi() % greens.size()]
 		crowns.multimesh.set_instance_color(placed, crown_color)

@@ -93,6 +93,7 @@ const PLANKS := preload("res://assets/art/detail/planks.png")
 const WOOD := preload("res://assets/art/detail/wood.png")
 const BARK := preload("res://assets/art/detail/bark.png")
 const STONE := preload("res://assets/art/detail/stone.png")
+const LEAVES := preload("res://assets/art/detail/leaves.png")
 
 
 ## Boards with gaps: piers, docks, the footbridge, counters, huts, sign boards.
@@ -113,6 +114,11 @@ static func bark_material(color: Color) -> StandardMaterial3D:
 ## Rock with blotches and cracks.
 static func stone_material(color: Color) -> StandardMaterial3D:
 	return with_detail(solid_material(color), STONE)
+
+
+## Clumps of leaves: tree crowns and bushes.
+static func leaves_material(color: Color) -> StandardMaterial3D:
+	return with_detail(solid_material(color), LEAVES)
 
 
 ## Lays a detail texture over a material's colour, wrapped round the shape from all three sides

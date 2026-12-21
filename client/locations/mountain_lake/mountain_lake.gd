@@ -346,7 +346,7 @@ func _add_peaks() -> void:
 
 func _add_trees() -> void:
 	var trunks := LowPoly.multimesh(LowPoly.cylinder(0.12, 0.18, 1.2, 5), PINE_COUNT, LowPoly.BARK)
-	var crowns := LowPoly.multimesh(LowPoly.cone(1.0, 2.8, 6), PINE_COUNT)
+	var crowns := LowPoly.multimesh(LowPoly.cone(1.0, 2.8, 6), PINE_COUNT, LowPoly.LEAVES)
 	add_child(trunks)
 	add_child(crowns)
 	var bodies := StaticBody3D.new()
@@ -365,10 +365,10 @@ func _add_trees() -> void:
 		var size: float = _rng.randf_range(0.8, 1.5)
 		trunks.multimesh.set_instance_transform(placed, Transform3D(Basis().scaled(Vector3.ONE * size),
 			Vector3(spot.x, ground_y + 0.6 * size, spot.y)))
-		trunks.multimesh.set_instance_color(placed, Color("5a3b28"))
+		trunks.multimesh.set_instance_color(placed, Color("71413b"))
 		crowns.multimesh.set_instance_transform(placed, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size),
 			Vector3(spot.x, ground_y + 2.5 * size, spot.y)))
-		crowns.multimesh.set_instance_color(placed, [Color("24533f"), Color("2e6347"), Color("1f4a3f")][placed % 3])
+		crowns.multimesh.set_instance_color(placed, [Color("24523b"), Color("23674e"), Color("2a6f55")][placed % 3])
 		add_shape(bodies, cylinder_shape(0.2 * size, 2.0 * size), Vector3(spot.x, ground_y + size, spot.y))
 		placed += 1
 	trunks.multimesh.visible_instance_count = placed
