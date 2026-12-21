@@ -23,7 +23,7 @@ const GULL_COUNT := 5
 ## The sand where the shore walls stand: the waterline plus a little, so players reach wet sand.
 const SHORE_LEVEL := 0.05
 
-var _wood := LowPoly.solid_material(Color("8a6240"))
+var _wood := LowPoly.planks_material(Color("8a6240"))
 var _lighthouse_beam: MeshInstance3D
 var _lighthouse_lamp: MeshInstance3D
 var _gulls: Array[Node3D] = []
@@ -366,7 +366,7 @@ func _add_rocks() -> void:
 	rock_mesh.height = 0.7
 	rock_mesh.radial_segments = 6
 	rock_mesh.rings = 3
-	var rocks := LowPoly.multimesh(rock_mesh, ROCK_COUNT)
+	var rocks := LowPoly.multimesh(rock_mesh, ROCK_COUNT, LowPoly.STONE)
 	rocks.name = "Rocks"
 	add_child(rocks)
 	var bodies := StaticBody3D.new()
@@ -430,7 +430,7 @@ func _add_beach_huts() -> void:
 		var ground_y: float = height_at(x, z)
 		var walls := BoxMesh.new()
 		walls.size = Vector3(2.4, 2.2, 2.2)
-		add_visual(huts, walls, LowPoly.solid_material(colors[i]), Vector3(x, ground_y + 1.0, z))
+		add_visual(huts, walls, LowPoly.planks_material(colors[i]), Vector3(x, ground_y + 1.0, z))
 		var door := BoxMesh.new()
 		door.size = Vector3(0.8, 1.5, 0.05)
 		add_visual(huts, door, LowPoly.solid_material(Color("f2efe8")), Vector3(x, ground_y + 0.75, z - 1.12))

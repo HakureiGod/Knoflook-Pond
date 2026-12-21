@@ -201,7 +201,7 @@ func _add_water() -> void:
 
 
 func _add_trees() -> void:
-	var trunks := LowPoly.multimesh(LowPoly.cylinder(0.12, 0.18, 1.2, 5), TREE_COUNT)
+	var trunks := LowPoly.multimesh(LowPoly.cylinder(0.12, 0.18, 1.2, 5), TREE_COUNT, LowPoly.BARK)
 	var crowns := LowPoly.multimesh(LowPoly.cone(1.1, 2.6, 6), TREE_COUNT)
 	trunks.name = "TreeTrunks"
 	crowns.name = "TreeCrowns"
@@ -243,7 +243,7 @@ func _add_rocks() -> void:
 	rock_mesh.height = 0.7
 	rock_mesh.radial_segments = 6
 	rock_mesh.rings = 3
-	var rocks := LowPoly.multimesh(rock_mesh, ROCK_COUNT)
+	var rocks := LowPoly.multimesh(rock_mesh, ROCK_COUNT, LowPoly.STONE)
 	rocks.name = "Rocks"
 	add_child(rocks)
 	var bodies := StaticBody3D.new()
@@ -295,7 +295,7 @@ func _add_grass() -> void:
 
 
 func _add_pier() -> void:
-	var wood := LowPoly.solid_material(Color("8a6240"))
+	var wood := LowPoly.planks_material(Color("8a6240"))
 	var shore_z: float = POND_RADIUS + 1.5
 	var pier := StaticBody3D.new()
 	pier.name = "Pier"
@@ -377,7 +377,7 @@ func _add_campfire() -> void:
 	campfire.position = Vector3(spot.x, ground_y, spot.y)
 	add_child(campfire)
 
-	var stone := LowPoly.solid_material(Color("7d7f82"))
+	var stone := LowPoly.stone_material(Color("7d7f82"))
 	for i: int in 7:
 		var angle: float = i * TAU / 7.0
 		var stone_mesh := SphereMesh.new()

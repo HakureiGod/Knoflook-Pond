@@ -91,11 +91,12 @@ static func _campfire(root: Node3D) -> void:
 		sphere.radial_segments = 5
 		sphere.rings = 2
 		stone.mesh = sphere
-		stone.material_override = LowPoly.solid_material(Color("7c8189") if i % 2 == 0 else Color("8f949b"))
+		stone.material_override = LowPoly.stone_material(Color("7c8189") if i % 2 == 0 else Color("8f949b"))
 		stone.position = Vector3(sin(angle) * 0.5, 0.07, cos(angle) * 0.5)
 		root.add_child(stone)
 	for i: int in 3:  # logs in a little tent
 		var wood_log := _mesh(root, LowPoly.cylinder(0.06, 0.06, 0.7, 5), Vector3(0, 0.18, 0), Color("6b4428"))
+		wood_log.material_override = LowPoly.bark_material(Color("6b4428"))
 		wood_log.rotation = Vector3(0.0, TAU * i / 3.0, 1.1)
 	var flames := Node3D.new()
 	flames.name = "Flames"

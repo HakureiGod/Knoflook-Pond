@@ -94,21 +94,21 @@ func _add_island_pine() -> void:
 	tree.name = "IslandPine"
 	tree.position = Vector3(ISLAND_CENTER.x, y, ISLAND_CENTER.y)
 	add_child(tree)
-	add_visual(tree, LowPoly.flat_shaded(LowPoly.cylinder(0.14, 0.22, 1.6, 5)), LowPoly.solid_material(Color("5e3d29")), Vector3(0, 0.8, 0))
+	add_visual(tree, LowPoly.flat_shaded(LowPoly.cylinder(0.14, 0.22, 1.6, 5)), LowPoly.bark_material(Color("5e3d29")), Vector3(0, 0.8, 0))
 	add_visual(tree, LowPoly.flat_shaded(LowPoly.cone(1.5, 3.6, 6)), LowPoly.solid_material(Color("2f6b45")), Vector3(0, 3.2, 0))
 	add_shape(tree, cylinder_shape(0.25, 3.0), Vector3(0, 1.5, 0))
 
 
 ## Pines (cones) and birches (white trunks with round, light crowns) around the lake.
 func _add_trees() -> void:
-	var pine_trunks := LowPoly.multimesh(LowPoly.cylinder(0.12, 0.18, 1.2, 5), PINE_COUNT)
+	var pine_trunks := LowPoly.multimesh(LowPoly.cylinder(0.12, 0.18, 1.2, 5), PINE_COUNT, LowPoly.BARK)
 	var pine_crowns := LowPoly.multimesh(LowPoly.cone(1.1, 2.6, 6), PINE_COUNT)
 	var birch_crown_mesh := SphereMesh.new()
 	birch_crown_mesh.radius = 1.0
 	birch_crown_mesh.height = 1.7
 	birch_crown_mesh.radial_segments = 6
 	birch_crown_mesh.rings = 3
-	var birch_trunks := LowPoly.multimesh(LowPoly.cylinder(0.08, 0.12, 2.4, 5), BIRCH_COUNT)
+	var birch_trunks := LowPoly.multimesh(LowPoly.cylinder(0.08, 0.12, 2.4, 5), BIRCH_COUNT, LowPoly.BARK)
 	var birch_crowns := LowPoly.multimesh(birch_crown_mesh, BIRCH_COUNT)
 	for node: MultiMeshInstance3D in [pine_trunks, pine_crowns, birch_trunks, birch_crowns]:
 		add_child(node)
@@ -156,7 +156,7 @@ func _add_rocks() -> void:
 	rock_mesh.height = 0.7
 	rock_mesh.radial_segments = 6
 	rock_mesh.rings = 3
-	var rocks := LowPoly.multimesh(rock_mesh, ROCK_COUNT)
+	var rocks := LowPoly.multimesh(rock_mesh, ROCK_COUNT, LowPoly.STONE)
 	rocks.name = "Rocks"
 	add_child(rocks)
 	var bodies := StaticBody3D.new()

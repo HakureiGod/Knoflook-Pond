@@ -253,7 +253,7 @@ func _bridge_center() -> Vector2:
 
 ## A wooden footbridge across the stream: a deck, a ramp at each end, posts and railings.
 func _add_bridge() -> void:
-	var wood := LowPoly.solid_material(Color("8a6240"))
+	var wood := LowPoly.planks_material(Color("8a6240"))
 	var center := _bridge_center()
 	var flow := (STREAM[2] - STREAM[1]).normalized()
 	var across := Vector2(-flow.y, flow.x)  # the bridge runs across the stream
@@ -312,7 +312,7 @@ func _add_bridge() -> void:
 ## Big snowy peaks far away, outside the world (scenery only).
 func _add_peaks() -> void:
 	# Blue-grey (far away) and not hidden by the haze, so they always show on the skyline.
-	var rock := LowPoly.solid_material(Color("8e99a8"))
+	var rock := LowPoly.stone_material(Color("8e99a8"))
 	var snow := LowPoly.solid_material(Color("eef3f8"))
 	for material: StandardMaterial3D in [rock, snow]:
 		material.disable_fog = true
@@ -345,7 +345,7 @@ func _add_peaks() -> void:
 
 
 func _add_trees() -> void:
-	var trunks := LowPoly.multimesh(LowPoly.cylinder(0.12, 0.18, 1.2, 5), PINE_COUNT)
+	var trunks := LowPoly.multimesh(LowPoly.cylinder(0.12, 0.18, 1.2, 5), PINE_COUNT, LowPoly.BARK)
 	var crowns := LowPoly.multimesh(LowPoly.cone(1.0, 2.8, 6), PINE_COUNT)
 	add_child(trunks)
 	add_child(crowns)
@@ -382,7 +382,7 @@ func _add_rocks() -> void:
 	rock_mesh.height = 0.7
 	rock_mesh.radial_segments = 6
 	rock_mesh.rings = 3
-	var rocks := LowPoly.multimesh(rock_mesh, ROCK_COUNT)
+	var rocks := LowPoly.multimesh(rock_mesh, ROCK_COUNT, LowPoly.STONE)
 	rocks.name = "Rocks"
 	add_child(rocks)
 	var bodies := StaticBody3D.new()

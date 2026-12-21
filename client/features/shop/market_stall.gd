@@ -55,8 +55,8 @@ func _ready() -> void:
 
 
 func _build_visuals() -> void:
-	var wood := LowPoly.solid_material(WOOD)
-	var wood_dark := LowPoly.solid_material(WOOD_DARK)
+	var wood := LowPoly.planks_material(WOOD)
+	var wood_dark := LowPoly.wood_material(WOOD_DARK)
 	# Counter
 	_box(Vector3(WIDTH, COUNTER_HEIGHT, DEPTH), Vector3(0.0, COUNTER_HEIGHT / 2.0, 0.0), wood)
 	_box(Vector3(WIDTH + 0.12, 0.08, DEPTH + 0.12), Vector3(0.0, COUNTER_HEIGHT + 0.04, 0.0), wood_dark)

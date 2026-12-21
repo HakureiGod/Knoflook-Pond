@@ -47,6 +47,7 @@ func _build_log() -> void:
 	add_child(body)
 	var log_mesh := LowPoly.cylinder(0.2, 0.2, 1.4, 7)
 	var visual := _visual(body, log_mesh, WOOD, Vector3(0, 0.18, 0.42))
+	visual.material_override = LowPoly.bark_material(WOOD)
 	visual.rotation.z = PI / 2.0
 	for x: float in [-0.7, 0.7]:  # light end grain
 		var end := _visual(body, LowPoly.cylinder(0.17, 0.17, 0.02, 7), WOOD_LIGHT, Vector3(x, 0.18, 0.42))
@@ -79,7 +80,7 @@ func _build_bench() -> void:
 func _visual(parent: Node3D, mesh: Mesh, color: Color, at: Vector3) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
-	instance.material_override = LowPoly.solid_material(color)
+	instance.material_override = LowPoly.wood_material(color)
 	instance.position = at
 	parent.add_child(instance)
 	return instance

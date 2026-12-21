@@ -19,7 +19,7 @@ func _ready() -> void:
 	for i: int in spots.size():
 		var stone := MeshInstance3D.new()
 		stone.mesh = LowPoly.cylinder(0.13 - i * 0.008, 0.15 - i * 0.008, 0.05, 7)
-		stone.material_override = LowPoly.solid_material(STONE if i % 2 == 0 else STONE_DARK)
+		stone.material_override = LowPoly.stone_material(STONE if i % 2 == 0 else STONE_DARK)
 		stone.position = spots[i]
 		stone.rotation = Vector3(0.08 * (i - 2), i * 0.9, 0.06 * (2 - i))
 		add_child(stone)

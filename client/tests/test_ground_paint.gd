@@ -52,3 +52,15 @@ func test_atlas_has_every_block() -> void:
 	check_equal(image.get_height(), 68, "one row")
 	check_equal(image.get_pixel(0, 0).to_html(false), "328464", "Knoflook Idle's thick grass")
 	check_equal(image.get_pixel(68 * 2 + 20, 20).to_html(false), "bb7547", "the dirt patch's middle")
+
+
+func test_detail_materials_keep_their_colour() -> void:
+	var planks := LowPoly.planks_material(Color("8a6240"))
+	check_equal(planks.albedo_color, Color("8a6240"), "the colour stays (the texture only tints it)")
+	check(planks.albedo_texture == LowPoly.PLANKS, "boards")
+	check(planks.uv1_triplanar, "wrapped round the shape")
+	check_equal(planks.diffuse_mode, BaseMaterial3D.DIFFUSE_TOON, "still toon lit")
+	var rocks := LowPoly.multimesh(BoxMesh.new(), 2, LowPoly.STONE)
+	var material := rocks.material_override as StandardMaterial3D
+	check(material.vertex_color_use_as_albedo and material.albedo_texture == LowPoly.STONE, "copies keep their own colours, with stone")
+	rocks.free()
