@@ -12,6 +12,7 @@ const COSMETICS_PATH := "res://data/cosmetics.json"
 const GEAR_PATH := "res://data/gear.json"
 const WEATHER_PATH := "res://data/weather.json"
 const PROPS_PATH := "res://data/props.json"
+const REQUESTS_PATH := "res://data/requests.json"
 const PLACEHOLDER_SPRITE_PATH := "res://assets/fish_sprites/_placeholder.png"
 
 ## Problems that make the data unusable. Empty means everything loaded fine.
@@ -27,6 +28,7 @@ var _cosmetic_options := CosmeticOptions.new()
 var _gear_options := GearOptions.new()
 var _prop_catalog := PropCatalog.new()
 var _weather_settings := WeatherSettings.new()
+var _request_settings := RequestSettings.new()
 
 
 ## Loads in _init (not _ready) so the data is there before later autoloads, like GameSession,
@@ -58,6 +60,7 @@ func load_all() -> void:
 	_gear_options = GearOptions.from_dict(_read_dict(GEAR_PATH), errors)
 	_prop_catalog = PropCatalog.from_dict(_read_dict(PROPS_PATH), errors)
 	_weather_settings = WeatherSettings.from_dict(_read_dict(WEATHER_PATH), errors)
+	_request_settings = RequestSettings.from_dict(_read_dict(REQUESTS_PATH), errors)
 
 	_check_cross_references()
 
@@ -105,6 +108,10 @@ func weather_settings() -> WeatherSettings:
 	return _weather_settings
 
 
+func request_settings() -> RequestSettings:
+	return _request_settings
+
+
 func location(id: StringName) -> LocationDef:
 	return _locations.get(id)
 
@@ -124,6 +131,9 @@ func fish_sprite(fish_def: FishDef) -> Texture2D:
 
 
 func _check_cross_references() -> void:
+	for keeper: Dictionary in _request_settings.keepers:
+		if RequestRules.request_for(keeper, 0, all_fish(), _fishing_settings, _request_settings.coins_factor).is_empty():
+			errors.append("requests.json: no fish fits keeper '%s'." % keeper.id)
 	for fish_def: FishDef in _fish.values():
 		for location_id: StringName in fish_def.locations:
 			if not _locations.has(location_id):

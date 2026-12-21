@@ -68,7 +68,7 @@ func _ready() -> void:
 
 	interaction = Interactable.new()
 	interaction.name = "Interaction"
-	interaction.prompt = "Press E to read the record board"
+	interaction.prompt = "Press E to read the notice board"
 	var area_shape := CollisionShape3D.new()
 	var area_box := BoxShape3D.new()
 	area_box.size = Vector3(2.4, 2.0, 2.4)

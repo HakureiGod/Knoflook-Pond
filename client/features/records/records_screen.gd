@@ -1,17 +1,17 @@
 class_name RecordsScreen
 extends Control
-## The record board: the heaviest of each kind of fish and who caught it, and the top 10 for kinds
+## The notice board: today's requests from the stall keepers, and the records: the heaviest of each kind of fish and who caught it, and the top 10 for kinds
 ## found, best stone skip and fish caught, with the player's own place. Online the server knows
 ## everyone's records; offline the board shows just this player. Opened at the board at Forest Pond.
 
 signal open_changed(is_open: bool)
 
-enum Tab { FISH, KINDS, SKIPS, CAUGHT }
+enum Tab { TODAY, FISH, KINDS, SKIPS, CAUGHT }
 
-const TAB_NAMES := ["Biggest fish", "Kinds found", "Stone skips", "Fish caught"]
+const TAB_NAMES := ["Today's requests", "Biggest fish", "Kinds found", "Stone skips", "Fish caught"]
 const VALUE_WORDS := {Tab.KINDS: ["kind", "kinds"], Tab.SKIPS: ["skip", "skips"], Tab.CAUGHT: ["fish", "fish"]}
 const BOARD_KEYS := {Tab.KINDS: "kinds", Tab.SKIPS: "skips", Tab.CAUGHT: "caught"}
-const LIST_SIZE := Vector2(720.0, 400.0)
+const LIST_SIZE := Vector2(880.0, 400.0)
 const COLOR_PANEL := Color("1f2a30f0")
 const COLOR_ROW := Color("2c3b43")
 const COLOR_MINE := Color("5a4a22")
@@ -21,7 +21,7 @@ const COLOR_FAINT := Color("b8b2a2")
 const COLOR_SHADOW := Color("2a1d0e")
 
 var _board: Dictionary = {}
-var _tab := Tab.FISH
+var _tab := Tab.TODAY
 var _waiting := false
 var _title: Label
 var _note: Label
@@ -36,6 +36,9 @@ func _ready() -> void:
 	_build()
 	visible = false
 	GameSession.authority.records_received.connect(_on_records)
+	GameSession.authority.requests_changed.connect(func() -> void:
+		if visible and _tab == Tab.TODAY:
+			_refresh())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -91,8 +94,10 @@ func _on_records(board: Dictionary) -> void:
 func _refresh() -> void:
 	var online := GameSession.authority.is_online()
 	var players := int(_board.get("players", 0))
-	_title.text = "Record board"
-	if _waiting and _board.is_empty():
+	_title.text = "Notice board"
+	if _tab == Tab.TODAY:
+		_note.text = "The stall keepers are asking for fish. New requests every day at midnight."
+	elif _waiting and _board.is_empty():
 		_note.text = "Reading the board..."
 	elif online:
 		_note.text = "Everyone who has played online: %d %s." % [players, "player" if players == 1 else "players"]
@@ -103,12 +108,27 @@ func _refresh() -> void:
 	for child: Node in _list.get_children():
 		child.queue_free()
 	_footer.text = ""
+	if _tab == Tab.TODAY:
+		_fill_today()
+		return
 	if _board.is_empty():
 		return
 	if _tab == Tab.FISH:
 		_fill_fish()
 	else:
 		_fill_ranking(_tab)
+
+
+func _fill_today() -> void:
+	var authority := GameSession.authority
+	var requests := authority.todays_requests()
+	var done := 0
+	for request: Dictionary in requests:
+		_list.add_child(RequestCard.make(str(request.keeper), false))
+		if authority.is_request_done(str(request.keeper)):
+			done += 1
+	_footer.text = "All done for today. See you tomorrow!" if done == requests.size() and done > 0 \
+		else "%d of %d done today. Hand fish over at the stall that asked." % [done, requests.size()]
 
 
 func _fill_fish() -> void:
@@ -251,7 +271,7 @@ func _build() -> void:
 	panel.add_child(column)
 	var header := HBoxContainer.new()
 	column.add_child(header)
-	_title = _make_label("Record board", 26, COLOR_TEXT)
+	_title = _make_label("Notice board", 26, COLOR_TEXT)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title)
 	var close_button := Button.new()

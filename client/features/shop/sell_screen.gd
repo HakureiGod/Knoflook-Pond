@@ -8,7 +8,7 @@ extends Control
 signal open_changed(is_open: bool)
 
 const ROW_HEIGHT := 56.0
-const LIST_SIZE := Vector2(560.0, 380.0)
+const LIST_SIZE := Vector2(620.0, 330.0)
 const COLOR_PANEL := Color("1f2a30f0")
 const COLOR_ROW := Color("2c3b43")
 const COLOR_TEXT := Color("f2ede0")
@@ -154,6 +154,7 @@ func _build() -> void:
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(_title)
 	header.add_child(_make_button("Close", close))
+	column.add_child(RequestCard.make("stall"))
 
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

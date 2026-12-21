@@ -19,6 +19,7 @@ import { weatherAt, weatherForSpell } from "../src/rules/weatherRules.js";
 import { skipCount } from "../src/rules/skipRules.js";
 import { placeRefusal } from "../src/rules/propRules.js";
 import { board } from "../src/rules/recordRules.js";
+import { dayNumber, handOver, requestsFor } from "../src/rules/requestRules.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -152,3 +153,15 @@ test("record boards match", () => {
   }
 });
 
+test("daily requests match", () => {
+  assert.ok(vectors.requests.length > 60);
+  for (const v of vectors.requests) {
+    assert.deepEqual(requestsFor(v.day, content.requests, content.allFish(), content.settings), v.requests, `day ${v.day}`);
+  }
+  for (const v of vectors.hand_over) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const bag = v.bag.map((f: any) => ({ uid: f.uid, fishId: f.fish_id, weightKg: f.weight_kg }));
+    assert.deepEqual(handOver(bag, v.fish, v.count), v.uids, `${v.count} perch`);
+  }
+  for (const v of vectors.day_numbers) assert.equal(dayNumber(new Date(v.date[0], v.date[1] - 1, v.date[2], 23, 59)), v.day);
+});

@@ -33,6 +33,9 @@ static func build() -> Dictionary:
 		"skips": _skips(),
 		"prop_place": _prop_place(),
 		"records": _records(),
+		"requests": _requests(),
+		"hand_over": _hand_over(),
+		"day_numbers": _day_numbers(),
 	}
 
 
@@ -309,3 +312,31 @@ static func _records() -> Array:
 			"board": RecordRules.board(case.entries, order, case.me)})
 	return result
 
+
+## Every keeper's request for 60 days in a row, and a few days far apart.
+static func _requests() -> Array:
+	var result: Array = []
+	var days: Array = range(20800, 20860) + [0, 1, 9999, 40000]
+	for day: int in days:
+		result.append({"day": day, "requests": RequestRules.requests_for(day, ContentDB.request_settings(),
+			ContentDB.all_fish(), ContentDB.fishing_settings())})
+	return result
+
+
+## Which fish are handed over from a mixed bag, with equal weights in it.
+static func _hand_over() -> Array:
+	var bag: Array = []
+	var weights: Array = [0.9, 0.4, 0.4, 1.2, 0.1, 0.4, 2.0]
+	for i: int in weights.size():
+		bag.append({"uid": 20 - i, "fish_id": "perch" if i != 4 else "roach", "weight_kg": weights[i]})
+	var result: Array = []
+	for count: int in [1, 2, 3, 6, 7]:
+		result.append({"bag": bag, "fish": "perch", "count": count, "uids": RequestRules.hand_over(bag, "perch", count)})
+	return result
+
+
+static func _day_numbers() -> Array:
+	var result: Array = []
+	for date: Array in [[1970, 1, 1], [1970, 1, 2], [2024, 2, 29], [2026, 12, 31], [2027, 1, 1], [2100, 3, 1]]:
+		result.append({"date": date, "day": RequestRules.day_number({"year": date[0], "month": date[1], "day": date[2]})})
+	return result

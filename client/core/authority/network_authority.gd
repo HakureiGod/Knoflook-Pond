@@ -182,6 +182,10 @@ func request_records() -> void:
 	net.send(Protocol.RECORDS, {})
 
 
+func request_deliver(keeper: String) -> void:
+	net.send(Protocol.DELIVER, {"keeper": keeper, "day": request_day})
+
+
 func request_pickup_prop(key: String) -> void:
 	net.send(Protocol.PICKUP_PROP, {"key": key})
 
@@ -303,6 +307,8 @@ func _on_entity_removed(collection: StringName, key: String) -> void:
 func _on_room_field_changed(field: StringName, value: Variant) -> void:
 	if field == &"timeOfDay" and (value is float or value is int):
 		clock.time_of_day = float(value)
+	elif field == &"requestDay" and (value is float or value is int):
+		set_request_day(int(value))
 	elif field == &"weather" and value is String and StringName(value) != weather:
 		weather = StringName(value)
 		weather_changed.emit(weather)
@@ -378,6 +384,13 @@ func _on_message(type: String, data: Variant) -> void:
 		Protocol.RECORDS:
 			if data is Dictionary:
 				records_received.emit(data)
+		Protocol.DELIVERED:
+			if data is Dictionary:
+				request_filled.emit(str(data.get("keeper", "")), int(data.get("coins", 0)), int(data.get("xp", 0)))
+				if int(data.get("new_level", 0)) > 0:
+					EventBus.level_reached.emit(int(data.get("new_level", 0)))
+		Protocol.DELIVER_REFUSED:
+			deliver_refused.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
 		Protocol.PROP_REFUSED:
 			prop_refused.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
 		Protocol.SKIPPED:
@@ -419,6 +432,8 @@ func _apply_progress(data: Dictionary) -> void:
 	player.journal = state.journal
 	player.owned_cosmetics = state.owned_cosmetics
 	player.owned_props = state.owned_props
+	player.requests_day = state.requests_day
+	player.requests_done = state.requests_done
 	var gear_changes := state.gear.to_dict() != player.gear.to_dict()
 	player.gear = state.gear
 	var appearance_changes := (state.appearance == null) != (player.appearance == null) \
@@ -431,6 +446,7 @@ func _apply_progress(data: Dictionary) -> void:
 		appearance_changed.emit()
 	if gear_changes:
 		gear_changed.emit()
+	requests_changed.emit()
 
 
 func _on_catch_result(data: Dictionary) -> void:

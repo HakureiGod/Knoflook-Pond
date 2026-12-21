@@ -39,6 +39,7 @@ var _cast_bait: StringName = &""
 
 
 var _next_prop_key := 0
+var _day_check := 0.0
 
 func _init() -> void:
 	rng.randomize()
@@ -47,10 +48,16 @@ func _init() -> void:
 	player.inventory.capacity = ContentDB.fishing_settings().bag_capacity
 	player.ensure_starters(ContentDB.cosmetic_options())
 	player.gear.ensure_starters(ContentDB.gear_options())
+	set_request_day(RequestRules.day_number(Time.get_date_dict_from_system()))
 
 
-## Follows the clock's weather (the game world moves the clock forward).
-func tick(_delta: float) -> void:
+## Follows the clock's weather (the game world moves the clock forward), and this device's calendar
+## for the daily requests.
+func tick(delta: float) -> void:
+	_day_check -= delta
+	if _day_check <= 0.0:
+		_day_check = 5.0
+		set_request_day(RequestRules.day_number(Time.get_date_dict_from_system()))
 	var now := WeatherRules.weather_at(weather_seed, clock.total_hours, ContentDB.weather_settings())
 	if now != weather:
 		weather = now
@@ -82,6 +89,7 @@ func restore_player(state: PlayerState) -> void:
 	xp_changed.emit(player.xp)
 	appearance_changed.emit()
 	gear_changed.emit()
+	requests_changed.emit()
 
 
 ## Rolls the luck and counts the skips (SkipRules). Offline we trust that the player stands at the
@@ -92,6 +100,40 @@ func request_skip(angle: float, power: float, from: Vector3, direction: Vector3)
 	if new_best:
 		player.best_skips = skips
 	stone_skipped.emit("", "", skips, from, direction, true, new_best)
+
+
+## Hands over today's fish (the same rules as the server). Offline we trust that the player stands
+## at the stall.
+func request_deliver(keeper: String) -> void:
+	var request := request_of(keeper)
+	if request.is_empty():
+		return
+	if is_request_done(keeper):
+		deliver_refused.emit("You already helped here today.")
+		return
+	var bag := player.inventory.all_fish().map(func(f: CaughtFish) -> Dictionary:
+		return {"uid": f.uid, "fish_id": String(f.fish_id), "weight_kg": f.weight_kg})
+	var uids := RequestRules.hand_over(bag, str(request.fish), int(request.count))
+	if uids.is_empty():
+		deliver_refused.emit("You don't have enough of them yet.")
+		return
+	player.inventory.remove(uids)
+	var settings := ContentDB.fishing_settings()
+	var level_before := ProgressionRules.level_for(player.xp, settings)
+	player.money += int(request.coins)
+	player.xp += int(request.xp)
+	if player.requests_day != request_day:
+		player.requests_day = request_day
+		player.requests_done.clear()
+	player.requests_done.append(keeper)
+	inventory_changed.emit()
+	wallet_changed.emit(player.money)
+	xp_changed.emit(player.xp)
+	requests_changed.emit()
+	request_filled.emit(keeper, int(request.coins), int(request.xp))
+	var level_after := ProgressionRules.level_for(player.xp, settings)
+	if level_after > level_before:
+		EventBus.level_reached.emit(level_after)
 
 
 ## Offline the board holds just this player.

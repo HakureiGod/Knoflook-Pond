@@ -954,6 +954,56 @@
       "reason": "You already own that."
     }
   ],
+  "day_numbers": [
+    {
+      "date": [
+        1970,
+        1,
+        1
+      ],
+      "day": 0
+    },
+    {
+      "date": [
+        1970,
+        1,
+        2
+      ],
+      "day": 1
+    },
+    {
+      "date": [
+        2024,
+        2,
+        29
+      ],
+      "day": 19782
+    },
+    {
+      "date": [
+        2026,
+        12,
+        31
+      ],
+      "day": 20818
+    },
+    {
+      "date": [
+        2027,
+        1,
+        1
+      ],
+      "day": 20819
+    },
+    {
+      "date": [
+        2100,
+        3,
+        1
+      ],
+      "day": 47541
+    }
+  ],
   "eligible": [
     {
       "fish": [
@@ -7166,6 +7216,234 @@
       }
     ]
   },
+  "hand_over": [
+    {
+      "bag": [
+        {
+          "fish_id": "perch",
+          "uid": 20,
+          "weight_kg": 0.9
+        },
+        {
+          "fish_id": "perch",
+          "uid": 19,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 18,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 17,
+          "weight_kg": 1.2
+        },
+        {
+          "fish_id": "roach",
+          "uid": 16,
+          "weight_kg": 0.1
+        },
+        {
+          "fish_id": "perch",
+          "uid": 15,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 14,
+          "weight_kg": 2.0
+        }
+      ],
+      "count": 1,
+      "fish": "perch",
+      "uids": [
+        15
+      ]
+    },
+    {
+      "bag": [
+        {
+          "fish_id": "perch",
+          "uid": 20,
+          "weight_kg": 0.9
+        },
+        {
+          "fish_id": "perch",
+          "uid": 19,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 18,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 17,
+          "weight_kg": 1.2
+        },
+        {
+          "fish_id": "roach",
+          "uid": 16,
+          "weight_kg": 0.1
+        },
+        {
+          "fish_id": "perch",
+          "uid": 15,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 14,
+          "weight_kg": 2.0
+        }
+      ],
+      "count": 2,
+      "fish": "perch",
+      "uids": [
+        15,
+        18
+      ]
+    },
+    {
+      "bag": [
+        {
+          "fish_id": "perch",
+          "uid": 20,
+          "weight_kg": 0.9
+        },
+        {
+          "fish_id": "perch",
+          "uid": 19,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 18,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 17,
+          "weight_kg": 1.2
+        },
+        {
+          "fish_id": "roach",
+          "uid": 16,
+          "weight_kg": 0.1
+        },
+        {
+          "fish_id": "perch",
+          "uid": 15,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 14,
+          "weight_kg": 2.0
+        }
+      ],
+      "count": 3,
+      "fish": "perch",
+      "uids": [
+        15,
+        18,
+        19
+      ]
+    },
+    {
+      "bag": [
+        {
+          "fish_id": "perch",
+          "uid": 20,
+          "weight_kg": 0.9
+        },
+        {
+          "fish_id": "perch",
+          "uid": 19,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 18,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 17,
+          "weight_kg": 1.2
+        },
+        {
+          "fish_id": "roach",
+          "uid": 16,
+          "weight_kg": 0.1
+        },
+        {
+          "fish_id": "perch",
+          "uid": 15,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 14,
+          "weight_kg": 2.0
+        }
+      ],
+      "count": 6,
+      "fish": "perch",
+      "uids": [
+        15,
+        18,
+        19,
+        20,
+        17,
+        14
+      ]
+    },
+    {
+      "bag": [
+        {
+          "fish_id": "perch",
+          "uid": 20,
+          "weight_kg": 0.9
+        },
+        {
+          "fish_id": "perch",
+          "uid": 19,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 18,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 17,
+          "weight_kg": 1.2
+        },
+        {
+          "fish_id": "roach",
+          "uid": 16,
+          "weight_kg": 0.1
+        },
+        {
+          "fish_id": "perch",
+          "uid": 15,
+          "weight_kg": 0.4
+        },
+        {
+          "fish_id": "perch",
+          "uid": 14,
+          "weight_kg": 2.0
+        }
+      ],
+      "count": 7,
+      "fish": "perch",
+      "uids": []
+    }
+  ],
   "hook": [
     {
       "expected": false,
@@ -17356,6 +17634,2120 @@
         1488
       ],
       "zone_center": 0.42731223929052387
+    }
+  ],
+  "requests": [
+    {
+      "day": 20800,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 45,
+          "count": 2,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 105,
+          "count": 3,
+          "fish": "mackerel",
+          "keeper": "clothes_stall",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "day": 20801,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 50,
+          "count": 2,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 85,
+          "count": 3,
+          "fish": "sardine",
+          "keeper": "clothes_stall",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "day": 20802,
+      "requests": [
+        {
+          "coins": 50,
+          "count": 4,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 180,
+          "count": 3,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 190,
+          "count": 2,
+          "fish": "sea_bass",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20803,
+      "requests": [
+        {
+          "coins": 45,
+          "count": 3,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 150,
+          "count": 2,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 270,
+          "count": 3,
+          "fish": "flounder",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20804,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 70,
+          "count": 3,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 200,
+          "count": 2,
+          "fish": "cod",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20805,
+      "requests": [
+        {
+          "coins": 50,
+          "count": 4,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 50,
+          "count": 2,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 60,
+          "count": 2,
+          "fish": "trout",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 20806,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 180,
+          "count": 3,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 160,
+          "count": 2,
+          "fish": "grayling",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20807,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 150,
+          "count": 2,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 175,
+          "count": 2,
+          "fish": "arctic_char",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20808,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 45,
+          "count": 2,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 105,
+          "count": 3,
+          "fish": "mackerel",
+          "keeper": "clothes_stall",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "day": 20809,
+      "requests": [
+        {
+          "coins": 45,
+          "count": 3,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 75,
+          "count": 3,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 55,
+          "count": 2,
+          "fish": "sardine",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 20810,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 180,
+          "count": 3,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 285,
+          "count": 3,
+          "fish": "sea_bass",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20811,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 150,
+          "count": 2,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 180,
+          "count": 2,
+          "fish": "flounder",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20812,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 45,
+          "count": 2,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 200,
+          "count": 2,
+          "fish": "cod",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20813,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 50,
+          "count": 2,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 60,
+          "count": 2,
+          "fish": "trout",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 20814,
+      "requests": [
+        {
+          "coins": 50,
+          "count": 4,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 120,
+          "count": 2,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 160,
+          "count": 2,
+          "fish": "grayling",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20815,
+      "requests": [
+        {
+          "coins": 45,
+          "count": 3,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 150,
+          "count": 2,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 265,
+          "count": 3,
+          "fish": "arctic_char",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20816,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 45,
+          "count": 2,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 70,
+          "count": 2,
+          "fish": "mackerel",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 20817,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 50,
+          "count": 2,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 85,
+          "count": 3,
+          "fish": "sardine",
+          "keeper": "clothes_stall",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "day": 20818,
+      "requests": [
+        {
+          "coins": 45,
+          "count": 3,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 180,
+          "count": 3,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 285,
+          "count": 3,
+          "fish": "sea_bass",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20819,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 225,
+          "count": 3,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 270,
+          "count": 3,
+          "fish": "flounder",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20820,
+      "requests": [
+        {
+          "coins": 50,
+          "count": 4,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 45,
+          "count": 2,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 300,
+          "count": 3,
+          "fish": "cod",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20821,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 50,
+          "count": 2,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 90,
+          "count": 3,
+          "fish": "trout",
+          "keeper": "clothes_stall",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "day": 20822,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 120,
+          "count": 2,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 160,
+          "count": 2,
+          "fish": "grayling",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20823,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 150,
+          "count": 2,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 265,
+          "count": 3,
+          "fish": "arctic_char",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20824,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 70,
+          "count": 3,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 70,
+          "count": 2,
+          "fish": "mackerel",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 20825,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 50,
+          "count": 2,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 55,
+          "count": 2,
+          "fish": "sardine",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 20826,
+      "requests": [
+        {
+          "coins": 50,
+          "count": 4,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 120,
+          "count": 2,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 190,
+          "count": 2,
+          "fish": "sea_bass",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20827,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 150,
+          "count": 2,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 180,
+          "count": 2,
+          "fish": "flounder",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20828,
+      "requests": [
+        {
+          "coins": 55,
+          "count": 3,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 45,
+          "count": 2,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 300,
+          "count": 3,
+          "fish": "cod",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20829,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 75,
+          "count": 3,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 60,
+          "count": 2,
+          "fish": "trout",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 20830,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 180,
+          "count": 3,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 240,
+          "count": 3,
+          "fish": "grayling",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20831,
+      "requests": [
+        {
+          "coins": 55,
+          "count": 3,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 150,
+          "count": 2,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 175,
+          "count": 2,
+          "fish": "arctic_char",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20832,
+      "requests": [
+        {
+          "coins": 50,
+          "count": 4,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 70,
+          "count": 3,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 70,
+          "count": 2,
+          "fish": "mackerel",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 20833,
+      "requests": [
+        {
+          "coins": 45,
+          "count": 3,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 50,
+          "count": 2,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 85,
+          "count": 3,
+          "fish": "sardine",
+          "keeper": "clothes_stall",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "day": 20834,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 180,
+          "count": 3,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 285,
+          "count": 3,
+          "fish": "sea_bass",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20835,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 150,
+          "count": 2,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 180,
+          "count": 2,
+          "fish": "flounder",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20836,
+      "requests": [
+        {
+          "coins": 45,
+          "count": 3,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 70,
+          "count": 3,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 200,
+          "count": 2,
+          "fish": "cod",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20837,
+      "requests": [
+        {
+          "coins": 55,
+          "count": 3,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 75,
+          "count": 3,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 90,
+          "count": 3,
+          "fish": "trout",
+          "keeper": "clothes_stall",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "day": 20838,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 180,
+          "count": 3,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 240,
+          "count": 3,
+          "fish": "grayling",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20839,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 225,
+          "count": 3,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 265,
+          "count": 3,
+          "fish": "arctic_char",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20840,
+      "requests": [
+        {
+          "coins": 55,
+          "count": 3,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 70,
+          "count": 3,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 105,
+          "count": 3,
+          "fish": "mackerel",
+          "keeper": "clothes_stall",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "day": 20841,
+      "requests": [
+        {
+          "coins": 50,
+          "count": 4,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 75,
+          "count": 3,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 85,
+          "count": 3,
+          "fish": "sardine",
+          "keeper": "clothes_stall",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "day": 20842,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 120,
+          "count": 2,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 190,
+          "count": 2,
+          "fish": "sea_bass",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20843,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 150,
+          "count": 2,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 180,
+          "count": 2,
+          "fish": "flounder",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20844,
+      "requests": [
+        {
+          "coins": 50,
+          "count": 4,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 45,
+          "count": 2,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 300,
+          "count": 3,
+          "fish": "cod",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20845,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 50,
+          "count": 2,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 90,
+          "count": 3,
+          "fish": "trout",
+          "keeper": "clothes_stall",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "day": 20846,
+      "requests": [
+        {
+          "coins": 55,
+          "count": 3,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 120,
+          "count": 2,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 160,
+          "count": 2,
+          "fish": "grayling",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20847,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 225,
+          "count": 3,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 175,
+          "count": 2,
+          "fish": "arctic_char",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20848,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 70,
+          "count": 3,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 70,
+          "count": 2,
+          "fish": "mackerel",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 20849,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 50,
+          "count": 2,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 55,
+          "count": 2,
+          "fish": "sardine",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 20850,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 120,
+          "count": 2,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 190,
+          "count": 2,
+          "fish": "sea_bass",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20851,
+      "requests": [
+        {
+          "coins": 45,
+          "count": 3,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 225,
+          "count": 3,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 180,
+          "count": 2,
+          "fish": "flounder",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20852,
+      "requests": [
+        {
+          "coins": 55,
+          "count": 3,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 70,
+          "count": 3,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 200,
+          "count": 2,
+          "fish": "cod",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20853,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 75,
+          "count": 3,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 90,
+          "count": 3,
+          "fish": "trout",
+          "keeper": "clothes_stall",
+          "xp": 30
+        }
+      ]
+    },
+    {
+      "day": 20854,
+      "requests": [
+        {
+          "coins": 45,
+          "count": 3,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 180,
+          "count": 3,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 240,
+          "count": 3,
+          "fish": "grayling",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 20855,
+      "requests": [
+        {
+          "coins": 55,
+          "count": 3,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 225,
+          "count": 3,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 175,
+          "count": 2,
+          "fish": "arctic_char",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20856,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 45,
+          "count": 2,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 70,
+          "count": 2,
+          "fish": "mackerel",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 20857,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 75,
+          "count": 3,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 30
+        },
+        {
+          "coins": 55,
+          "count": 2,
+          "fish": "sardine",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 20858,
+      "requests": [
+        {
+          "coins": 70,
+          "count": 4,
+          "fish": "perch",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 140,
+          "count": 2,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 120,
+          "count": 2,
+          "fish": "goldfish",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 190,
+          "count": 2,
+          "fish": "sea_bass",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 20859,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 55,
+          "count": 1,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 150,
+          "count": 2,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 50
+        },
+        {
+          "coins": 180,
+          "count": 2,
+          "fish": "flounder",
+          "keeper": "clothes_stall",
+          "xp": 50
+        }
+      ]
+    },
+    {
+      "day": 0,
+      "requests": [
+        {
+          "coins": 40,
+          "count": 3,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 30
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 45,
+          "count": 2,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 70,
+          "count": 2,
+          "fish": "mackerel",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 50,
+          "count": 2,
+          "fish": "largemouth_bass",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 55,
+          "count": 2,
+          "fish": "sardine",
+          "keeper": "clothes_stall",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "day": 9999,
+      "requests": [
+        {
+          "coins": 50,
+          "count": 4,
+          "fish": "bluegill",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 110,
+          "count": 2,
+          "fish": "barbel",
+          "keeper": "general_stall",
+          "xp": 50
+        },
+        {
+          "coins": 225,
+          "count": 3,
+          "fish": "walleye",
+          "keeper": "tackle_stall",
+          "xp": 75
+        },
+        {
+          "coins": 265,
+          "count": 3,
+          "fish": "arctic_char",
+          "keeper": "clothes_stall",
+          "xp": 75
+        }
+      ]
+    },
+    {
+      "day": 40000,
+      "requests": [
+        {
+          "coins": 60,
+          "count": 4,
+          "fish": "bream",
+          "keeper": "stall",
+          "xp": 40
+        },
+        {
+          "coins": 70,
+          "count": 1,
+          "fish": "pike",
+          "keeper": "general_stall",
+          "xp": 25
+        },
+        {
+          "coins": 45,
+          "count": 2,
+          "fish": "carp",
+          "keeper": "tackle_stall",
+          "xp": 20
+        },
+        {
+          "coins": 105,
+          "count": 3,
+          "fish": "mackerel",
+          "keeper": "clothes_stall",
+          "xp": 30
+        }
+      ]
     }
   ],
   "skips": [

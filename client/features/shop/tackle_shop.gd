@@ -192,6 +192,7 @@ func _build() -> void:
 	panel.add_child(column)
 	_title = _label("Tackle Stall", 28, COLOR_TEXT)
 	column.add_child(_title)
+	column.add_child(RequestCard.make("tackle_stall"))
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
