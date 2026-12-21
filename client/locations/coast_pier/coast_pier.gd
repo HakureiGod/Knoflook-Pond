@@ -104,6 +104,34 @@ func ground_color(a: Vector3, b: Vector3, c: Vector3) -> Color:
 	return Color("6f9a4e").lerp(Color("88a85a"), variation)  # grassy hills
 
 
+## The ground: sea bed, sand (wet and dry), dunes (short grass), grassy hills, the rocky headland.
+func ground_kind(x: float, z: float) -> int:
+	var y := height_at(x, z)
+	var inland: float = z - shore_z(x)
+	if y < -0.3:
+		return GroundPaint.Kind.BED
+	if Vector2(x, z).distance_to(HEADLAND) < HEADLAND_RADIUS * 1.15 and y > 0.25:
+		return GroundPaint.Kind.ROCK
+	if y < 0.18 or inland < 10.0:
+		return GroundPaint.Kind.SAND
+	if inland < 24.0:
+		return GroundPaint.Kind.SHORT
+	return ground_paint.grass_kind(x, z)
+
+
+## A path up from the beach past the signpost, through the dunes and off inland towards Mountain
+## Lake; a side path to the beach huts. On the sand the paths just run out.
+func ground_paths() -> Array:
+	var sign_spot := Vector2(PIER_X + 4.5, shore_z(PIER_X + 4.5) + 13.0)
+	var sand := [GroundPaint.Kind.SAND]
+	return [
+		[[Vector2(-3.0, 4.0), sign_spot + Vector2(0.8, -1.2), sign_spot + Vector2(1.2, 0.6), sign_spot + Vector2(0.4, 5.0),
+			sign_spot + Vector2(-2.5, 11.0), sign_spot + Vector2(-1.0, 18.0), sign_spot + Vector2(-3.0, 28.0), Vector2(-6.0, 42.0)], 1.5, sand],
+		[[sign_spot + Vector2(0.4, 2.0), sign_spot + Vector2(-4.0, 2.4), Vector2(-10.0, 9.5), Vector2(-15.0, 8.2),
+			Vector2(-19.0, 6.4), Vector2(-21.0, 5.2)], 1.0, sand],
+	]
+
+
 ## The sea out to the horizon. The surface bobbers land on lies under the whole map at sea level:
 ## wherever the ground is higher, a cast hits the ground first, so only real sea counts as water.
 func _add_sea() -> void:
@@ -379,7 +407,7 @@ func _add_dune_grass() -> void:
 		var spot := Vector2(_rng.randf_range(-half, half), _rng.randf_range(-half, half))
 		var inland: float = spot.y - shore_z(spot.x)
 		if inland < 8.0 or (inland < 12.0 and _rng.randf() < 0.7) or _near_landmark(spot) \
-				or spot.distance_to(HEADLAND) < HEADLAND_RADIUS:
+				or spot.distance_to(HEADLAND) < HEADLAND_RADIUS or on_path(spot, 0.3):
 			continue
 		var size: float = _rng.randf_range(0.6, 1.4)
 		var basis := Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.RIGHT, _rng.randf_range(-0.2, 0.2))

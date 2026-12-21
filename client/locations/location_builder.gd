@@ -27,6 +27,9 @@ var dock_ramp_length := 2.0
 
 var _rng := RandomNumberGenerator.new()
 var _noise := FastNoiseLite.new()
+## What ground lies where (grass, paths, sand...): made in add_ground() from ground_kind(),
+## ground_clearings() and ground_paths().
+var ground_paint: GroundPaint
 
 
 ## Ground height at a point. Override in each location.
@@ -44,6 +47,54 @@ func ground_color(a: Vector3, b: Vector3, c: Vector3) -> Color:
 	var center := (a + b + c) / 3.0
 	var variation: float = _noise.get_noise_2d(center.x * 3.0, center.z * 3.0) * 0.5 + 0.5
 	return Color("4a7f3a").lerp(Color("6b9444"), variation)
+
+
+## The kind of ground at a point (GroundPaint.Kind). Override for a different land.
+func ground_kind(x: float, z: float) -> int:
+	var y := height_at(x, z)
+	if y < -0.2:
+		return GroundPaint.Kind.BED
+	if y < 0.22:
+		return GroundPaint.Kind.SAND
+	return ground_paint.grass_kind(x, z)
+
+
+## Paths: [[points (Array of Vector2), width], ...] or [points, width, kinds it keeps off],
+## drawn as winding dirt paths. Override.
+func ground_paths() -> Array:
+	return []
+
+
+## Trampled patches of short grass: [[center (Vector2), radius], ...]. Override.
+func ground_clearings() -> Array:
+	return []
+
+
+## True on a path or within `margin` metres of one: scattered trees, rocks and grass stay off.
+func on_path(spot: Vector2, margin := 0.6) -> bool:
+	return ground_paint != null and ground_paint.on_path(spot, margin)
+
+
+## A ring of points round the lake's middle at `radius`, from `from_degrees` to `to_degrees`
+## (0 = the dock, +Z; going towards +X), for lakeside trails. `wobble` metres in and out.
+func ring_points(radius: float, from_degrees: float, to_degrees: float, step_degrees := 18.0, wobble := 0.4) -> Array:
+	var points: Array = []
+	var steps := maxi(ceili(absf(to_degrees - from_degrees) / step_degrees), 1)
+	for i: int in steps + 1:
+		var angle := deg_to_rad(lerpf(from_degrees, to_degrees, float(i) / steps))
+		var r := radius + wobble * sin(angle * 3.0 + 1.3)
+		points.append(Vector2(sin(angle), cos(angle)) * r)
+	return points
+
+
+## Builds ground_paint from ground_kind(), the clearings and the paths.
+func paint_ground() -> void:
+	ground_paint = GroundPaint.new(world_size)
+	ground_paint.fill(ground_kind)
+	for clearing: Array in ground_clearings():
+		ground_paint.add_clearing(clearing[0], clearing[1])
+	for path: Array in ground_paths():
+		ground_paint.add_path(path[0], path[1], path[2] if path.size() > 2 else [])
 
 
 # --- Pieces ---------------------------------------------------------------------------------
@@ -75,7 +126,8 @@ func add_ground() -> void:
 	ground.collision_layer = 1 | CAMERA_LAYER_BIT
 	var visual := MeshInstance3D.new()
 	visual.mesh = mesh
-	visual.material_override = LowPoly.vertex_color_material()
+	paint_ground()
+	visual.material_override = ground_paint.material()
 	ground.add_child(visual)
 	var collision := CollisionShape3D.new()
 	collision.shape = mesh.create_trimesh_shape()

@@ -50,6 +50,29 @@ func _ready() -> void:
 		[&"southwest_shore", 305.0]])
 
 
+## A lakeside trail all the way round; the path from the spawn down to the dock; past each
+## signpost and off towards the Forest Pond (west) and Mountain Lake (east).
+func ground_paths() -> Array:
+	var trail := ring_points(LAKE_RADIUS + 2.1, 0.0, 360.0, 15.0, 0.45)
+	return [
+		[trail, 1.3],
+		[[Vector2(1.6, 37.5), Vector2(2.6, 31.0), Vector2(1.4, 25.0), Vector2(0.6, 21.0), Vector2(0.0, LAKE_RADIUS + 3.4)], 1.7],
+		[[Vector2(0.4, 21.6), Vector2(-2.6, 21.0), Vector2(-7.5, 22.4), Vector2(-14.0, 25.6), Vector2(-22.0, 29.5),
+			Vector2(-30.0, 32.5), Vector2(-38.0, 34.0)], 1.2],
+		[[Vector2(0.9, 22.0), Vector2(3.4, 21.6), Vector2(8.5, 23.4), Vector2(15.0, 27.0), Vector2(23.0, 30.5),
+			Vector2(31.0, 33.0), Vector2(38.0, 34.0)], 1.2],
+	]
+
+
+func ground_clearings() -> Array:
+	var stall_angle := deg_to_rad(STALL_ANGLE_DEGREES)
+	return [
+		[Vector2(1.5, 21.0), 2.6],  # the spawn
+		[Vector2(sin(stall_angle), cos(stall_angle)) * (LAKE_RADIUS + 2.1), 2.2],
+		[Vector2(5.5, 17.7), 2.0],  # the logs
+	]
+
+
 ## Gentle hills with a wide bowl for the lake and a bump for the island.
 func height_at(x: float, z: float) -> float:
 	var height: float = 0.4 + _noise.get_noise_2d(x, z) * 0.7
@@ -98,7 +121,7 @@ func _add_trees() -> void:
 	var birches := 0
 	while pines < PINE_COUNT or birches < BIRCH_COUNT:
 		var spot := Vector2(_rng.randf_range(-half, half), _rng.randf_range(-half, half))
-		if spot.length() < LAKE_RADIUS + 4.0 or near_dock_path(spot, 9.0) or _near_stall(spot):
+		if spot.length() < LAKE_RADIUS + 4.0 or near_dock_path(spot, 9.0) or _near_stall(spot) or on_path(spot, 1.4):
 			continue
 		var ground_y: float = height_at(spot.x, spot.y)
 		var size: float = _rng.randf_range(0.8, 1.4)
@@ -145,7 +168,7 @@ func _add_rocks() -> void:
 		var distance: float = LAKE_RADIUS + _rng.randf_range(-0.6, 0.9) if placed % 2 == 0 \
 			else _rng.randf_range(LAKE_RADIUS + 4.0, world_size / 2.0 - 2.0)
 		var spot := Vector2(cos(angle), sin(angle)) * distance
-		if near_dock_path(spot, 9.0) or _near_stall(spot):
+		if near_dock_path(spot, 9.0) or _near_stall(spot) or on_path(spot, 0.6):
 			continue
 		var size: float = _rng.randf_range(0.5, 1.4)
 		var position := Vector3(spot.x, height_at(spot.x, spot.y), spot.y)
@@ -169,12 +192,12 @@ func _add_grass() -> void:
 	while placed < GRASS_COUNT:
 		var spot := Vector2(_rng.randf_range(-half, half), _rng.randf_range(-half, half))
 		var ground_y: float = height_at(spot.x, spot.y)
-		if ground_y < 0.15:
+		if ground_y < 0.15 or on_path(spot, 0.0) or ground_paint.kind_at(spot.x, spot.y) == GroundPaint.Kind.SAND:
 			continue
 		var size: float = _rng.randf_range(0.7, 1.4)
 		var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size)
 		grass.multimesh.set_instance_transform(placed, Transform3D(basis, Vector3(spot.x, ground_y + 0.2 * size, spot.y)))
-		grass.multimesh.set_instance_color(placed, Color("6aa04a").lerp(Color("b3c25a"), _rng.randf()))
+		grass.multimesh.set_instance_color(placed, Color("2c7656").lerp(Color("4f9c76"), _rng.randf()))
 		placed += 1
 
 

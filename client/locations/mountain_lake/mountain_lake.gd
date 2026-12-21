@@ -96,6 +96,44 @@ func stream_distance(spot: Vector2) -> float:
 	return best
 
 
+## The ground: lake and stream bed, a gravel (rock) shore, alpine grass with short-grass patches,
+## grey rock on steep or high ground, snow on top.
+func ground_kind(x: float, z: float) -> int:
+	var y := height_at(x, z)
+	if y < -0.25 or stream_distance(Vector2(x, z)) < STREAM_HALF_WIDTH:
+		return GroundPaint.Kind.BED
+	if y < 0.25:
+		return GroundPaint.Kind.ROCK
+	var variation: float = _noise.get_noise_2d(x * 3.0, z * 3.0) * 0.5 + 0.5
+	var slope := Vector2(height_at(x + 0.5, z) - height_at(x - 0.5, z), height_at(x, z + 0.5) - height_at(x, z - 0.5)).length()
+	if y > SNOW_LINE + variation * 1.5:
+		return GroundPaint.Kind.SNOW
+	if y > ROCK_LINE + variation or slope > 0.75:
+		return GroundPaint.Kind.ROCK
+	return ground_paint.grass_kind(x, z)
+
+
+## Paths: round the lake (the stream cuts it at the north), from the spawn down to the dock, up
+## to the bridge, and past the signposts off towards Quiet Lake (west) and the coast (east).
+func ground_paths() -> Array:
+	var bridge := _bridge_center()
+	return [
+		[ring_points(LAKE_RADIUS + 2.1, 0.0, 360.0, 15.0, 0.45), 1.3],
+		[[Vector2(1.6, 41.0), Vector2(2.6, 34.0), Vector2(1.4, 27.0), Vector2(0.6, 22.0), Vector2(0.0, LAKE_RADIUS + 3.4)], 1.7],
+		[[Vector2(-4.0, -(LAKE_RADIUS + 1.8)), bridge + Vector2(-2.6, 1.5), bridge + Vector2(-1.0, 0.3), bridge], 1.2],
+		[[bridge, bridge + Vector2(1.2, -0.6), bridge + Vector2(3.5, -2.5), bridge + Vector2(5.0, -6.0)], 1.1],
+		[[Vector2(0.4, 19.6), Vector2(-2.6, 19.0), Vector2(-8.0, 20.6), Vector2(-15.0, 24.0), Vector2(-24.0, 28.5),
+			Vector2(-33.0, 32.0), Vector2(-42.0, 34.0)], 1.2],
+		[[Vector2(0.9, 20.0), Vector2(3.4, 19.6), Vector2(9.0, 21.5), Vector2(16.0, 25.0), Vector2(25.0, 29.0),
+			Vector2(34.0, 32.0), Vector2(42.0, 34.0)], 1.2],
+	]
+
+
+func ground_clearings() -> Array:
+	var stall_angle := deg_to_rad(STALL_ANGLE_DEGREES)
+	return [[Vector2(1.5, 22.0), 2.6], [Vector2(sin(stall_angle), cos(stall_angle)) * (LAKE_RADIUS + 2.1), 2.2]]
+
+
 ## Lake bed, gravel shore, alpine grass, grey rock on steep or high ground, snow on top.
 func ground_color(a: Vector3, b: Vector3, c: Vector3) -> Color:
 	var y: float = (a.y + b.y + c.y) / 3.0
@@ -322,7 +360,7 @@ func _add_trees() -> void:
 		var spot := Vector2(_rng.randf_range(-half, half), _rng.randf_range(-half, half))
 		var ground_y: float = height_at(spot.x, spot.y)
 		if spot.length() < LAKE_RADIUS + 4.0 or ground_y < 0.3 or ground_y > ROCK_LINE + 0.5 \
-				or stream_distance(spot) < 4.0 or near_dock_path(spot, 9.0) or _near_landmark(spot):
+				or stream_distance(spot) < 4.0 or near_dock_path(spot, 9.0) or _near_landmark(spot) or on_path(spot, 1.4):
 			continue
 		var size: float = _rng.randf_range(0.8, 1.5)
 		trunks.multimesh.set_instance_transform(placed, Transform3D(Basis().scaled(Vector3.ONE * size),
@@ -362,7 +400,7 @@ func _add_rocks() -> void:
 			var half: float = world_size / 2.0 - 3.0
 			spot = Vector2(_rng.randf_range(-half, half), _rng.randf_range(-half, half))
 		if spot.length() < LAKE_RADIUS + 0.6 or stream_distance(spot) < STREAM_HALF_WIDTH + 1.2 \
-				or near_dock_path(spot, 9.0) or _near_landmark(spot):
+				or near_dock_path(spot, 9.0) or _near_landmark(spot) or on_path(spot, 0.6):
 			continue
 		var size: float = _rng.randf_range(0.6, 2.2) if placed % 3 != 0 else _rng.randf_range(0.5, 1.2)
 		var position := Vector3(spot.x, height_at(spot.x, spot.y), spot.y)
@@ -389,12 +427,13 @@ func _add_grass() -> void:
 		tries += 1
 		var spot := Vector2(_rng.randf_range(-half, half), _rng.randf_range(-half, half))
 		var ground_y: float = height_at(spot.x, spot.y)
-		if ground_y < 0.3 or ground_y > ROCK_LINE - 0.3 or stream_distance(spot) < STREAM_HALF_WIDTH + 0.4:
+		if ground_y < 0.3 or ground_y > ROCK_LINE - 0.3 or stream_distance(spot) < STREAM_HALF_WIDTH + 0.4 \
+				or on_path(spot, 0.0) or ground_paint.kind_at(spot.x, spot.y) == GroundPaint.Kind.ROCK:
 			continue
 		var size: float = _rng.randf_range(0.7, 1.3)
 		grass.multimesh.set_instance_transform(placed, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size),
 			Vector3(spot.x, ground_y + 0.17 * size, spot.y)))
-		grass.multimesh.set_instance_color(placed, Color("5d8a4a").lerp(Color("9db35a"), _rng.randf()))
+		grass.multimesh.set_instance_color(placed, Color("2c7656").lerp(Color("4f9c76"), _rng.randf()))
 		placed += 1
 	grass.multimesh.visible_instance_count = placed
 
