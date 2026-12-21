@@ -168,7 +168,7 @@ func add_water(deep := Color(0.05, 0.18, 0.24), shallow := Color(0.14, 0.40, 0.4
 
 ## A wooden dock from the +Z shore out over the water, with a ramp up from the sand.
 func add_dock() -> void:
-	var wood := LowPoly.solid_material(Color("8a6240"))
+	var wood := LowPoly.planks_material(Color("8a6240"))
 	var shore_z: float = lake_radius + 1.5
 	var dock := StaticBody3D.new()
 	dock.name = "Dock"

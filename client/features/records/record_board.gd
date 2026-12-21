@@ -14,7 +14,7 @@ var interaction: Interactable
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	var wood := LowPoly.solid_material(Color("8a5a3b"))
+	var wood := LowPoly.wood_material(Color("8a5a3b"))
 	var board_y := POST_HEIGHT - BOARD_SIZE.y / 2.0 - 0.15
 	for x: float in [-BOARD_SIZE.x / 2.0 + 0.05, BOARD_SIZE.x / 2.0 - 0.05]:
 		var post := MeshInstance3D.new()
@@ -26,7 +26,7 @@ func _ready() -> void:
 	var plank := BoxMesh.new()
 	plank.size = Vector3(BOARD_SIZE.x, BOARD_SIZE.y, 0.06)
 	back.mesh = plank
-	back.material_override = LowPoly.solid_material(Color("b08550"))
+	back.material_override = LowPoly.planks_material(Color("b08550"))
 	back.position = Vector3(0.0, board_y, -0.07)
 	add_child(back)
 	var roof := MeshInstance3D.new()

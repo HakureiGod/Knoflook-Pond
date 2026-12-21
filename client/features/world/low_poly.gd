@@ -58,7 +58,8 @@ static func cylinder(top_radius: float, bottom_radius: float, height: float, seg
 
 
 ## Many copies of one mesh in a single draw call; each copy gets its own transform and colour.
-static func multimesh(mesh: Mesh, count: int) -> MultiMeshInstance3D:
+## `detail`: a detail texture (PLANKS, WOOD, BARK, STONE) laid over the copies' colours.
+static func multimesh(mesh: Mesh, count: int, detail: Texture2D = null) -> MultiMeshInstance3D:
 	var data := MultiMesh.new()
 	data.transform_format = MultiMesh.TRANSFORM_3D
 	data.use_colors = true
@@ -67,6 +68,8 @@ static func multimesh(mesh: Mesh, count: int) -> MultiMeshInstance3D:
 	var instance := MultiMeshInstance3D.new()
 	instance.multimesh = data
 	instance.material_override = vertex_color_material()
+	if detail != null:
+		with_detail(instance.material_override, detail)
 	return instance
 
 
@@ -82,6 +85,45 @@ static func solid_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	return toon(material)
+
+
+## Detail textures (assets/art/detail/, made by tools/make_detail_textures.py): grey pixel
+## patterns that tint a material's own colour, 32 pixels to the metre.
+const PLANKS := preload("res://assets/art/detail/planks.png")
+const WOOD := preload("res://assets/art/detail/wood.png")
+const BARK := preload("res://assets/art/detail/bark.png")
+const STONE := preload("res://assets/art/detail/stone.png")
+
+
+## Boards with gaps: piers, docks, the footbridge, counters, huts, sign boards.
+static func planks_material(color: Color) -> StandardMaterial3D:
+	return with_detail(solid_material(color), PLANKS)
+
+
+## Wood grain: posts, frames, benches.
+static func wood_material(color: Color) -> StandardMaterial3D:
+	return with_detail(solid_material(color), WOOD)
+
+
+## Ridged bark: tree trunks and logs.
+static func bark_material(color: Color) -> StandardMaterial3D:
+	return with_detail(solid_material(color), BARK)
+
+
+## Rock with blotches and cracks.
+static func stone_material(color: Color) -> StandardMaterial3D:
+	return with_detail(solid_material(color), STONE)
+
+
+## Lays a detail texture over a material's colour, wrapped round the shape from all three sides
+## (no texture coordinates needed), crisp pixels, one texture per metre.
+static func with_detail(material: StandardMaterial3D, detail: Texture2D) -> StandardMaterial3D:
+	material.albedo_texture = detail
+	material.uv1_triplanar = true
+	material.uv1_triplanar_sharpness = 150.0  # pick one side, don't blend (keeps the pixels crisp)
+	material.uv1_scale = Vector3.ONE
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	return material
 
 
 ## How soft the edge between lit and shade is in toon lighting (0 = a hard line).

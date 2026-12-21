@@ -20,7 +20,7 @@ func _ready() -> void:
 	var destination := ContentDB.location(destination_id)
 	var place_name := destination.display_name if destination != null else String(destination_id)
 
-	var wood := LowPoly.solid_material(Color("8a5a3b"))
+	var wood := LowPoly.wood_material(Color("8a5a3b"))
 	var post := MeshInstance3D.new()
 	post.mesh = LowPoly.cylinder(0.07, 0.08, POST_HEIGHT, 5)
 	post.material_override = wood
@@ -31,7 +31,7 @@ func _ready() -> void:
 	var plank := BoxMesh.new()
 	plank.size = Vector3(1.4, 0.42, 0.07)
 	board.mesh = plank
-	board.material_override = LowPoly.solid_material(Color("c9a46b"))
+	board.material_override = LowPoly.planks_material(Color("c9a46b"))
 	board.position = Vector3(0.15, POST_HEIGHT - 0.35, -0.08)
 	add_child(board)
 	var tip := MeshInstance3D.new()
