@@ -41,12 +41,14 @@ const FOG_DENSITY := [
 ]
 
 ## How far the flat sky colour sits from the top colour towards the horizon colour.
-const FLAT_SKY_HORIZON_SHARE := 0.45
+const FLAT_SKY_HORIZON_SHARE := 0.25
 
-## Toon lighting: the shade tone is the ambient light alone, so it's raised (a soft darker tone, as
-## in Knoflook Idle, not black) and the sun lowered to match, so lit surfaces show their own colour.
-const AMBIENT_SCALE := 8.0
-const SUN_SCALE := 0.55
+## Toon lighting, tuned so a sunlit surface shows its own colour (the Knoflook Idle tiles come out
+## as drawn) and the shade is a cool tone of about 70%. The shade is the ambient light alone. In
+## the Compatibility renderer the sun adds on top in screen colours, not light values, so a little
+## sun goes a long way: hence the small sun share.
+const AMBIENT_SCALE := 3.6
+const SUN_SCALE := 0.12
 
 ## How each weather looks: [cloud cover 0-1 (grey sky, dimmer sun), haze 0-1 (thicker fog)].
 const WEATHER_LOOK := {
@@ -82,6 +84,7 @@ func _ready() -> void:
 	_environment.background_mode = Environment.BG_COLOR
 	_environment.sky = sky
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_environment.ambient_light_sky_contribution = 0.0  # the shade tone is the ambient colour alone
 	_environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	# Linear: flat colours come out as they are set (and the outline pass, which reads the finished
 	# picture, passes them through unchanged).

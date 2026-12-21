@@ -53,6 +53,8 @@ const DAY_NIGHT_CYCLE_SCENE: PackedScene = preload("res://features/environment/d
 
 var _noise := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
+## What ground lies where: grass, the dirt paths, the sandy shore (see _paint_ground()).
+var ground_paint: GroundPaint
 var _fire_light: OmniLight3D
 var _time := 0.0
 
@@ -125,12 +127,47 @@ func _add_ground() -> void:
 	ground.collision_layer = 1 | CAMERA_LAYER_BIT
 	var visual := MeshInstance3D.new()
 	visual.mesh = mesh
-	visual.material_override = LowPoly.vertex_color_material()
+	_paint_ground()
+	visual.material_override = ground_paint.material()
 	ground.add_child(visual)
 	var collision := CollisionShape3D.new()
 	collision.shape = mesh.create_trimesh_shape()
 	ground.add_child(collision)
 	add_child(ground)
+
+
+## The ground's kinds and paths: a lakeside trail round the pond past the stalls, stone piles and
+## campfire; the main path from the spawn down to the pier; side paths to the record board, the
+## bench, and past the signpost off towards Quiet Lake. Trampled short grass round the meeting spots.
+func _paint_ground() -> void:
+	ground_paint = GroundPaint.new(WORLD_SIZE, 7)
+	ground_paint.fill(func(x: float, z: float) -> int:
+		var y := height_at(x, z)
+		if y < -0.2:
+			return GroundPaint.Kind.BED
+		if y < 0.22:
+			return GroundPaint.Kind.SAND
+		return ground_paint.grass_kind(x, z))
+	ground_paint.add_clearing(CAMPFIRE_SPOT, 3.0)
+	ground_paint.add_clearing(Vector2(1.5, 15.0), 2.6)  # the spawn
+	for angle_degrees: float in [STALL_ANGLE_DEGREES, CLOTHES_STALL_ANGLE_DEGREES, TACKLE_STALL_ANGLE_DEGREES, GENERAL_STALL_ANGLE_DEGREES]:
+		var angle := deg_to_rad(angle_degrees)
+		ground_paint.add_clearing(Vector2(sin(angle), cos(angle)) * (STALL_DISTANCE - 0.8), 2.2)
+	# The lakeside trail: all the way round.
+	var ring: Array = []
+	for i: int in 21:
+		var angle := deg_to_rad(i * 18.0)
+		ring.append(Vector2(sin(angle), cos(angle)) * (POND_RADIUS + 2.1 + 0.35 * sin(angle * 3.0 + 1.3)))
+	ground_paint.add_path(ring, 1.3)
+	# From the spawn (and the edge of the woods behind it) down to the pier.
+	ground_paint.add_path([Vector2(1.2, 29.5), Vector2(2.4, 24.5), Vector2(1.4, 19.5), Vector2(0.9, 16.2),
+		Vector2(0.1, 13.6), Vector2(0.0, POND_RADIUS + 2.0)], 1.7)
+	# Past the signpost and away west to Quiet Lake.
+	ground_paint.add_path([Vector2(0.9, 16.4), Vector2(-1.4, 16.4), Vector2(-3.0, 16.3), Vector2(-6.5, 17.6),
+		Vector2(-11.0, 20.2), Vector2(-16.5, 22.6), Vector2(-23.0, 24.4), Vector2(-30.0, 25.5)], 1.2)
+	# Little side paths to the record board and the bench.
+	ground_paint.add_path([Vector2(0.3, 13.9), Vector2(-1.2, 13.0), Vector2(-2.2, 12.5)], 0.9)
+	ground_paint.add_path([Vector2(0.8, 15.0), Vector2(2.4, 14.6), Vector2(3.8, 14.3)], 0.9)
 
 
 func _add_water() -> void:
@@ -184,7 +221,7 @@ func _add_trees() -> void:
 		var ground_y: float = height_at(spot.x, spot.y)
 		var size: float = _rng.randf_range(0.8, 1.5)
 		var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size)
-		if _near_stall(spot, 3.0):
+		if _near_stall(spot, 3.0) or ground_paint.on_path(spot, 1.4):
 			# Leave this tree out but keep drawing the same random numbers, so every other tree
 			# stays where it always was.
 			trunks.multimesh.set_instance_transform(placed, Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
@@ -225,7 +262,7 @@ func _add_rocks() -> void:
 		var position := Vector3(spot.x, height_at(spot.x, spot.y), spot.y)
 		var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(size, size * 0.8, size))
 		var grey: float = _rng.randf_range(0.45, 0.62)
-		if _near_stall(spot, 3.0):  # left out, like trees near a stall
+		if _near_stall(spot, 3.0) or ground_paint.on_path(spot, 0.6):  # left out, like trees near a stall
 			rocks.multimesh.set_instance_transform(placed, Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
 			placed += 1
 			continue
@@ -247,12 +284,13 @@ func _add_grass() -> void:
 	while placed < GRASS_COUNT:
 		var spot := Vector2(_rng.randf_range(-half, half), _rng.randf_range(-half, half))
 		var ground_y: float = height_at(spot.x, spot.y)
-		if ground_y < 0.15:
-			continue
 		var size: float = _rng.randf_range(0.7, 1.4)
+		var kind := ground_paint.kind_at(spot.x, spot.y)
+		if ground_y < 0.15 or kind == GroundPaint.Kind.DIRT or kind == GroundPaint.Kind.SAND:
+			continue  # no tufts on the paths or the sand
 		var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size)
 		grass.multimesh.set_instance_transform(placed, Transform3D(basis, Vector3(spot.x, ground_y + 0.2 * size, spot.y)))
-		grass.multimesh.set_instance_color(placed, Color("5f9a45").lerp(Color("a8b84e"), _rng.randf()))
+		grass.multimesh.set_instance_color(placed, Color("2c7656").lerp(Color("4f9c76"), _rng.randf()))
 		placed += 1
 
 

@@ -16,7 +16,7 @@ uniform float edge_threshold = 0.06;
 // A bend: the depth changes by this share more on one side than the other.
 uniform float crease_threshold = 0.012;
 // Colour strength of the final picture (1 = as rendered); a little below 1 keeps the flat colours soft.
-uniform float saturation = 0.82;
+uniform float saturation = 1.0;
 // Beyond this distance (m) no bends are drawn (they would only flicker), edges still are.
 uniform float crease_distance = 30.0;
 
@@ -45,7 +45,7 @@ void vertex() {
 void fragment() {
 	vec2 px = 1.0 / VIEWPORT_SIZE;
 	vec2 uv = SCREEN_UV;
-	vec3 color = to_linear(texture(screen_tex, uv).rgb);
+	vec3 color = texture(screen_tex, uv).rgb;
 	float c = linear_depth(uv, INV_PROJECTION_MATRIX);
 	float l = linear_depth(uv - vec2(px.x, 0.0), INV_PROJECTION_MATRIX);
 	float r = linear_depth(uv + vec2(px.x, 0.0), INV_PROJECTION_MATRIX);

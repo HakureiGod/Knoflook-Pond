@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.50-alpha**, Milestone 7 (reasons to come back) in progress.
+Status: **0.0.51-alpha**, Milestone 7 (reasons to come back) in progress.
 
 ## What's in this repository
 
@@ -133,3 +133,7 @@ One-time setup:
 3. The window shows the address. It also saves it in `client/data/online.json`, so the next exports offer **Use the shared server** under Play online. Export the web version again and push it, so the website uses it too.
 
 Friends can type the address with or without `wss://`. The server is reachable only while the window is open; closing it switches Funnel off again. Anyone with the address can join, the same as a public game server: the server decides every outcome, and progress is tied to each player's own guest key.
+
+## Art
+
+The ground uses the tileset from Knoflook Idle (`client/assets/art/knoflook_idle/`). `tools/make_ground_tiles.py` packs it into `client/assets/art/ground/ground_tiles.png` (with sand, rock, snow and lake-bed versions of the dirt patch); run it again after changing a tile. Each place paints its ground (grass, short grass, dirt paths, sand, rock, snow) with `GroundPaint`, and `assets/shaders/ground.gdshader` draws the tiles with their edge and corner pieces like Knoflook Idle does. Lighting is flat toon shading tuned so a sunlit tile shows exactly its own colours, with 1-pixel outlines drawn over the low-resolution picture.

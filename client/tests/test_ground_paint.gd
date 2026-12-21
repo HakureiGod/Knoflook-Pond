@@ -1,0 +1,54 @@
+extends TestCase
+## Tests for GroundPaint: the ground map, paths, clearings and the tile atlas.
+
+
+func _paint() -> GroundPaint:
+	var paint := GroundPaint.new(20.0)
+	paint.fill(func(_x: float, z: float) -> int: return GroundPaint.Kind.BED if z < -6.0 else GroundPaint.Kind.GRASS)
+	return paint
+
+
+func test_fill_and_lookup() -> void:
+	var paint := _paint()
+	check_equal(paint.cells, 40, "0.5 m squares")
+	check_equal(paint.kind_at(0.0, 0.0), GroundPaint.Kind.GRASS, "grass in the middle")
+	check_equal(paint.kind_at(0.0, -8.0), GroundPaint.Kind.BED, "lake bed at the north")
+	check_equal(paint.kind_at(50.0, 0.0), GroundPaint.Kind.GRASS, "outside the map counts as grass")
+
+
+func test_paths_stay_out_of_the_water() -> void:
+	var paint := _paint()
+	paint.add_path([Vector2(0.0, 8.0), Vector2(0.0, -9.0)], 1.4)
+	check(paint.on_path(Vector2(0.0, 2.0)), "the path runs through the grass")
+	check_equal(paint.kind_at(0.0, -8.0), GroundPaint.Kind.BED, "but not into the water")
+	check(not paint.on_path(Vector2(4.0, 2.0)), "well beside it is grass")
+	check(paint.on_path(Vector2(1.4, 2.0), 1.0), "near it counts with a margin")
+
+
+func test_paths_can_keep_off_sand() -> void:
+	var paint := GroundPaint.new(10.0)
+	paint.fill(func(_x: float, _z: float) -> int: return GroundPaint.Kind.SAND)
+	paint.add_path([Vector2(0.0, 4.0), Vector2(0.0, -4.0)], 1.4, [GroundPaint.Kind.SAND])
+	check(not paint.on_path(Vector2.ZERO), "a path runs out on the beach")
+
+
+func test_clearings_are_short_grass_on_grass_only() -> void:
+	var paint := _paint()
+	paint.add_clearing(Vector2(0.0, -6.0), 2.0)
+	check_equal(paint.kind_at(0.0, -5.0), GroundPaint.Kind.SHORT, "trampled grass")
+	check_equal(paint.kind_at(0.0, -7.0), GroundPaint.Kind.BED, "the lake bed stays")
+
+
+func test_smooth_curve_passes_its_points() -> void:
+	var curve := GroundPaint.smooth([Vector2(0, 0), Vector2(3, 1), Vector2(6, 0)])
+	check(curve.size() > 20, "a point every 0.2 m or so")
+	check(curve[0].is_equal_approx(Vector2(0, 0)), "starts at the first point")
+	check(curve[curve.size() - 1].is_equal_approx(Vector2(6, 0)), "ends at the last point")
+
+
+func test_atlas_has_every_block() -> void:
+	var image := GroundPaint.ATLAS.get_image()
+	check_equal(image.get_width(), 68 * 8, "8 blocks")
+	check_equal(image.get_height(), 68, "one row")
+	check_equal(image.get_pixel(0, 0).to_html(false), "328464", "Knoflook Idle's thick grass")
+	check_equal(image.get_pixel(68 * 2 + 20, 20).to_html(false), "bb7547", "the dirt patch's middle")
