@@ -21,6 +21,9 @@ var gear := GearState.new()
 var best_skips := 0
 ## Every kind of fish caught so far (count, heaviest, first catch).
 var journal := FishJournal.new()
+## Daily requests filled: the day they were for (RequestRules day number) and which stall keepers.
+var requests_day := 0
+var requests_done: Array[String] = []
 
 
 func to_dict() -> Dictionary:
@@ -29,6 +32,7 @@ func to_dict() -> Dictionary:
 		"owned_cosmetics": Array(owned_cosmetics).map(func(id: StringName) -> String: return String(id)),
 		"gear": gear.to_dict(), "best_skips": best_skips,
 		"journal": journal.to_dict(),
+		"requests": {"day": requests_day, "done": requests_done.duplicate()},
 		"owned_props": Array(owned_props).map(func(id: StringName) -> String: return String(id))}
 
 
@@ -55,6 +59,14 @@ static func from_dict(data: Dictionary) -> PlayerState:
 		state.journal = FishJournal.from_dict(data.get("journal"))
 	else:  # a save from before the journal: start it from the fish in the bag
 		state.journal.fill_from(state.inventory)
+	var requests: Variant = data.get("requests")
+	if requests is Dictionary:
+		state.requests_day = maxi(int(requests.get("day", 0)), 0)
+		var done: Variant = requests.get("done", [])
+		if done is Array:
+			for keeper: Variant in done:
+				if not str(keeper) in state.requests_done:
+					state.requests_done.append(str(keeper))
 	var owned: Variant = data.get("owned_cosmetics", [])
 	if owned is Array:
 		for id: Variant in owned:

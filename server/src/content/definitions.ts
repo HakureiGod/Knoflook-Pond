@@ -285,6 +285,45 @@ export function parseProps(data: Json, errors: string[]): Map<string, PropItem> 
   return props;
 }
 
+/** Who asks for fish each day, and what they may ask for (data/requests.json). */
+export interface RequestKeeper {
+  /** Also the kind of stall area where the fish are handed over. */
+  id: string;
+  name: string;
+  locations: string[];
+  rarities: number[];
+  countMin: number;
+  countMax: number;
+}
+
+export interface RequestSettings {
+  coinsFactor: number;
+  keepers: RequestKeeper[];
+}
+
+export function parseRequests(data: Json, errors: string[]): RequestSettings {
+  const coinsFactor = num(data.coins_factor, 0);
+  if (coinsFactor <= 0) errors.push("requests.json: coins_factor must be above 0.");
+  const keepers: RequestKeeper[] = [];
+  for (const entry of Array.isArray(data.keepers) ? data.keepers : []) {
+    const e = obj(entry);
+    const id = String(e.id ?? "");
+    if (!id || keepers.some((k) => k.id === id)) {
+      errors.push(`requests.json: a keeper has no id or a duplicate id ('${id}').`);
+      continue;
+    }
+    const rarities = (Array.isArray(e.rarities) ? e.rarities : []).map((r) => RARITIES.indexOf(String(r) as (typeof RARITIES)[number]));
+    if (rarities.includes(-1)) errors.push(`requests.json: keeper '${id}' has an unknown rarity.`);
+    const countMin = int(e.count_min, 0), countMax = int(e.count_max, 0);
+    if (countMin < 1 || countMax < countMin) errors.push(`requests.json: keeper '${id}' has an invalid count.`);
+    keepers.push({
+      id, name: String(e.name ?? id), locations: (Array.isArray(e.locations) ? e.locations : []).map(String),
+      rarities: rarities.filter((r) => r >= 0), countMin, countMax,
+    });
+  }
+  return { coinsFactor, keepers };
+}
+
 /** A clean copy of `value` if it is a valid appearance, otherwise null. Worn items that aren't
  *  real items for their slot become "" (whether the player owns them is checked separately). */
 export function checkAppearance(options: CharacterOptions, value: unknown, cosmetics?: CosmeticOptions): Appearance | null {

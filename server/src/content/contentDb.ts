@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type CharacterOptions, type CosmeticOptions, type FishDef, type GearOptions, type WeatherSettings, type FishingSettings, type LocationDef,
-  isBuilt, parseProps, type PropItem, parseCharacterOptions, parseCosmeticOptions, parseGearOptions, parseWeatherSettings, parseFish, parseFishingSettings, parseLocation,
+  isBuilt, parseProps, type PropItem, parseRequests, type RequestSettings, parseCharacterOptions, parseCosmeticOptions, parseGearOptions, parseWeatherSettings, parseFish, parseFishingSettings, parseLocation,
 } from "./definitions.js";
 import { type Layout, loadLayout } from "./layouts.js";
 
@@ -25,6 +25,7 @@ export class ContentDb {
   gear!: GearOptions;
   props!: Map<string, PropItem>;
   weather!: WeatherSettings;
+  requests!: RequestSettings;
 
   constructor(readonly dataDir: string = process.env.KP_DATA_DIR ?? DEFAULT_DATA_DIR) {
     this.load();
@@ -49,6 +50,7 @@ export class ContentDb {
     this.gear = parseGearOptions(this.readJson("gear.json"), this.errors);
     this.props = parseProps(this.readJson("props.json"), this.errors);
     this.weather = parseWeatherSettings(this.readJson("weather.json"), this.errors);
+    this.requests = parseRequests(this.readJson("requests.json"), this.errors);
     for (const location of this.locations.values()) {
       if (!isBuilt(location)) continue;
       try {

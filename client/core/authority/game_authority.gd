@@ -62,6 +62,11 @@ signal prop_refused(reason: String)
 signal note_played(id: String, instrument: StringName, index: int)
 ## The record board arrived (RecordRules.board): the answer to request_records().
 signal records_received(board: Dictionary)
+## The daily requests changed: a new day began, or one was filled.
+signal requests_changed()
+## A stall keeper got their fish (the bag, coins and XP have changed already).
+signal request_filled(keeper: String, coins: int, xp: int)
+signal deliver_refused(reason: String)
 
 ## Props out in this place: [{key, prop, owner, x, z, yaw}]. `owner` is a session id online and ""
 ## offline; is_mine() tells whose. They go back in the owner's bag when the owner leaves.
@@ -181,6 +186,53 @@ func request_place_prop(_prop_id: StringName, _x: float, _z: float, _yaw: float,
 ## Offline there's nobody to tell.
 func request_note(_index: int) -> void:
 	pass
+
+
+## The day the daily requests are for (RequestRules day number); 0 until known.
+var request_day := 0
+var _requests: Array[Dictionary] = []
+
+
+## Moves on to `day`'s requests (nothing happens if it's the same day).
+func set_request_day(day: int) -> void:
+	if day == request_day:
+		return
+	request_day = day
+	_requests = RequestRules.requests_for(day, ContentDB.request_settings(), ContentDB.all_fish(), ContentDB.fishing_settings())
+	requests_changed.emit()
+
+
+## Today's requests: [{keeper, fish, count, coins, xp}].
+func todays_requests() -> Array[Dictionary]:
+	return _requests
+
+
+## What this stall keeper asks for today, or an empty Dictionary.
+func request_of(keeper: String) -> Dictionary:
+	for request: Dictionary in _requests:
+		if request.keeper == keeper:
+			return request
+	return {}
+
+
+func is_request_done(keeper: String) -> bool:
+	return player.requests_day == request_day and keeper in player.requests_done
+
+
+## True if the player has everything this keeper asks for today, and hasn't handed it over yet.
+func is_request_ready(keeper: String) -> bool:
+	var request := request_of(keeper)
+	return not request.is_empty() and not is_request_done(keeper) \
+		and fish_in_bag(StringName(str(request.fish))) >= int(request.count)
+
+
+func fish_in_bag(fish_id: StringName) -> int:
+	return player.inventory.all_fish().filter(func(f: CaughtFish) -> bool: return f.fish_id == fish_id).size()
+
+
+## Hands a stall keeper today's fish. Answered with request_filled or deliver_refused.
+func request_deliver(_keeper: String) -> void:
+	_not_implemented("request_deliver")
 
 
 ## Asks for the record board; answered with records_received.

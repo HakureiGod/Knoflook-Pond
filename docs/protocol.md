@@ -4,7 +4,7 @@ Every message between the game and the server, one row each. Names live in
 `client/core/net/protocol.gd` and `server/src/protocol.ts`; the room state layout in
 `client/core/net/location_schema.gd` and `server/src/schema/LocationState.ts`.
 
-Protocol version: **11** (2: fishing; 3: saved progress, selling, takeover; 4: travel; 5: chat; 6: characters; 7: clothes; 8: gear; 9: weather; 10: sitting and emotes; 11: stone skipping; 12: props; 13: instruments). Bump it on both sides when a message or the state changes in a way an
+Protocol version: **15** (2: fishing; 3: saved progress, selling, takeover; 4: travel; 5: chat; 6: characters; 7: clothes; 8: gear; 9: weather; 10: sitting and emotes; 11: stone skipping; 12: props; 13: instruments; 14: record board; 15: daily requests). Bump it on both sides when a message or the state changes in a way an
 older game can't handle; the server then refuses older games with "please update".
 
 ## Joining
@@ -36,6 +36,7 @@ share a room (up to 50 players).
 | `players.*.pose` | string | Sitting or an emote (version 10): `wave`, `cheer`, `dance`, `nap`, `sit_log`, `sit_bench`, `sit_edge`, or "" when standing |
 | `timeOfDay` | number | Hours since midnight, from the server's world clock (updated every second) |
 | `weather` | string | `clear`, `cloudy`, `rain` or `fog` (version 9), from `WeatherRules` with the server's seed and world time, updated every second. In rain, fish with the `rain` condition can bite. |
+| `requestDay` | number | Which day it is for the daily requests (version 15): whole days since 1 January 1970 on the server's calendar, so it changes at the server's midnight. |
 
 ## Messages
 
@@ -137,6 +138,18 @@ Guitar and ocarina are props with `"instrument": true` (bought like props, never
 | `records` | server → game | `{fish, kinds, skips, caught, players, me}` | The board as this player sees it, built by RecordRules (`core/rules/record_rules.gd` = `rules/recordRules.ts`) from every saved player: `fish` is `[{fish, kg, name, mine}]` (the heaviest of each kind and who caught it), `kinds`/`skips`/`caught` are the top 10 `[{name, value, mine}]`, `players` how many players the board knows, `me` the player's own `{kinds, skips, caught: {rank, value}, fish_records}` (rank 0 = not on the list yet). Only names are sent, never guest keys. |
 
 The server reads everyone's records from the saves when it starts and updates a player's whenever their progress is saved.
+
+## Daily requests (version 15)
+
+Each stall keeper asks for one kind of fish a day. Nobody sends the requests: game and server both work them out from `requestDay` and `data/requests.json` (RequestRules, `core/rules/request_rules.gd` = `rules/requestRules.ts`).
+
+| Message | Direction | Data | Meaning |
+|---|---|---|---|
+| `deliver` | game → server | `{keeper, day}` | Hands today's fish to this keeper (`stall`, `general_stall`, `tackle_stall` or `clothes_stall`). `day` is the day the game showed. |
+| `delivered` | server → game | `{keeper, coins, xp, new_level}` | Done, after a `progress` with the new bag, coins and XP. `new_level` is 0 unless the player levelled up. |
+| `deliver_refused` | server → game | `{reason}` | Not at that stall, not enough fish, already done today, or the day has changed. |
+
+The server takes the lightest fish of that kind. `progress` also carries `requests`: `{day, done: [keeper]}`.
 
 ## Fish journal
 

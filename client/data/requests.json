@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "_note": "Daily requests: every real-world day each stall keeper asks for one kind of fish. id = the stall's area kind. The kind and number are picked from the date (RequestRules), the same for everyone. coins = count x base price x coins_factor.",
+  "coins_factor": 2.5,
+  "keepers": [
+    { "id": "stall", "name": "Fish Stall", "locations": ["forest_pond"], "rarities": ["common"], "count_min": 3, "count_max": 4,
+      "lines": ["The regulars keep asking for these.", "My ice box looks awfully empty.", "Soup day! I need a few more."] },
+    { "id": "general_stall", "name": "General Store", "locations": ["forest_pond"], "rarities": ["uncommon"], "count_min": 1, "count_max": 2,
+      "lines": ["A customer has a bet going. Don't ask.", "I'd love one for the shop window.", "Grandma's recipe calls for this one."] },
+    { "id": "tackle_stall", "name": "Tackle Stall", "locations": ["quiet_lake"], "rarities": ["common", "uncommon"], "count_min": 2, "count_max": 3,
+      "lines": ["I'm testing a new lure and need to compare.", "Quiet Lake is biting today, I can feel it.", "Show me what that rod of yours can do."] },
+    { "id": "clothes_stall", "name": "Clothes Stall", "locations": ["mountain_lake", "coast_pier"], "rarities": ["common", "uncommon"], "count_min": 2, "count_max": 3,
+      "lines": ["Those colours! I must have them for my next scarf.", "I need a model for a fishy hat.", "Bring me something from far away."] }
+  ]
+}

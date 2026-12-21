@@ -22,6 +22,8 @@ import { refusalReason } from "../rules/travelRules.js";
 import { buyRefusal, wearsOnlyOwned } from "../rules/cosmeticRules.js";
 import { bagCapacity, buyRefusal as gearBuyRefusal, canUse } from "../rules/gearRules.js";
 import { ChatLimiter } from "../systems/chat.js";
+import { dayNumber, handOver, requestFor } from "../rules/requestRules.js";
+import { levelFor } from "../rules/progressionRules.js";
 import { MAX_ANGLE, skipCount } from "../rules/skipRules.js";
 import { placeRefusal, propBuyRefusal } from "../rules/propRules.js";
 
@@ -208,6 +210,9 @@ export class LocationRoom extends Room {
     [Msg.records]: (client: Client) => {
       this.handleRecords(client);
     },
+    [Msg.deliver]: (client: Client, data: { keeper?: unknown; day?: unknown }) => {
+      this.handleDeliver(client, data);
+    },
   };
 
   onCreate(options: JoinOptions) {
@@ -217,9 +222,11 @@ export class LocationRoom extends Room {
     this.layout = layout;
     this.state.timeOfDay = timeOfDay();
     this.state.weather = weatherNow();
+    this.state.requestDay = dayNumber(new Date());
     this.clock.setInterval(() => {
       this.state.timeOfDay = timeOfDay();
       this.state.weather = weatherNow();
+      this.state.requestDay = dayNumber(new Date()); // new requests at midnight
     }, 1000);
     this.clock.setInterval(() => {
       for (const client of this.clients) client.send(Msg.probe, { t: Date.now() });
@@ -484,6 +491,34 @@ export class LocationRoom extends Room {
     this.saveProgress(client.sessionId);
     client.send(Msg.progress, seat.progress.toMessage());
     client.send(Msg.sold, { count: sold.length, coins });
+  }
+
+  /** `deliver` message: hands a stall keeper the fish they asked for today (RequestRules), standing
+   *  at their stall. Once per keeper per day; `day` is the day the game showed, so a request that
+   *  changed at midnight isn't filled by surprise. */
+  handleDeliver(client: Client, data: { keeper?: unknown; day?: unknown }, now = new Date()): void {
+    const seat = this.seats.get(client.sessionId);
+    const keeper = content.requests.keepers.find((k) => k.id === data?.keeper);
+    if (!seat || !keeper) return;
+    const refuse = (reason: string) => client.send(Msg.deliverRefused, { reason });
+    const day = dayNumber(now);
+    const request = requestFor(keeper, day, content.allFish(), content.settings, content.requests.coinsFactor);
+    if (!request) return;
+    if (data?.day !== day) return refuse("There's a new request today.");
+    if (!areaAt(this.layout, keeper.id as Parameters<typeof areaAt>[1], seat.lastX, seat.lastZ)) return refuse("Walk up to the stall to hand over fish.");
+    const progress = seat.progress;
+    if (progress.requestsDone(day).includes(keeper.id)) return refuse("You already helped here today.");
+    const uids = handOver(progress.bag, request.fish, request.count);
+    if (uids.length === 0) return refuse("You don't have enough of them yet.");
+    progress.removeFish(uids);
+    const levelBefore = levelFor(progress.xp, content.settings);
+    progress.money += request.coins;
+    progress.xp += request.xp;
+    progress.markRequestDone(day, keeper.id);
+    const levelAfter = levelFor(progress.xp, content.settings);
+    this.saveProgress(client.sessionId);
+    client.send(Msg.progress, progress.toMessage());
+    client.send(Msg.delivered, { keeper: keeper.id, coins: request.coins, xp: request.xp, new_level: levelAfter > levelBefore ? levelAfter : 0 });
   }
 
   buyGear(client: Client, seat: Seat & { progress: PlayerProgress }, id: string): void {

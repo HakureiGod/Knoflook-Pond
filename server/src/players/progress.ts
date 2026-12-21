@@ -33,6 +33,7 @@ export interface SavedProgress {
   bestSkips?: number;
   journal?: unknown;
   ownedProps?: unknown;
+  requests?: unknown;
 }
 
 export class PlayerProgress {
@@ -53,7 +54,19 @@ export class PlayerProgress {
   /** Props bought at the General Store. */
   ownedProps: string[] = [];
 
+  /** Daily requests done: the day they were for, and which keepers got their fish. */
+  requests: { day: number; done: string[] } = { day: 0, done: [] };
+
   constructor(public capacity: number) {}
+
+  /** The keepers whose request was filled on `day` (none yet on a new day). */
+  requestsDone(day: number): string[] {
+    return this.requests.day === day ? this.requests.done : [];
+  }
+
+  markRequestDone(day: number, keeper: string): void {
+    this.requests = { day, done: [...this.requestsDone(day), keeper] };
+  }
 
   isFull(): boolean {
     return this.bag.length >= this.capacity;
@@ -113,6 +126,7 @@ export class PlayerProgress {
       bestSkips: this.bestSkips,
       journal: copyJournal(this.journal),
       ownedProps: [...this.ownedProps],
+      requests: { day: this.requests.day, done: [...this.requests.done] },
     };
   }
 
@@ -137,6 +151,11 @@ export class PlayerProgress {
     progress.bestSkips = count(saved.bestSkips);
     if (Array.isArray(saved.ownedProps)) {
       progress.ownedProps = [...new Set(saved.ownedProps.filter((p): p is string => typeof p === "string"))];
+    }
+    const requests = saved.requests as { day?: unknown; done?: unknown } | null | undefined;
+    if (requests && typeof requests === "object") {
+      const done = Array.isArray(requests.done) ? requests.done.filter((k): k is string => typeof k === "string") : [];
+      progress.requests = { day: count(requests.day), done: [...new Set(done)] };
     }
     if (saved.journal && typeof saved.journal === "object") {
       for (const [id, e] of Object.entries(saved.journal as Record<string, Partial<JournalEntry>>)) {
@@ -164,6 +183,7 @@ export class PlayerProgress {
       best_skips: this.bestSkips,
       journal: copyJournal(this.journal),
       owned_props: [...this.ownedProps],
+      requests: { day: this.requests.day, done: [...this.requests.done] },
       inventory: {
         capacity: this.capacity,
         next_uid: this.nextUid,

@@ -36,4 +36,6 @@ export class LocationState extends Schema {
   @type("number") timeOfDay = 9;
   /** clear, cloudy, rain or fog, from the server's weather (WeatherRules). */
   @type("string") weather = "clear";
+  /** Which day it is for the daily requests (RequestRules day number, the server's calendar). */
+  @type("number") requestDay = 0;
 }

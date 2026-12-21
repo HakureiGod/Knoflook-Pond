@@ -160,6 +160,7 @@ func _build() -> void:
 	panel.add_child(column)
 	_title = _label("Clothes Stall", 28, COLOR_TEXT)
 	column.add_child(_title)
+	column.add_child(RequestCard.make("clothes_stall"))
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)

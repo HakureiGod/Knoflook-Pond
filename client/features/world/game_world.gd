@@ -67,6 +67,8 @@ var _chat_button: Button
 var interaction: InteractionController
 var presence: OnlinePresence
 var _status_timer := 0.0
+## The day whose requests the player has been told about (0: not known yet).
+var _shown_request_day := 0
 var _location_name := ""
 var _fishing_prompt := ""
 ## Which way the stone goes once the skipping minigame finishes.
@@ -90,6 +92,11 @@ func _ready() -> void:
 		Sound.play(&"coins", 1.0, 0.0)
 		EventBus.toast_requested.emit("Sold %d fish for %d coins" % [count, coins]))
 	authority.item_bought.connect(func(_id: StringName) -> void: Sound.play(&"buy", 1.0, 0.0))
+	authority.request_filled.connect(_on_request_filled)
+	authority.deliver_refused.connect(func(reason: String) -> void: EventBus.toast_requested.emit(reason))
+	authority.catch_resolved.connect(_on_catch_for_request)
+	_shown_request_day = authority.request_day
+	authority.requests_changed.connect(_on_requests_changed)
 	_show_coins(authority.player.money)
 	_style_xp_bar()
 	authority.xp_changed.connect(_show_level)
@@ -387,6 +394,9 @@ func load_location(id: StringName) -> void:
 			var stall := node as MarketStall
 			var screens: Array[Callable] = [sell_screen.open, clothes_shop.open, tackle_shop.open, prop_shop.open]
 			stall.interaction.interacted.connect(screens[stall.goods])
+			var marker := RequestMarker.new()
+			marker.keeper_id = stall.area_kind()
+			stall.add_child(marker)
 	for node: Node in get_tree().get_nodes_in_group(Seat.GROUP):
 		if _location.is_ancestor_of(node):
 			var seat := node as Seat
@@ -551,6 +561,38 @@ func _on_stone_skipped(_id: String, player_name: String, skips: int, from: Vecto
 		_show_message(text)
 	elif new_best and skips > 0:
 		EventBus.toast_requested.emit("%s skipped a stone %d times, a new best!" % [player_name, skips])
+
+
+func _on_request_filled(keeper: String, coins: int, xp: int) -> void:
+	Sound.play(&"coins", 1.0, 0.0)
+	EventBus.toast_requested.emit("The %s thanks you! +%d coins, +%d XP" % [
+		ContentDB.request_settings().keeper(keeper).get("name", "stall"), coins, xp])
+
+
+## Midnight: say so (not when the first day comes in, just after starting or joining).
+func _on_requests_changed() -> void:
+	var day := GameSession.authority.request_day
+	if _shown_request_day != 0 and day != _shown_request_day:
+		EventBus.toast_requested.emit("A new day! The stalls have new requests.")
+	_shown_request_day = day
+
+
+## A fish someone asked for today: say how far along the player is.
+func _on_catch_for_request(result: CatchResult) -> void:
+	if not result.landed or result.caught_fish == null:
+		return
+	var authority := GameSession.authority
+	for request: Dictionary in authority.todays_requests():
+		if str(request.fish) != String(result.fish_id) or authority.is_request_done(str(request.keeper)):
+			continue
+		var have := authority.fish_in_bag(result.fish_id)
+		var count := int(request.count)
+		if have > count:
+			continue
+		var stall := str(ContentDB.request_settings().keeper(str(request.keeper)).get("name", "stall"))
+		var fish_name := ContentDB.fish(result.fish_id).display_name
+		EventBus.toast_requested.emit("%d of %d %s for the %s" % [have, count, fish_name, stall] if have < count
+			else "That's all the %s for the %s!" % [fish_name, stall])
 
 
 func _toggle_fullscreen() -> void:
