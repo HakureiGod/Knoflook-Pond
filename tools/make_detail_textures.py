@@ -7,6 +7,7 @@ Knoflook Idle style. 32x32 pixels = 1 metre on an object.
 - wood.png: wood grain for posts, frames and signs
 - bark.png: ridged bark for tree trunks and logs
 - stone.png: rock with blotches and cracks
+- leaves.png: clumps of leaves with darker undersides (like Knoflook Idle's oak crown)
 
 Run: python tools/make_detail_textures.py (the patterns are fixed: the same every time).
 """
@@ -97,11 +98,25 @@ def stone() -> list:
     return px
 
 
+def leaves() -> list:
+    rng = random.Random(21)
+    px = [[MAIN] * SIZE for _ in range(SIZE)]
+    # Rows of rounded clumps; each clump's lower edge is a darker crescent (its shadow).
+    for row, y0 in enumerate(range(2, SIZE, 8)):
+        for x0 in range(-4 + (row % 2) * 5, SIZE, 10):
+            cx, cy = x0 + rng.randrange(0, 3), y0 + rng.randrange(0, 2)
+            for dx in range(-4, 5):
+                for dy in (2, 3):
+                    if dx * dx + dy * dy * 2 <= 20:
+                        px[(cy + dy) % SIZE][(cx + dx) % SIZE] = DARK if dy == 2 else DARKER
+    return px
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, make in [("planks", planks), ("wood", wood), ("bark", bark), ("stone", stone)]:
+    for name, make in [("planks", planks), ("wood", wood), ("bark", bark), ("stone", stone), ("leaves", leaves)]:
         save(name, make())
-    print(f"Wrote planks, wood, bark and stone to {OUT.relative_to(ROOT)}")
+    print(f"Wrote planks, wood, bark, stone and leaves to {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

@@ -94,22 +94,22 @@ func _add_island_pine() -> void:
 	tree.name = "IslandPine"
 	tree.position = Vector3(ISLAND_CENTER.x, y, ISLAND_CENTER.y)
 	add_child(tree)
-	add_visual(tree, LowPoly.flat_shaded(LowPoly.cylinder(0.14, 0.22, 1.6, 5)), LowPoly.bark_material(Color("5e3d29")), Vector3(0, 0.8, 0))
-	add_visual(tree, LowPoly.flat_shaded(LowPoly.cone(1.5, 3.6, 6)), LowPoly.solid_material(Color("2f6b45")), Vector3(0, 3.2, 0))
+	add_visual(tree, LowPoly.flat_shaded(LowPoly.cylinder(0.14, 0.22, 1.6, 5)), LowPoly.bark_material(Color("71413b")), Vector3(0, 0.8, 0))
+	add_visual(tree, LowPoly.flat_shaded(LowPoly.cone(1.5, 3.6, 6)), LowPoly.leaves_material(Color("2d7a5d")), Vector3(0, 3.2, 0))
 	add_shape(tree, cylinder_shape(0.25, 3.0), Vector3(0, 1.5, 0))
 
 
 ## Pines (cones) and birches (white trunks with round, light crowns) around the lake.
 func _add_trees() -> void:
 	var pine_trunks := LowPoly.multimesh(LowPoly.cylinder(0.12, 0.18, 1.2, 5), PINE_COUNT, LowPoly.BARK)
-	var pine_crowns := LowPoly.multimesh(LowPoly.cone(1.1, 2.6, 6), PINE_COUNT)
+	var pine_crowns := LowPoly.multimesh(LowPoly.cone(1.1, 2.6, 6), PINE_COUNT, LowPoly.LEAVES)
 	var birch_crown_mesh := SphereMesh.new()
 	birch_crown_mesh.radius = 1.0
 	birch_crown_mesh.height = 1.7
 	birch_crown_mesh.radial_segments = 6
 	birch_crown_mesh.rings = 3
 	var birch_trunks := LowPoly.multimesh(LowPoly.cylinder(0.08, 0.12, 2.4, 5), BIRCH_COUNT, LowPoly.BARK)
-	var birch_crowns := LowPoly.multimesh(birch_crown_mesh, BIRCH_COUNT)
+	var birch_crowns := LowPoly.multimesh(birch_crown_mesh, BIRCH_COUNT, LowPoly.LEAVES)
 	for node: MultiMeshInstance3D in [pine_trunks, pine_crowns, birch_trunks, birch_crowns]:
 		add_child(node)
 	var bodies := StaticBody3D.new()
@@ -134,16 +134,16 @@ func _add_trees() -> void:
 			crown_height = ground_y + 2.9 * size
 			var crown := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(spot.x, crown_height, spot.y))
 			birch_crowns.multimesh.set_instance_transform(birches, crown)
-			birch_crowns.multimesh.set_instance_color(birches, Color("8fbf5a").lerp(Color("b5cf6a"), _rng.randf()))
+			birch_crowns.multimesh.set_instance_color(birches, Color("4f9c76").lerp(Color("5daf8d"), _rng.randf()))
 			birches += 1
 		elif pines < PINE_COUNT:
 			var trunk := Transform3D(Basis().scaled(Vector3.ONE * size), Vector3(spot.x, ground_y + 0.6 * size, spot.y))
 			pine_trunks.multimesh.set_instance_transform(pines, trunk)
-			pine_trunks.multimesh.set_instance_color(pines, Color("5e3d29"))
+			pine_trunks.multimesh.set_instance_color(pines, Color("7e4a47"))
 			crown_height = ground_y + 2.4 * size
 			var crown := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(spot.x, crown_height, spot.y))
 			pine_crowns.multimesh.set_instance_transform(pines, crown)
-			pine_crowns.multimesh.set_instance_color(pines, [Color("2f6b45"), Color("3c7d4a"), Color("27594a")][pines % 3])
+			pine_crowns.multimesh.set_instance_color(pines, [Color("328464"), Color("2d7a5d"), Color("2a6f55")][pines % 3])
 			pines += 1
 		else:
 			continue
