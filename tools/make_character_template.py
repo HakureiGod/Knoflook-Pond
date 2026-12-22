@@ -4,7 +4,7 @@ This is how the file was first made. It never writes over an existing .blend, so
 are safe: to make it anew, give another folder. Needs Blender's Python module:  pip install bpy
     python tools/make_character_template.py [folder to write to]
 
-Metres, standing on z = 0, 1.5 m tall, looking along -Y (Blender's front view, numpad 1).
+Metres, standing on z = 0, 1.38 m tall, looking along -Y (Blender's front view, numpad 1).
 """
 import math
 import os
@@ -20,7 +20,7 @@ if os.path.exists(FILE):
     sys.exit("%s already exists; give another folder." % FILE)
 
 COLORS = {
-    "Skin": "efb68c", "Hair": "6b4428", "Shirt": "4f8fa8", "Trousers": "4a4f6b",
+    "Skin": "efb68c", "Shirt": "4f8fa8", "Trousers": "4a4f6b",
     "Shoes": "5a3b2c", "Eyes": "1f1f24",
 }
 
@@ -80,18 +80,11 @@ def cube_grid(xs, ys, zs):
     return points, faces
 
 
-def rounded(p, power):
-    """Rounds the cube off: 2 is a ball, higher is boxier."""
-    length = sum(abs(c) ** power for c in p) ** (1.0 / power)
-    return Vector(p) / length
-
-
-def rounded_flat(u, v, power):
-    size = max(abs(u), abs(v))
-    if size == 0.0:
-        return 0.0, 0.0
-    length = (abs(u) ** power + abs(v) ** power) ** (1.0 / power)
-    return u / length * size, v / length * size
+def cut_corners(p):
+    """The cube with one wide, flat cut along every edge and corner (for cuts at CUT)."""
+    outside = sum(abs(c) == 1 for c in p)
+    pull = [1.0, 1.0, (1 + CUT) / 2, (1 + 2 * CUT) / 3][outside]
+    return Vector([c * pull if abs(c) == 1 else c for c in p])
 
 
 def add(name, points, faces, origin, group, slots, pick=lambda middle: 0, parent=None):
@@ -140,117 +133,76 @@ def between(value, table):
     return table[-1][1]
 
 
-# --- Body: narrow at the neck, wide at the hem, thin from the side ------------------------------
-WIDE = [(0.13, 0.325), (0.20, 0.335), (0.37, 0.325), (0.55, 0.265), (0.74, 0.20), (0.80, 0.19)]
-DEEP = [(0.13, 0.125), (0.25, 0.165), (0.45, 0.19), (0.62, 0.185), (0.80, 0.15)]
-EIGHT = (-1, 0, 1)  # cut once: eight-sided when rounded
+CUT = 0.64  # where the head's cuts begin: lower cuts more off
 BOX = (-1, 1)
-points, faces = cube_grid(EIGHT, EIGHT, (0.13, 0.35, 0.58, 0.80))
-body_points = []
-for u, v, z in points:
-    x, y = rounded_flat(u, v, 3.2)
-    body_points.append((x * between(z, WIDE), y * between(z, DEEP), z))
-body = add("Body", body_points, faces, (0, 0, 0.2), BASE, ["Shirt", "Trousers"], lambda m: 1 if m.z < 0.35 else 0)
 
-# --- Head: a big rounded box, with fuller cheeks low on the face ---------------------------------
-HEAD = Vector((0.0, 0.0, 1.112))
+# --- Body: narrow at the neck, wider at the hem, thin from the side -----------------------------
+WIDE = [(0.107, 0.235), (0.287, 0.235), (0.656, 0.135)]
+DEEP = [(0.107, 0.10), (0.287, 0.145), (0.656, 0.12)]
+points, faces = cube_grid(BOX, BOX, (0.107, 0.287, 0.656))
+body_points = [(x * between(z, WIDE), y * between(z, DEEP), z) for x, y, z in points]
+body = add("Body", body_points, faces, (0, 0, 0.17), BASE, ["Shirt", "Trousers"], lambda m: 1 if m.z < 0.287 else 0)
+
+# --- Head: a big block with its corners cut off, a little narrower at the chin --------------------
+HEAD = Vector((0.0, 0.0, 0.987))
 SIZE = Vector((0.487, 0.355, 0.388))
 
 
-def head_point(p, grow=0.0):
-    r = rounded(p, 3.7)
-    low = max(-r.z, 0.0)
-    x = r.x * (SIZE.x + grow) * (1.0 - 0.10 * low ** 2)
-    y = r.y * (SIZE.y + grow) * (1.0 - 0.10 * low ** 2)
-    z = HEAD.z + r.z * (SIZE.z + grow)
-    if r.y < 0.0:  # the face
-        cheek = math.exp(-((z - 0.90) / 0.10) ** 2) * (1.0 - 0.35 * r.x ** 2)
-        brow = math.exp(-((z - 1.03) / 0.07) ** 2)
-        y += r.y * (0.035 * cheek - 0.008 * brow)
-    return Vector((x, y, z))
+def head_point(p):
+    r = cut_corners(p)
+    chin = 0.975 + 0.025 * r.z
+    return Vector((r.x * SIZE.x * chin, r.y * SIZE.y * chin, HEAD.z + r.z * SIZE.z))
 
 
-HEAD_CUTS = ((-1, -0.62, 0, 0.62, 1), (-1, -0.5, 0.5, 1), (-1, -0.62, -0.22, 0.55, 1))
-points, faces = cube_grid(*HEAD_CUTS)
-head = add("Head", [head_point(p) for p in points], faces, (0, 0, 0.74), BASE, ["Skin"], parent=body)
+HEAD_CUTS = (-1, -CUT, CUT, 1)
+points, faces = cube_grid(HEAD_CUTS, HEAD_CUTS, HEAD_CUTS)
+head = add("Head", [head_point(p) for p in points], faces, (0, 0, 0.615), BASE, ["Skin"], parent=body)
 
 # --- Arms and legs: each one turns around its own shoulder or hip ---------------------------------
 arm_grid = cube_grid(BOX, BOX, (-1, -0.2, 1))
-leg_grid = cube_grid(BOX, BOX, (0.0, 0.07, 0.25))
+leg_grid = cube_grid(BOX, BOX, (0.0, 0.06, 0.205))
 for side, letter in ((1, "L"), (-1, "R")):
-    shoulder = Vector((side * 0.185, 0.0, 0.69))
-    lean = math.radians(27) * side
+    shoulder = Vector((side * 0.135, 0.0, 0.565))
+    lean = math.radians(24) * side
     arm_points = []
     for x, y, w in arm_grid[0]:
         t = (1 - w) / 2  # 0 at the shoulder, 1 at the hand
-        wide = 0.045 + 0.025 * t
-        down = 0.045 - t * 0.295
+        wide = 0.040 + 0.022 * t
+        down = 0.038 - t * 0.25
         p = Vector((x * wide, y * wide * 0.92, down))
         arm_points.append(shoulder + Vector((p.x * math.cos(lean) - p.z * math.sin(lean), p.y, p.x * math.sin(lean) + p.z * math.cos(lean))))
     add("Arm." + letter, arm_points, arm_grid[1], shoulder, BASE, ["Shirt", "Skin"],
-        lambda m, s=shoulder: 1 if (m - s).length > 0.165 else 0, body)
-    hip = Vector((side * 0.205, 0.0, 0.24))
+        lambda m, s=shoulder: 1 if (m - s).length > 0.14 else 0, body)
+    hip = Vector((side * 0.143, 0.0, 0.195))
     leg_points = []
     for x, y, z in leg_grid[0]:
-        wide = between(z, [(0.0, 0.105), (0.07, 0.10), (0.25, 0.07)])  # narrower inside the body
-        deep = between(z, [(0.0, 0.11), (0.07, 0.10), (0.25, 0.06)])
-        toe = -0.03 if z < 0.1 else 0.0
+        wide = between(z, [(0.0, 0.088), (0.06, 0.083), (0.205, 0.06)])  # narrower inside the body
+        deep = between(z, [(0.0, 0.095), (0.06, 0.085), (0.205, 0.05)])
+        toe = -0.025 if z < 0.1 else 0.0
         leg_points.append((hip.x + x * wide, y * deep + toe, z))
-    add("Leg." + letter, leg_points, leg_grid[1], hip, BASE, ["Trousers", "Shoes"], lambda m: 1 if m.z < 0.06 else 0, body)
+    add("Leg." + letter, leg_points, leg_grid[1], hip, BASE, ["Trousers", "Shoes"], lambda m: 1 if m.z < 0.055 else 0, body)
 
-# --- Only for people: ears, hair and eyes ---------------------------------------------------------
+# --- Only for people: ears and eyes (hair is added in the game's character creator) ---------------------------------------------------------
 points, faces = cube_grid(BOX, BOX, BOX)
 for side, letter in ((1, "L"), (-1, "R")):
-    ear = Vector((side * 0.52, 0.06, 0.925))
+    ear = Vector((side * 0.52, 0.06, 0.80))
     ear_points = [ear + Vector((x * 0.075, y * 0.06, z * 0.065 * (1.0 if x * side > 0 else 0.7))) for x, y, z in points]
-    add("Ear." + letter, ear_points, faces, (side * 0.45, 0.06, 0.925), HUMAN, ["Skin"], parent=head)
-    eye = Vector((side * 0.175, head_point((side * 0.36, -1.0, -0.20)).y - 0.004, 1.02))
+    add("Ear." + letter, ear_points, faces, (side * 0.45, 0.06, 0.80), HUMAN, ["Skin"], parent=head)
+    eye = Vector((side * 0.175, -0.352, 0.895))
     eye_points = [eye + Vector((x * 0.034, y * 0.014, z * 0.056)) for x, y, z in points]
     add("Eye." + letter, eye_points, faces, eye, HUMAN, ["Eyes"], parent=head)
 
-# Hair: a shell over the top and back of the head.
-points, faces = cube_grid(*HEAD_CUTS)
-
-
-def has_hair(face):
-    middle = sum((Vector(points[i]) for i in face), Vector()) / 4
-    if middle.z > 0.99:
-        return True
-    if middle.y < -0.99:  # the fringe
-        return middle.z > 0.5
-    if middle.z < -0.99:
-        return False
-    if middle.y > 0.99:
-        return middle.z > -0.3
-    return middle.z > (0.5 if middle.y < -0.5 else -0.3)  # free at the temples, then down to the ears
-
-
-hairy = [face for face in faces if has_hair(face)]
-used = sorted({i for face in hairy for i in face})
-edges = {}
-for face in hairy:
-    for a, b in zip(face, face[1:] + face[:1]):
-        edges[(a, b)] = True
-outer = {i: n for n, i in enumerate(used)}
-inner = {i: n + len(used) for n, i in enumerate(used)}
-hair_points = [head_point(points[i], 0.032) for i in used] + [head_point(points[i], -0.01) for i in used]
-hair_faces = [tuple(outer[i] for i in face) for face in hairy]
-for a, b in edges:  # close the rim down to the head
-    if (b, a) not in edges:
-        hair_faces.append((outer[b], outer[a], inner[a], inner[b]))
-add("Hair", hair_points, hair_faces, (0, 0, 0.74), HUMAN, ["Hair"], parent=head)
-
 # --- Where clothes and extras go -------------------------------------------------------------------
-spot("Spot_HeadTop", (0, 0, 1.5), head)
-spot("Spot_Face", (0, -0.36, 1.02), head)
-spot("Spot_Ear.L", (0.33, 0.02, 1.44), head)
-spot("Spot_Ear.R", (-0.33, 0.02, 1.44), head)
-spot("Spot_Snout", (0, -0.38, 0.90), head)
-spot("Spot_Neck", (0, 0, 0.74), body)
-spot("Spot_Back", (0, 0.19, 0.52), body)
-spot("Spot_Tail", (0, 0.15, 0.26), body)
+spot("Spot_HeadTop", (0, 0, 1.375), head)
+spot("Spot_Face", (0, -0.36, 0.895), head)
+spot("Spot_Ear.L", (0.33, 0.02, 1.30), head)
+spot("Spot_Ear.R", (-0.33, 0.02, 1.30), head)
+spot("Spot_Snout", (0, -0.355, 0.775), head)
+spot("Spot_Neck", (0, 0, 0.615), body)
+spot("Spot_Back", (0, 0.135, 0.43), body)
+spot("Spot_Tail", (0, 0.125, 0.21), body)
 for side, letter in ((1, "L"), (-1, "R")):
-    spot("Spot_Hand." + letter, (side * 0.297, 0, 0.47), bpy.data.objects["Arm." + letter], 0.08)
+    spot("Spot_Hand." + letter, (side * 0.22, 0, 0.375), bpy.data.objects["Arm." + letter], 0.08)
 
 # Opens in solid view with these colours.
 for screen in bpy.data.screens:
