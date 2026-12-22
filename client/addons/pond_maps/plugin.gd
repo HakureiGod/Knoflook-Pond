@@ -9,6 +9,9 @@ const MAPS_DIR := "res://maps"
 const TEST_SCENE := "res://features/maps/test_map.tscn"
 const TEST_NOTE := "user://test_map.json"
 
+## In the Project > Tools menu: brings the panel to the front (the tabs don't always fit).
+const MENU_ITEM := "Show Pond Maps"
+
 var panel: MapPanel
 var _dock: EditorDock
 var _map: PondMap
@@ -39,17 +42,25 @@ func _enter_tree() -> void:
 	scroll.add_child(panel)
 	_dock.add_child(scroll)
 	add_dock(_dock)
+	add_tool_menu_item(MENU_ITEM, _show_panel)
 	set_input_event_forwarding_always_enabled()  # the brushes work whatever is selected
 	scene_changed.connect(_on_scene_changed)
 	EditorInterface.get_resource_filesystem().filesystem_changed.connect(_list_maps)
 	_list_maps()
 	_on_scene_changed(EditorInterface.get_edited_scene_root())
+	# In front once Godot has put its panels back where they were.
+	get_tree().create_timer(1.5).timeout.connect(_show_panel)
 
 
 func _exit_tree() -> void:
 	_drop_ring()
+	remove_tool_menu_item(MENU_ITEM)
 	remove_dock(_dock)
 	_dock.queue_free()
+
+
+func _show_panel() -> void:
+	_dock.make_visible()
 
 
 func _on_scene_changed(root: Node) -> void:
@@ -57,6 +68,8 @@ func _on_scene_changed(root: Node) -> void:
 	_drop_ring()
 	_map = root as PondMap
 	panel.show_map(_map)
+	if _map != null:
+		_show_panel()
 
 
 # --- Maps -------------------------------------------------------------------------------------
