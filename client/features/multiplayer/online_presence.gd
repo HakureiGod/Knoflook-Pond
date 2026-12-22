@@ -300,7 +300,10 @@ func _on_position_corrected(position: Vector3) -> void:
 
 func _add_snapshot(entry: Dictionary, data: Dictionary) -> void:
 	entry.fishing = int(data.get("fishing", FISHING_NONE))
-	entry.bobber_position = Vector3(float(data.get("bobberX", 0)), WATER_Y, float(data.get("bobberZ", 0)))
+	var bobber := Vector3(float(data.get("bobberX", 0)), WATER_Y, float(data.get("bobberZ", 0)))
+	if entry.fishing != FISHING_NONE and _player != null:  # not all water lies at the same height
+		bobber.y = HighWater.surface_at(_player.get_world_3d(), bobber.x, bobber.z, WATER_Y)
+	entry.bobber_position = bobber
 	var position := Vector3(float(data.get("x", 0)), float(data.get("y", 0)), float(data.get("z", 0)))
 	var snapshots: Array = entry.snapshots
 	snapshots.append([_now(), position, float(data.get("yaw", 0))])

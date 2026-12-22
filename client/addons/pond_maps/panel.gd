@@ -26,12 +26,16 @@ const TOOLS := [
 	[Sculpt.Tool.SMOOTH, "Smooth", "Softens bumps and sharp edges."],
 	[Sculpt.Tool.BUMPS, "Bumps", "Roughens the ground, so it looks less tidy."],
 	[Sculpt.Tool.DIG, "Dig pond", "Digs down to pond depth with a gentle shore. Drag to make lakes and streams."],
+	[Sculpt.Tool.HIGH_POND, "High pond", "Digs a pond at any height. Its water lies just below the ground where you start, and it gets a bank where the land is lower. Start inside a high pond to make it bigger."],
+	[Sculpt.Tool.CLIFF, "Cliff", "Raises the ground in one go, with a steep edge. Click on top of it to add another level. With Shift: cuts down instead."],
 ]
 
 var tool := Sculpt.Tool.NONE
 var radius := 5.0
 var strength := 0.5
 var softness := 0.7
+## How high the Cliff tool goes, in metres.
+var cliff_height := 4.0
 ## The Things tab is open (otherwise the Land tab).
 var placing_things := false
 ## What to put down: an id from MapCatalog.PLANTS or OBJECTS, or "" (just moving things).
@@ -52,6 +56,12 @@ var _none: Label
 var _map_label: Label
 var _help: Label
 var _radius_slider: HSlider
+var _brush_box: VBoxContainer
+var _cliff_box: VBoxContainer
+var _width_row: HBoxContainer
+var _width_spin: SpinBox
+var _height_row: HBoxContainer
+var _height_spin: SpinBox
 var _water: SpinBox
 var _tool_buttons: Dictionary = {}
 var _tabs: TabBar
@@ -136,8 +146,13 @@ func _init() -> void:
 	_help.modulate = Color(1, 1, 1, 0.75)
 	_land_page.add_child(_help)
 	_radius_slider = _slider(_land_page, "Brush size", 1.0, 25.0, 0.5, radius, " m", func(value: float) -> void: radius = value)
-	_slider(_land_page, "Strength", 0.05, 1.0, 0.05, strength, "", func(value: float) -> void: strength = value)
-	_slider(_land_page, "Soft edge", 0.0, 1.0, 0.05, softness, "", func(value: float) -> void: softness = value)
+	_cliff_box = VBoxContainer.new()
+	_land_page.add_child(_cliff_box)
+	_slider(_cliff_box, "Cliff height", 1.0, 12.0, 0.5, cliff_height, " m", func(value: float) -> void: cliff_height = value)
+	_brush_box = VBoxContainer.new()
+	_land_page.add_child(_brush_box)
+	_slider(_brush_box, "Strength", 0.05, 1.0, 0.05, strength, "", func(value: float) -> void: strength = value)
+	_slider(_brush_box, "Soft edge", 0.0, 1.0, 0.05, softness, "", func(value: float) -> void: softness = value)
 	_land_page.add_child(HSeparator.new())
 	var water_row := HBoxContainer.new()
 	_land_page.add_child(water_row)
@@ -195,6 +210,8 @@ func pick_tool(new_tool: Sculpt.Tool) -> void:
 	for entry: Array in TOOLS:
 		if entry[0] == tool:
 			_help.text = entry[2]
+	_cliff_box.visible = tool == Sculpt.Tool.CLIFF
+	_brush_box.visible = tool != Sculpt.Tool.CLIFF
 	tool_changed.emit()
 
 
@@ -266,7 +283,7 @@ func fill_shelf() -> void:
 		_shelf.add_child(flow)
 		for shelf: Dictionary in [MapCatalog.PLANTS, MapCatalog.OBJECTS]:
 			for id: String in shelf:
-				if shelf[id].group == group and id != "model":
+				if shelf[id].group == group and id != "model" and not shelf[id].has("hidden"):
 					flow.add_child(_item_button(id, shelf[id].name, ""))
 		if group == "Your models":
 			var paths := MapCatalog.model_paths()
@@ -345,6 +362,15 @@ func _build_picked_box() -> void:
 	_length_row = _spin_row("Length", 1.5, 40.0, 0.5, "m")
 	_length_spin = _length_row.get_child(1)
 	_length_spin.value_changed.connect(func(value: float) -> void: _setting_changed("length", value))
+	_width_row = _spin_row("Width", 0.5, 12.0, 0.25, "m")
+	_width_spin = _width_row.get_child(1)
+	_width_spin.value_changed.connect(func(value: float) -> void: _setting_changed("width", value))
+	_height_row = _spin_row("Water height", 0.2, PondMapData.HIGHEST, 0.1, "m")
+	_height_row.tooltip_text = "Above the normal water. It can't rise over the pond's lowest bank."
+	_height_spin = _height_row.get_child(1)
+	_height_spin.value_changed.connect(func(value: float) -> void:
+		if is_instance_valid(_picked) and _picked.map() != null:
+			_setting_changed("water_height", value + _picked.map().data.water_level))
 	_place_row = HBoxContainer.new()
 	_picked_box.add_child(_place_row)
 	var label := Label.new()
@@ -382,10 +408,15 @@ func show_picked(object: MapObject) -> void:
 	var settings: Array = object.info().get("settings", []) if object != null else []
 	_size_row.visible = "size" in settings
 	_length_row.visible = "length" in settings
+	_width_row.visible = "width" in settings
+	_height_row.visible = "water_height" in settings
 	if object != null:
 		_picked_name.text = "Selected: %s" % object.info().get("name", object.name)
 		_size_spin.set_value_no_signal(object.size)
 		_length_spin.set_value_no_signal(object.length)
+		_width_spin.set_value_no_signal(object.width)
+		if object.kind == &"high_pond":
+			_height_spin.set_value_no_signal(object.position.y)
 		for i: int in _place_pick.item_count:
 			if str(_place_pick.get_item_metadata(i)) == object.destination:
 				_place_pick.select(i)

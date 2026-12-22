@@ -25,7 +25,8 @@ func throw(hand: Vector3, direction: Vector3, skips: int, water: WaterMap, wildl
 	_stone = Wildlife.mesh(self, LowPoly.cylinder(0.09, 0.11, 0.035, 7), Color("9aa1a6"), Vector3.ZERO)
 	_stone.scale = Vector3.ONE * 1.5  # bigger than life so it reads at the low resolution
 	_stone.global_position = hand
-	var y := WaterMap.WATER_Y + 0.02
+	var first := hand + direction * FIRST_HOP
+	var y := HighWater.surface_at(get_world_3d(), first.x, first.z, WaterMap.WATER_Y) + 0.02
 	var at := hand
 	var hop := FIRST_HOP
 	var height := 0.9
@@ -99,6 +100,6 @@ func _splash(at: Vector3, sound_name: StringName) -> void:
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ring.set_meta("age", 0.0)
 	add_child(ring)
-	ring.global_position = Vector3(at.x, WaterMap.WATER_Y + 0.01, at.z)
+	ring.global_position = at
 	ring.scale = Vector3.ONE * 0.1
 	_rings.append(ring)

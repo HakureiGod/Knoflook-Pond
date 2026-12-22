@@ -309,7 +309,7 @@ func _finish() -> void:
 ## Where a cast aimed at `target` comes down: on the water if there is water there,
 ## otherwise on the ground. Returns {"position": Vector3, "in_water": bool}.
 func _landing_point(target: Vector3) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(target + Vector3.UP * 10.0, target + Vector3.DOWN * 10.0)
+	var query := PhysicsRayQueryParameters3D.create(target + Vector3.UP * 10.0, target + Vector3.DOWN * 40.0)
 	query.collision_mask = WORLD_MASK | WATER_MASK
 	query.collide_with_areas = true
 	query.exclude = [_player.get_rid()]

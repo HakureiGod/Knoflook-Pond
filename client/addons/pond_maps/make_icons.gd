@@ -34,7 +34,7 @@ func _make() -> void:
 	view.add_child(camera)
 	camera.make_current()
 	for id: String in MapCatalog.PLANTS.keys() + MapCatalog.OBJECTS.keys():
-		if id == "model":
+		if id == "model" or (MapCatalog.OBJECTS.get(id, {}) as Dictionary).has("hidden"):
 			continue
 		var thing := Node3D.new()
 		view.add_child(thing)
@@ -49,6 +49,12 @@ func _make() -> void:
 				thing.add_child(visual)
 		elif id == "signpost":
 			SignpostVisual.build(thing, "Lake")
+		elif id == "waterfall":
+			var data := PondMapData.create(8, PondMapData.Start.FLAT)
+			for i: int in data.heights.size():
+				data.heights[i] = 3.0 if i / 9 < 4 else 0.0
+			Waterfall.build(thing, data, Transform3D(Basis(Vector3.UP, PI), Vector3(0, 3, -1.5)), 2.0)
+			thing.get_node("Spray").free()
 		else:
 			var object := MapObject.new()
 			object.kind = StringName(id)

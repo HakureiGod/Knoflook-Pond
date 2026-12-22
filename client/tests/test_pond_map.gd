@@ -110,6 +110,8 @@ func test_everything_can_be_built() -> void:
 		object.kind = StringName(id)
 		object.position = Vector3(20, 50, 5)
 		map.add_child(object)
+		if id == "high_pond":  # the map does this one
+			continue
 		object.settle()
 		object.build()
 		check(object.get_node("Built").get_child_count() > 0, "%s builds something" % id)
@@ -139,3 +141,115 @@ func test_a_dock_opens_the_shore() -> void:
 	var spots := map.get_children().filter(func(n: Node) -> bool: return n is FishingSpot)
 	check(spots.size() > 8, "fishing along the shore")
 	map.free()
+
+
+## Flat land 4 m up with a pond in it, a hole down to the normal water 12 m further on.
+func _high_land() -> PondMap:
+	var map := PondMap.new()
+	map.data = PondMapData.create(40, PondMapData.Start.FLAT)
+	for i: int in map.data.heights.size():
+		map.data.heights[i] = 4.0 if i % 41 < 24 else -1.0
+	map.build()
+	var pond := MapObject.new()
+	pond.kind = &"high_pond"
+	pond.water_height = 3.7
+	pond.position = Vector3(-6, 3.7, 0)
+	map.add_child(pond)
+	for i: int in 30:
+		map.refresh_water()
+		Sculpt.stroke(map.data, Sculpt.Tool.HIGH_POND, Vector2(-6, 0), 5.0, 0.5, 0.5, 3.7, 0.05)
+	map.build()
+	return map
+
+
+func test_a_high_pond() -> void:
+	var map := _high_land()
+	var data := map.data
+	check(data.is_wet(-6, 0) and data.height_at(-6, 0) < 2.5, "dug")
+	check_near(data.water_at(-6, 0), 3.7, 0.01, "its own water")
+	check(not data.is_wet(5, 0) and data.water_at(20, 0) == 0.0 and data.is_wet(20, 0), "the normal water stays")
+	check(data.suits_plant("lily_pad", Vector2(-6, 0)) and not data.suits_plant("pine", Vector2(-6, 0)), "lilies, no trees")
+	check_near(PlantLayer.standing(_with(data, "lily_pad", Vector2(-6, 0)), 0).origin.y, 3.7, 0.01, "lilies float on it")
+	check(data.water_direction(Vector2(1, 0)).x < -0.9, "the nearest water")
+	check_equal(map.ground_paint.kind_at(-6, 0), GroundPaint.Kind.BED, "a bed")
+	var high := 0
+	for piece: Array in map._shore_line():
+		if piece[0].y > 3.0:
+			high += 1
+			check(absf(piece[0].y - 3.78) < 0.02 and Vector2(piece[0].x + 6.0, piece[0].z).length() < 8.0, "a wall along its shore")
+	check(high > 15, "all round")
+	# A bank that gets lower lets water out, until there's no pond.
+	var pond := map.ponds()[0]
+	pond.water_height = 9.0
+	map.refresh_water()
+	check(pond.position.y > 3.7 and pond.position.y < 4.1, "never over its bank")
+	data.heights.fill(4.0)
+	map.refresh_water()
+	check(not data.is_wet(-6, 0) and data.pond_levels.is_empty(), "no hollow, no pond")
+	map.free()
+
+
+func test_a_high_pond_gets_a_bank_on_a_slope() -> void:
+	var map := PondMap.new()
+	map.data = PondMapData.create(40, PondMapData.Start.FLAT)
+	for i: int in map.data.heights.size():
+		map.data.heights[i] = 1.0 + (i % 41) * 0.35
+	var pond := MapObject.new()
+	pond.kind = &"high_pond"
+	map.add_child(pond)
+	var level := map.data.height_at(0, 0) - 0.25
+	pond.water_height = level
+	for x: float in [0.0, -1.5, -3.0, -4.5, -6.0]:
+		for i: int in 10:
+			map.refresh_water()
+			Sculpt.stroke(map.data, Sculpt.Tool.HIGH_POND, Vector2(x, 0), 4.0, 0.5, 0.5, level, 0.05)
+	map.refresh_water()
+	check_near(pond.position.y, level, 0.01, "holds its water")
+	check(map.data.is_wet(0, 0) and map.data.is_wet(-6, 0), "one long pond")
+	map.free()
+
+
+func test_a_cliff() -> void:
+	var data := PondMapData.create(40, PondMapData.Start.FLAT)
+	Sculpt.stroke(data, Sculpt.Tool.CLIFF, Vector2.ZERO, 6.0, 1.0, 0.5, 4.5, 0.05)
+	check_near(data.height_at(3, 3), 4.5, 0.01, "flat on top")
+	check_near(data.height_at(8, 0), 0.5, 0.01, "at once down")
+	Sculpt.stroke(data, Sculpt.Tool.CLIFF, Vector2.ZERO, 3.0, 0.0, 0.5, 1.0, 0.05)
+	check_near(data.height_at(0, 0), 1.0, 0.01, "and cut out")
+
+
+func test_a_waterfall() -> void:
+	var map := _high_land()
+	var begin := Waterfall.start(map.data, Vector2(0, 0))
+	check(map.data.is_wet(begin[0].x, begin[0].y), "it starts in the pond")
+	map.data.heights = Waterfall.with_gap(map.data, begin[0], Vector2.RIGHT, 2.0)
+	map.refresh_water()
+	check_near(map.data.water_at(-6, 0), 3.7, 0.05, "the gap doesn't empty it")
+	var line := Waterfall.path(map.data, begin[0], Vector2.RIGHT)
+	check(line[0].y > 3.5 and line[-1].y < 0.0, "from the pond down to the water")
+	for i: int in range(6, line.size()):
+		check(line[i].y <= line[i - 1].y + 0.001, "never uphill")
+	check(Waterfall._steepest_drop(line).y > 3.0, "a real fall")
+	var place := Node3D.new()
+	Waterfall.build(place, map.data, Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(begin[0].x, 3.7, begin[0].y)), 2.0)
+	check(place.has_node("Stream") and place.has_node("Spray"), "with spray")
+	place.free()
+	map.free()
+
+
+func test_a_dock_in_a_high_pond() -> void:
+	var map := _high_land()
+	var dock := MapObject.new()
+	dock.kind = &"dock"
+	dock.position = Vector3(0, 0, 0)
+	dock.rotation.y = PI / 2.0
+	map.add_child(dock)
+	dock.settle()
+	check_near(dock.position.y, 3.7, 0.01, "level with that water")
+	check(dock.rail_start() > -2.0, "its railings reach the land")
+	map.free()
+
+
+func _with(data: PondMapData, kind: String, spot: Vector2) -> PondMapData:
+	data.add_plant(kind, spot, 0.0, 1.0)
+	return data

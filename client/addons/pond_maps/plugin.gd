@@ -22,6 +22,8 @@ var _spot := Vector3.INF
 var _stroking := false
 var _inverted := false
 var _flatten_to := 0.0
+## The high pond being dug (not saved until the stroke ends), or null when making one bigger.
+var _new_pond: MapObject
 var _heights_before := PackedFloat32Array()
 var _plants_before := PackedFloat32Array()
 var _kinds_before := PackedStringArray()
@@ -220,7 +222,7 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 	var mouse := event as InputEventMouse
 	if mouse == null:
 		return AFTER_GUI_INPUT_PASS
-	_spot = _map.data.ray_hit(_map.to_local(camera.project_ray_origin(mouse.position)), camera.project_ray_normal(mouse.position))
+	_spot = _map.data.ray_hit(_map.to_local(camera.project_ray_origin(mouse.position)), camera.project_ray_normal(mouse.position), true)
 	if _preview != null:
 		return _place_with_mouse(event)
 	_update_ring()
@@ -239,16 +241,35 @@ func _begin_stroke(inverted: bool) -> void:
 		return
 	_stroking = true
 	_inverted = inverted
-	_flatten_to = _spot.y
+	_flatten_to = _map.data.height_at(_spot.x, _spot.z)
+	if not panel.placing_things and panel.tool == Sculpt.Tool.CLIFF:
+		_flatten_to += -panel.cliff_height if inverted else panel.cliff_height
 	_heights_before = _map.data.heights.duplicate()
 	_plants_before = _map.data.plants.duplicate()
 	_kinds_before = _map.data.plant_kinds.duplicate()
+	if not panel.placing_things and panel.tool == Sculpt.Tool.HIGH_POND:
+		_begin_pond()
 	if panel.placing_things and not panel.erasing and not inverted and not panel.scatter:
 		var spot := Vector2(_spot.x, _spot.z)
 		if _map.data.suits_plant(panel.item, spot):
 			_add_plant(spot)
 			_map.plants_changed()
 		_end_stroke()
+
+
+## In a high pond: goes on with that one. Elsewhere: a new one, with its water just below the ground.
+func _begin_pond() -> void:
+	if _map.data.is_wet(_spot.x, _spot.z) and _map.data.water_at(_spot.x, _spot.z) > 0.0:
+		_flatten_to = _map.data.water_at(_spot.x, _spot.z)
+		return
+	_flatten_to = maxf(_spot.y - 0.25, 0.4)
+	_new_pond = MapObject.new()
+	_new_pond.kind = &"high_pond"
+	_new_pond.name = "NewPond"
+	_new_pond.set_meta(&"preview", true)
+	_new_pond.water_height = _flatten_to + _map.data.water_level
+	_new_pond.position = Vector3(_spot.x, _flatten_to, _spot.z)
+	_map.add_child(_new_pond)  # no owner: not saved
 
 
 ## While the mouse is down the brush keeps working, also when it isn't moving.
@@ -268,7 +289,12 @@ func _process(delta: float) -> void:
 	var tool: Sculpt.Tool = panel.tool
 	if _inverted and tool in [Sculpt.Tool.RAISE, Sculpt.Tool.LOWER]:
 		tool = Sculpt.Tool.LOWER if tool == Sculpt.Tool.RAISE else Sculpt.Tool.RAISE
-	var changed := Sculpt.stroke(_map.data, tool, Vector2(_spot.x, _spot.z), panel.radius, panel.strength,
+	var strength := panel.strength
+	if tool == Sculpt.Tool.CLIFF:
+		strength = 0.0 if _inverted else 1.0
+	elif tool == Sculpt.Tool.HIGH_POND:
+		_map.refresh_water()  # so it knows what's its own bed
+	var changed := Sculpt.stroke(_map.data, tool, Vector2(_spot.x, _spot.z), panel.radius, strength,
 		panel.softness, _flatten_to, minf(delta, 0.05))
 	_map.land_changed(changed)
 	_update_ring()
@@ -283,14 +309,29 @@ func _end_stroke() -> void:
 		return
 	if _map.data.plants != _plants_before or not _rubbed_out.is_empty():
 		_finish_plants()
-	if _map.data.heights == _heights_before:
+	var pond: MapObject = null
+	if is_instance_valid(_new_pond):
+		pond = MapObject.new()
+		pond.kind = &"high_pond"
+		pond.name = "HighPond"
+		pond.water_height = _new_pond.water_height
+		pond.position = _new_pond.position
+		_map.remove_child(_new_pond)
+		_new_pond.queue_free()
+	_new_pond = null
+	if _map.data.heights == _heights_before and pond == null:
 		return
 	_map.finish_change()
 	var undo := get_undo_redo()
 	undo.create_action("Shape the land", UndoRedo.MERGE_DISABLE, _map)
 	undo.add_do_method(_map, "set_heights", _map.data.heights.duplicate())
 	undo.add_undo_method(_map, "set_heights", _heights_before)
-	undo.commit_action(false)
+	if pond != null:
+		undo.add_do_method(_map, "add_child", pond, true)
+		undo.add_do_property(pond, "owner", _map)
+		undo.add_do_reference(pond)
+		undo.add_undo_method(_map, "remove_child", pond)
+	undo.commit_action(pond != null)
 
 
 # --- Plants -----------------------------------------------------------------------------------
@@ -334,7 +375,7 @@ func _erase() -> void:
 	if _map.data.remove_plants(at, _radius()):
 		_map.plants_changed()
 	for object: MapObject in _map.objects():
-		if object != _preview and object.visible and Vector2(object.position.x, object.position.z).distance_to(at) < _radius():
+		if object.kind != &"high_pond" and object.visible and Vector2(object.position.x, object.position.z).distance_to(at) < _radius():
 			object.visible = false
 			_rubbed_out.append(object)
 
@@ -377,10 +418,21 @@ func _place_with_mouse(event: InputEvent) -> int:
 		return AFTER_GUI_INPUT_STOP
 	_preview.visible = true
 	var spot := Vector2(_spot.x, _spot.z)
+	if panel.item == "waterfall":
+		var begin := Waterfall.start(_map.data, spot)
+		var way: Vector2 = begin[1]
+		_preview.transform = Transform3D(Basis(Vector3.UP, atan2(-way.x, -way.y)), Vector3(begin[0].x, _preview.position.y, begin[0].y))
+		return AFTER_GUI_INPUT_PASS
 	var water := _map.data.water_direction(spot)
 	if panel.item == "dock" and water != Vector2.ZERO:  # to the water's edge
+		var level := 0.0
+		for i: int in 60:
+			var ahead := spot + water * 0.5 * i
+			if _map.data.is_wet(ahead.x, ahead.y):
+				level = _map.data.water_at(ahead.x, ahead.y)
+				break
 		for i: int in 250:
-			if _map.data.height_at(spot.x, spot.y) < 0.25:
+			if _map.data.height_at(spot.x, spot.y) < level + 0.25:
 				break
 			spot += water * 0.1
 	_preview.position = Vector3(spot.x, 0.0, spot.y)
@@ -397,6 +449,7 @@ func _put_down() -> void:
 	object.model_path = _preview.model_path
 	object.destination = _preview.destination
 	object.transform = _preview.transform
+	object.width = _preview.width
 	var plants := _map.data.plants.duplicate()
 	var kinds := _map.data.plant_kinds.duplicate()
 	for i: int in range(_map.data.plant_count() - 1, -1, -1):
@@ -409,6 +462,12 @@ func _put_down() -> void:
 	undo.add_do_property(object, "owner", _map)
 	undo.add_do_reference(object)
 	undo.add_undo_method(_map, "remove_child", object)
+	if object.kind == &"waterfall":
+		var way := Vector2(-object.basis.z.x, -object.basis.z.z)
+		var land := Waterfall.with_gap(_map.data, Vector2(object.position.x, object.position.z), way, object.width)
+		if land != _map.data.heights:
+			undo.add_do_method(_map, "set_heights", land)
+			undo.add_undo_method(_map, "set_heights", _map.data.heights.duplicate())
 	if plants != _map.data.plants:
 		undo.add_do_method(_map, "set_plants", plants, kinds)
 		undo.add_undo_method(_map, "set_plants", _map.data.plants.duplicate(), kinds)
@@ -533,7 +592,7 @@ func _update_ring() -> void:
 	lines.clear_surfaces()
 	var radius := _radius()
 	var color := Color("ff6a5a") if panel.placing_things and (panel.erasing or _inverted and _stroking) else Color("ffd166")
-	for ring: Array in [[radius, color], [0.0 if panel.placing_things else radius * (1.0 - panel.softness), Color("ffffff80")]]:
+	for ring: Array in [[radius, color], [0.0 if panel.placing_things else _hard_part(radius), Color("ffffff80")]]:
 		if ring[0] < 0.2:
 			continue
 		lines.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
@@ -542,8 +601,12 @@ func _update_ring() -> void:
 			var x := _spot.x + cos(angle) * float(ring[0])
 			var z := _spot.z + sin(angle) * float(ring[0])
 			lines.surface_set_color(ring[1])
-			lines.surface_add_vertex(Vector3(x, maxf(_map.data.height_at(x, z), 0.0) + 0.08, z))
+			lines.surface_add_vertex(Vector3(x, maxf(_map.data.height_at(x, z), _map.data.water_at(x, z)) + 0.08, z))
 		lines.surface_end()
+
+
+func _hard_part(radius: float) -> float:
+	return 0.0 if panel.tool in [Sculpt.Tool.HIGH_POND, Sculpt.Tool.CLIFF] else radius * (1.0 - panel.softness)
 
 
 func _drop_ring() -> void:

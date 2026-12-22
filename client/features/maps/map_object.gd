@@ -10,6 +10,8 @@ const DOCK_WIDTH := 1.6
 const DOCK_TOP := 0.4
 const DOCK_RAMP := 2.2
 const FENCE_STEP := 1.5
+## These are built again when the ground under them changes.
+const FOLLOW_THE_GROUND: Array[StringName] = [&"dock", &"fence", &"waterfall"]
 
 @export var kind: StringName = &"bench"
 ## For lanterns, umbrellas, your own models...
@@ -22,6 +24,18 @@ const FENCE_STEP := 1.5
 	set(value):
 		length = value
 		_changed()
+## For waterfalls, in metres.
+@export_range(0.5, 12.0, 0.25) var width := 2.0:
+	set(value):
+		width = value
+		_changed()
+## For high ponds: how high the water stands, as drawn (like PondMapData.heights). It never rises over
+## the pond's lowest bank.
+@export var water_height := 3.0:
+	set(value):
+		water_height = value
+		if is_node_ready():
+			_tell_the_map()
 ## For signposts: a location's id (data/locations.json).
 @export var destination := "forest_pond":
 	set(value):
@@ -31,22 +45,38 @@ const FENCE_STEP := 1.5
 @export var model_path := ""
 
 var _built: Node3D
-var _settling := false
+var _settled := Transform3D(Basis(), Vector3.INF)
 var _rebuild_wanted := false
 
 
 func _ready() -> void:
-	settle()
-	build()
+	# While a map opens it does this for its things itself, once the water is in. (And it draws ponds.)
+	if kind != &"high_pond" and not (get_parent() is PondMap and not get_parent().is_node_ready()):
+		settle()
+		build()
 	if Engine.is_editor_hint():
 		set_notify_transform(true)
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSFORM_CHANGED and not _settling and is_node_ready():
+	if what == NOTIFICATION_TRANSFORM_CHANGED and is_node_ready() and not transform.is_equal_approx(_settled):
+		if kind == &"high_pond":
+			if map() != null and _settled.origin != Vector3.INF and absf(position.y - _settled.origin.y) > 0.01:
+				water_height = position.y + map().data.water_level  # pulled up or down
+			_settled = transform
+			_tell_the_map()
+			return
 		settle()
-		if kind in [&"dock", &"fence"]:  # these follow the ground under them
+		if kind in FOLLOW_THE_GROUND:
 			_changed()
+	elif what in [NOTIFICATION_ENTER_TREE, NOTIFICATION_EXIT_TREE] and kind == &"high_pond":
+		_tell_the_map()
+
+
+func _tell_the_map() -> void:
+	var land := map()
+	if Engine.is_editor_hint() and land != null and land.is_node_ready() and not has_meta(&"preview"):
+		land.water_changed.call_deferred()
 
 
 ## The map this is in (null while it isn't in one).
@@ -64,13 +94,24 @@ func info() -> Dictionary:
 ## Stands it on the ground, upright.
 func settle() -> void:
 	var land := map()
-	if land == null or land.data == null:
+	if land == null or land.data == null or kind == &"high_pond":
 		return
-	_settling = true
-	position.y = 0.0 if kind == &"dock" else land.height_at(position.x, position.z) - 0.02
-	rotation = Vector3(0.0, rotation.y, 0.0)
-	scale = Vector3.ONE
-	_settling = false
+	var y := land.height_at(position.x, position.z) - 0.02
+	if kind == &"dock":
+		y = _dock_water(land.data)
+	elif kind == &"waterfall":
+		y = maxf(y, land.data.water_at(position.x, position.z))
+	_settled = Transform3D(Basis(Vector3.UP, rotation.y), Vector3(position.x, y, position.z))
+	transform = _settled
+
+
+## The level of the water a dock lies over: the first it reaches.
+func _dock_water(data: PondMapData) -> float:
+	for i: int in int(length * 2.0) + 1:
+		var spot := transform * Vector3(0.0, 0.0, -i * 0.5)
+		if data.is_wet(spot.x, spot.z):
+			return data.water_at(spot.x, spot.z)
+	return 0.0
 
 
 func _changed() -> void:
@@ -82,6 +123,7 @@ func _changed() -> void:
 func build() -> void:
 	_rebuild_wanted = false
 	if _built != null:
+		remove_child(_built)
 		_built.queue_free()
 	_built = Node3D.new()
 	_built.name = "Built"
@@ -100,6 +142,9 @@ func build() -> void:
 		&"deck_chair":
 			_built.add_child(PropVisuals.build(kind))
 			_add_seat(Seat.Kind.BENCH, Vector3(0.0, 0.0, -0.45), false)
+		&"waterfall":
+			if map() != null and map().data != null:
+				Waterfall.build(_built, map().data, transform, width)
 		&"campfire", &"lantern", &"picnic_blanket", &"cooler_box", &"beach_umbrella": _build_prop()
 		&"model": _build_model()
 	add_child(_built)
@@ -145,6 +190,56 @@ static func places() -> Dictionary:
 
 static func place_name(id: String) -> String:
 	return str(places().get(id, id))
+
+
+# --- High ponds -------------------------------------------------------------------------------
+
+## Draws the pond (HighWater.fill; {}: there's no hollow here to hold it), and in the game: the surface
+## bobbers land on.
+func show_water(data: PondMapData, filled: Dictionary) -> void:
+	if _built != null:
+		remove_child(_built)
+		_built.queue_free()
+	_built = Node3D.new()
+	_built.name = "Built"
+	add_child(_built)
+	if filled.is_empty():
+		if Engine.is_editor_hint():
+			_built.add_child(note("No hollow here to hold the water"))
+		return
+	_settled = Transform3D(Basis(), Vector3(position.x, filled.level, position.z))
+	transform = _settled
+	var points := HighWater.surface(data, filled.corners, filled.level, position)
+	var normals := PackedVector3Array()
+	normals.resize(points.size())
+	normals.fill(Vector3.UP)
+	var material := ShaderMaterial.new()
+	material.shader = PondMap.WATER_SHADER
+	var visual := _add_mesh(_built, PondMap._mesh(points, normals), Vector3.ZERO, material)
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if Engine.is_editor_hint():
+		return
+	var area := Area3D.new()
+	area.name = "WaterSurface"
+	area.collision_layer = PondMap.WATER_LAYER_BIT
+	area.collision_mask = 0
+	area.monitoring = false
+	_built.add_child(area)
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(points)
+	_add_shape(area, shape, Vector3(0.0, 0.04, 0.0))
+
+
+## A floating text, for the editor.
+static func note(text: String) -> Label3D:
+	var label := Label3D.new()
+	label.text = text
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.pixel_size = 0.01
+	label.position.y = 1.0
+	return label
 
 
 # --- Props and models -------------------------------------------------------------------------
@@ -224,7 +319,7 @@ func _build_dock() -> void:
 	var low_y := 0.1
 	if land != null and land.data != null:
 		var foot := transform * Vector3(0.0, 0.0, DOCK_RAMP)
-		low_y = land.height_at(foot.x, foot.z) - 0.02
+		low_y = land.height_at(foot.x, foot.z) - 0.02 - position.y
 	var low := Vector3(0.0, low_y, DOCK_RAMP)
 	var high := Vector3(0.0, DOCK_TOP, 0.0)
 	var slope := high - low
@@ -265,7 +360,7 @@ func rail_start() -> float:
 	while z > -length:
 		for side: float in [-1.0, 1.0]:
 			var spot := transform * Vector3(side * (DOCK_WIDTH / 2.0 + 0.1), 0.0, z)
-			if land.height_at(spot.x, spot.z) < PondMap.WALL_AT + 0.02:
+			if land.height_at(spot.x, spot.z) - position.y < PondMap.WALL_AT + 0.02:
 				return z + 0.35
 		z -= 0.1
 	return -length
