@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "_note": "Achievements, in display order. Each earns a title to wear under your name; 'reward' is a cosmetic (data/cosmetics.json, reward: true) that can't be bought. 'goal' (AchievementRules): fish_total, fish_in (every kind in 'location'), fish_all (every kind), rarity (catch fish of 'rarity'), heaviest (one fish of 'count' kg), stat (a counter: night_fish, rain_fish, requests, sold_coins), level, skips, clothes (bought).",
+  "achievements": [
+    { "id": "first_bite",    "name": "First Bite",         "title": "Newcomer",          "text": "Catch your first fish",                "goal": "fish_total", "count": 1 },
+    { "id": "fish_50",       "name": "Hooked",             "title": "Angler",            "text": "Catch 50 fish",                        "goal": "fish_total", "count": 50 },
+    { "id": "fish_250",      "name": "Never Enough",       "title": "Keen Angler",       "text": "Catch 250 fish",                       "goal": "fish_total", "count": 250 },
+    { "id": "fish_1000",     "name": "A Thousand Tales",   "title": "Old Salt",          "text": "Catch 1000 fish",                      "goal": "fish_total", "count": 1000 },
+    { "id": "all_pond",      "name": "Pond Life",          "title": "Pond Keeper",       "text": "Catch every fish in Forest Pond",      "goal": "fish_in", "location": "forest_pond", "reward": "lily_hat" },
+    { "id": "all_lake",      "name": "Still Waters",       "title": "Lake Dreamer",      "text": "Catch every fish in Quiet Lake",       "goal": "fish_in", "location": "quiet_lake" },
+    { "id": "all_mountain",  "name": "Thin Air",           "title": "Mountaineer",       "text": "Catch every fish in the mountains",    "goal": "fish_in", "location": "mountain_lake" },
+    { "id": "all_coast",     "name": "Salt and Spray",     "title": "Sea Dog",           "text": "Catch every fish at the coast",        "goal": "fish_in", "location": "coast_pier", "reward": "captain_hat" },
+    { "id": "all_fish",      "name": "The Full Journal",   "title": "Master Angler",     "text": "Catch every fish in the game",         "goal": "fish_all", "reward": "fish_hat" },
+    { "id": "rare_10",       "name": "Good Eye",           "title": "Lucky Hook",        "text": "Catch 10 rare fish",                   "goal": "rarity", "rarity": "rare", "count": 10 },
+    { "id": "legendary_1",   "name": "Wait, Is That...",   "title": "Legend Finder",     "text": "Catch a legendary fish",               "goal": "rarity", "rarity": "legendary", "count": 1, "reward": "star_glasses" },
+    { "id": "heavy_50",      "name": "Mind Your Back",     "title": "Heavyweight",       "text": "Catch a fish of 50 kg or more",        "goal": "heaviest", "count": 50 },
+    { "id": "night_25",      "name": "Past Bedtime",       "title": "Night Owl",         "text": "Catch 25 fish at night",               "goal": "stat", "stat": "night_fish", "count": 25 },
+    { "id": "rain_25",       "name": "Already Wet",        "title": "Rain Lover",        "text": "Catch 25 fish in the rain",            "goal": "stat", "stat": "rain_fish", "count": 25, "reward": "rain_hat" },
+    { "id": "requests_5",    "name": "Happy to Help",      "title": "Helping Hand",      "text": "Fill 5 daily requests",                "goal": "stat", "stat": "requests", "count": 5 },
+    { "id": "requests_30",   "name": "Everybody's Friend", "title": "Local Favourite",   "text": "Fill 30 daily requests",               "goal": "stat", "stat": "requests", "count": 30, "reward": "flower_garland" },
+    { "id": "skips_6",       "name": "Plip Plop",          "title": "Stone Skipper",     "text": "Skip a stone 6 times",                 "goal": "skips", "count": 6 },
+    { "id": "skips_12",      "name": "Barely Touched It",  "title": "Skipping Champion", "text": "Skip a stone 12 times",                "goal": "skips", "count": 12 },
+    { "id": "sold_5000",     "name": "Open for Business",  "title": "Fishmonger",        "text": "Earn 5000 coins by selling fish",      "goal": "stat", "stat": "sold_coins", "count": 5000 },
+    { "id": "clothes_6",     "name": "Best Dressed",       "title": "Trendsetter",       "text": "Buy 6 pieces of clothing",             "goal": "clothes", "count": 6 },
+    { "id": "level_25",      "name": "Halfway There",      "title": "Veteran",           "text": "Reach level 25",                       "goal": "level", "count": 25 }
+  ]
+}

@@ -19,6 +19,7 @@ import { weatherAt, weatherForSpell } from "../src/rules/weatherRules.js";
 import { skipCount } from "../src/rules/skipRules.js";
 import { placeRefusal } from "../src/rules/propRules.js";
 import { board } from "../src/rules/recordRules.js";
+import { newlyEarned, progress as achievementProgress, target } from "../src/rules/achievementRules.js";
 import { dayNumber, handOver, requestsFor } from "../src/rules/requestRules.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -150,6 +151,15 @@ test("record boards match", () => {
   assert.equal(vectors.records.length, 5);
   for (const v of vectors.records) {
     assert.deepEqual(board(v.entries, v.fish_order, v.me), v.board, `me ${v.me}, ${v.entries.length} players`);
+  }
+});
+
+test("achievements match", () => {
+  assert.ok(vectors.achievements.length >= 6);
+  for (const v of vectors.achievements) {
+    assert.deepEqual(newlyEarned(content.achievements, v.facts, v.earned, content.allFish()), v.new);
+    assert.deepEqual(content.achievements.map((a) => achievementProgress(a, v.facts, content.allFish())), v.progress);
+    assert.deepEqual(content.achievements.map((a) => target(a, content.allFish())), v.targets);
   }
 });
 

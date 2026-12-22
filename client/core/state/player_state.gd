@@ -25,6 +25,26 @@ var journal := FishJournal.new()
 var requests_day := 0
 var requests_done: Array[String] = []
 
+## Counters for achievements that nothing else keeps (AchievementList.STATS -> number).
+var stats: Dictionary = {}
+## Achievements earned (ids), and the one whose title is worn under the name ("" = none).
+var achievements: Array[String] = []
+var title := ""
+
+
+func add_stat(stat: String, amount := 1) -> void:
+	stats[stat] = int(stats.get(stat, 0)) + amount
+
+
+## What counts towards achievements (AchievementRules).
+func achievement_facts() -> Dictionary:
+	var options := ContentDB.cosmetic_options()
+	var bought := owned_cosmetics.filter(func(id: StringName) -> bool:
+		var item := options.item(id)
+		return not item.is_empty() and not item.starter and not item.reward)
+	return {"journal": journal.to_dict(), "stats": stats, "best_skips": best_skips, "clothes": bought.size(),
+		"level": ProgressionRules.level_for(xp, ContentDB.fishing_settings())}
+
 
 func to_dict() -> Dictionary:
 	return {"inventory": inventory.to_dict(), "money": money, "xp": xp, "location_id": String(location_id),
@@ -33,6 +53,7 @@ func to_dict() -> Dictionary:
 		"gear": gear.to_dict(), "best_skips": best_skips,
 		"journal": journal.to_dict(),
 		"requests": {"day": requests_day, "done": requests_done.duplicate()},
+		"stats": stats.duplicate(), "achievements": achievements.duplicate(), "title": title,
 		"owned_props": Array(owned_props).map(func(id: StringName) -> String: return String(id))}
 
 
@@ -72,6 +93,18 @@ static func from_dict(data: Dictionary) -> PlayerState:
 		for id: Variant in owned:
 			if not StringName(str(id)) in state.owned_cosmetics:
 				state.owned_cosmetics.append(StringName(str(id)))
+	var saved_stats: Variant = data.get("stats")
+	if saved_stats is Dictionary:
+		for stat: String in AchievementList.STATS:
+			if int(saved_stats.get(stat, 0)) > 0:
+				state.stats[stat] = int(saved_stats[stat])
+	var earned: Variant = data.get("achievements", [])
+	if earned is Array:
+		for id: Variant in earned:
+			if not str(id) in state.achievements:
+				state.achievements.append(str(id))
+	if str(data.get("title", "")) in state.achievements:
+		state.title = str(data.title)
 	var props: Variant = data.get("owned_props", [])
 	if props is Array:
 		for id: Variant in props:

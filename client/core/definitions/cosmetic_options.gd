@@ -4,11 +4,13 @@ extends RefCounted
 
 ## Shapes CharacterModel knows how to draw.
 const SHAPES: Array[StringName] = [&"cap", &"beanie", &"wide_hat", &"bucket_hat", &"top_hat", &"crown",
-	&"glasses", &"sunglasses", &"bandana", &"scarf", &"bow_tie"]
+	&"glasses", &"sunglasses", &"bandana", &"scarf", &"bow_tie",
+	&"lily_hat", &"captain_hat", &"fish_hat", &"rain_hat", &"star_glasses", &"garland"]
 
 ## Each: {"id": StringName, "name": String}, in display order.
 var slots: Array[Dictionary] = []
-## Each: {"id", "name", "slot", "shape" (StringName except name), "color": Color, "price": int, "starter": bool}.
+## Each: {"id", "name", "slot", "shape" (StringName except name), "color": Color, "price": int, "starter": bool,
+## "reward": bool (comes with an achievement)}.
 var items: Array[Dictionary] = []
 var _by_id: Dictionary[StringName, Dictionary] = {}
 
@@ -38,12 +40,13 @@ static func from_dict(data: Dictionary, errors: PackedStringArray) -> CosmeticOp
 			"color": Color.from_string(str(entry.get("color", "")), Color.MAGENTA),
 			"price": int(entry.get("price", 0)),
 			"starter": bool(entry.get("starter", false)),
+			"reward": bool(entry.get("reward", false)),
 		}
 		if not slot_ids.has(item.slot):
 			errors.append("cosmetics.json: item '%s' uses unknown slot '%s'." % [id, item.slot])
 		if not item.shape in SHAPES:
 			errors.append("cosmetics.json: item '%s' uses unknown shape '%s'." % [id, item.shape])
-		if item.price < 0 or (not item.starter and item.price == 0):
+		if item.price < 0 or (not item.starter and not item.reward and item.price == 0):
 			errors.append("cosmetics.json: item '%s' needs a price above 0 (or to be a starter)." % id)
 		options.items.append(item)
 		options._by_id[id] = item
@@ -68,6 +71,11 @@ func items_in_slot(slot: StringName) -> Array[Dictionary]:
 		if entry.slot == slot:
 			result.append(entry)
 	return result
+
+
+## True if the clothes stall sells it (or everyone has it); rewards aren't shown there.
+func is_in_shop(id: StringName) -> bool:
+	return not item(id).is_empty() and not item(id).reward
 
 
 ## Ids everyone owns from the start.

@@ -4,7 +4,7 @@ Every message between the game and the server, one row each. Names live in
 `client/core/net/protocol.gd` and `server/src/protocol.ts`; the room state layout in
 `client/core/net/location_schema.gd` and `server/src/schema/LocationState.ts`.
 
-Protocol version: **15** (2: fishing; 3: saved progress, selling, takeover; 4: travel; 5: chat; 6: characters; 7: clothes; 8: gear; 9: weather; 10: sitting and emotes; 11: stone skipping; 12: props; 13: instruments; 14: record board; 15: daily requests). Bump it on both sides when a message or the state changes in a way an
+Protocol version: **16** (2: fishing; 3: saved progress, selling, takeover; 4: travel; 5: chat; 6: characters; 7: clothes; 8: gear; 9: weather; 10: sitting and emotes; 11: stone skipping; 12: props; 13: instruments; 14: record board; 15: daily requests; 16: achievements). Bump it on both sides when a message or the state changes in a way an
 older game can't handle; the server then refuses older games with "please update".
 
 ## Joining
@@ -34,6 +34,7 @@ share a room (up to 50 players).
 | `players.*.hat`, `face`, `neck` | string | Cosmetic item ids from `cosmetics.json` they wear ("" = nothing) |
 | `players.*.bobberStyle` | string | The bobber they use, from `gear.json` (others draw it in its colour) |
 | `players.*.pose` | string | Sitting or an emote (version 10): `wave`, `cheer`, `dance`, `nap`, `sit_log`, `sit_bench`, `sit_edge`, `play_guitar`, `play_ocarina`, `crouch`, `dash`, `catch` (showing off a caught fish), or "" when standing |
+| `players.*.title` | string | The achievement whose title they wear (version 16), "" = none |
 | `timeOfDay` | number | Hours since midnight, from the server's world clock (updated every second) |
 | `weather` | string | `clear`, `cloudy`, `rain` or `fog` (version 9), from `WeatherRules` with the server's seed and world time, updated every second. In rain, fish with the `rain` condition can bite. |
 | `requestDay` | number | Which day it is for the daily requests (version 15): whole days since 1 January 1970 on the server's calendar, so it changes at the server's midnight. |
@@ -150,6 +151,17 @@ Each stall keeper asks for one kind of fish a day. Nobody sends the requests: ga
 | `deliver_refused` | server → game | `{reason}` | Not at that stall, not enough fish, already done today, or the day has changed. |
 
 The server takes the lightest fish of that kind. `progress` also carries `requests`: `{day, done: [keeper]}`.
+
+## Achievements (version 16)
+
+The list is `data/achievements.json`; AchievementRules (`core/rules/achievement_rules.gd` = `rules/achievementRules.ts`) says how far a player is. The server hands them out whenever it saves a player's progress, and on joining (for progress from before they existed), together with their reward item.
+
+| Message | Direction | Data | Meaning |
+|---|---|---|---|
+| `achieved` | server → game | `{ids}` | Newly earned. Comes just before a `progress` that includes them. |
+| `title` | game → server | `{title}` | Wear the title of this earned achievement (its id, "" = none). Unearned ones are ignored. |
+
+`players.*.title` is the achievement id whose title that player wears. `progress` also carries `achievements` (ids), `title` and `stats` (`night_fish`, `rain_fish`, `requests`, `sold_coins`: counters that nothing else keeps).
 
 ## Fish journal
 

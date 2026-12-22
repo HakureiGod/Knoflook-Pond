@@ -67,6 +67,8 @@ signal requests_changed()
 ## A stall keeper got their fish (the bag, coins and XP have changed already).
 signal request_filled(keeper: String, coins: int, xp: int)
 signal deliver_refused(reason: String)
+## Achievements were earned (they wait in `new_achievements` until shown), or the title changed.
+signal achievements_changed()
 
 ## Props out in this place: [{key, prop, owner, x, z, yaw}]. `owner` is a session id online and ""
 ## offline; is_mine() tells whose. They go back in the owner's bag when the owner leaves.
@@ -233,6 +235,16 @@ func fish_in_bag(fish_id: StringName) -> int:
 ## Hands a stall keeper today's fish. Answered with request_filled or deliver_refused.
 func request_deliver(_keeper: String) -> void:
 	_not_implemented("request_deliver")
+
+
+## Achievements earned but not announced yet (ids). The game world shows and empties this; it's a
+## list because some can be earned before the world is there (progress from before they existed).
+var new_achievements: Array[String] = []
+
+
+## Wears the title of an earned achievement ("" = no title). Answered with achievements_changed.
+func request_title(_achievement_id: String) -> void:
+	_not_implemented("request_title")
 
 
 ## Asks for the record board; answered with records_received.

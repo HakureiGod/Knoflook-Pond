@@ -184,6 +184,17 @@ def level_up():
     return normalize(out, 0.7)
 
 
+def achievement():
+    """Two bright bells and a soft chord."""
+    out = np.zeros(int(1.5 * RATE))
+    for at, f in [(0.0, 880.0), (0.13, 1318.5)]:
+        n = int(0.9 * RATE)
+        place(out, tone(f, 0.9, (1.0, 0.0, 0.3, 0.0, 0.1)) * env(n, 0.002, 0.8) * decay(n, 0.3), at)
+    for f in [440.0, 554.37, 659.25]:
+        place(out, note(f, 1.1, 0.2) * 0.35, 0.13)
+    return normalize(out, 0.6)
+
+
 def footstep(kind):
     s = 0.12
     n = int(s * RATE)
@@ -386,7 +397,7 @@ def main(out_dir):
         "step_wood": footstep("wood"), "jump": jump(), "land": land(), "ui_click": ui_click(),
         "ui_open": ui_open(), "chat_pop": chat_pop(), "quack": quack(), "bird_flap": bird_flap(),
         "skip": skip(), "plunk": plunk(),
-        "guitar_note": guitar_note(), "ocarina_note": ocarina_note(),
+        "guitar_note": guitar_note(), "ocarina_note": ocarina_note(), "achievement": achievement(),
     }
     for name, x in effects.items():
         write_wav(os.path.join(out_dir, "sfx", name + ".wav"), x)

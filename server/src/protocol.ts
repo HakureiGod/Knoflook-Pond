@@ -2,7 +2,7 @@
 // Every message is described in docs/protocol.md.
 
 /** Bump when a message or the room state changes in a way old games can't handle. */
-export const PROTOCOL_VERSION = 15;
+export const PROTOCOL_VERSION = 16;
 
 /** The room the game joins, one per location (split by the `location` join option). */
 export const LOCATION_ROOM = "location";
@@ -29,6 +29,7 @@ export const Msg = {
   note: "note",
   records: "records",
   deliver: "deliver",
+  title: "title",
   // server -> game
   pong: "pong",
   moveRejected: "move_rejected",
@@ -51,6 +52,7 @@ export const Msg = {
   propRefused: "prop_refused",
   delivered: "delivered",
   deliverRefused: "deliver_refused",
+  achieved: "achieved",
   // server -> everyone in the room
   caught: "caught",
   skipped: "skipped",

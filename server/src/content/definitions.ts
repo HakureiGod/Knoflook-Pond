@@ -78,6 +78,25 @@ export interface CosmeticItem {
   slot: string;
   price: number;
   starter: boolean;
+  /** Comes with an achievement; can't be bought. */
+  reward: boolean;
+}
+
+export const ACHIEVEMENT_GOALS = ["fish_total", "fish_in", "fish_all", "rarity", "heaviest", "stat", "level", "skips", "clothes"] as const;
+/** Counters kept only for achievements (PlayerProgress.stats). */
+export const ACHIEVEMENT_STATS = ["night_fish", "rain_fish", "requests", "sold_coins"] as const;
+export type AchievementStat = (typeof ACHIEVEMENT_STATS)[number];
+
+/** One achievement (data/achievements.json); fields its goal doesn't use are empty. */
+export interface Achievement {
+  id: string;
+  goal: (typeof ACHIEVEMENT_GOALS)[number];
+  count: number;
+  location: string;
+  rarity: number;
+  stat: string;
+  /** Cosmetic item id, or "". */
+  reward: string;
 }
 
 export const GEAR_KINDS = ["rod", "bobber", "bait", "bag"] as const;
@@ -228,12 +247,32 @@ export function parseCosmeticOptions(data: Json, errors: string[]): CosmeticOpti
       errors.push(`cosmetics.json: an item has no id or a duplicate id ('${id}').`);
       continue;
     }
-    const item = { id, slot: String(e.slot ?? ""), price: int(e.price, 0), starter: e.starter === true };
+    const item = { id, slot: String(e.slot ?? ""), price: int(e.price, 0), starter: e.starter === true, reward: e.reward === true };
     if (!slots.has(item.slot)) errors.push(`cosmetics.json: item '${id}' uses unknown slot '${item.slot}'.`);
-    if (item.price < 0 || (!item.starter && item.price === 0)) errors.push(`cosmetics.json: item '${id}' needs a price above 0 (or to be a starter).`);
+    if (item.price < 0 || (!item.starter && !item.reward && item.price === 0)) errors.push(`cosmetics.json: item '${id}' needs a price above 0 (or to be a starter).`);
     items.set(id, item);
   }
   return { items, starterIds: [...items.values()].filter((i) => i.starter).map((i) => i.id) };
+}
+
+export function parseAchievements(data: Json, errors: string[]): Achievement[] {
+  const list: Achievement[] = [];
+  for (const entry of Array.isArray(data.achievements) ? data.achievements : []) {
+    const e = obj(entry);
+    const id = String(e.id ?? "");
+    if (!id || list.some((a) => a.id === id)) {
+      errors.push(`achievements.json: an achievement has no id or a duplicate id ('${id}').`);
+      continue;
+    }
+    const achievement: Achievement = {
+      id, goal: String(e.goal ?? "") as Achievement["goal"], count: int(e.count, 0), location: String(e.location ?? ""),
+      rarity: RARITIES.indexOf(String(e.rarity ?? "") as (typeof RARITIES)[number]), stat: String(e.stat ?? ""), reward: String(e.reward ?? ""),
+    };
+    if (!ACHIEVEMENT_GOALS.includes(achievement.goal)) errors.push(`achievements.json: '${id}' has unknown goal '${e.goal}'.`);
+    if (achievement.goal !== "fish_in" && achievement.goal !== "fish_all" && achievement.count < 1) errors.push(`achievements.json: '${id}' needs a count.`);
+    list.push(achievement);
+  }
+  return list;
 }
 
 export function parseGearOptions(data: Json, errors: string[]): GearOptions {

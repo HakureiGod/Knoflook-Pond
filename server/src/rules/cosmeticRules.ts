@@ -7,7 +7,7 @@ import { COSMETIC_SLOTS, type Appearance, type CosmeticItem } from "../content/d
 export function buyRefusal(item: CosmeticItem | undefined, money: number, owned: readonly string[]): string {
   if (!item) return "That item isn't sold here.";
   if (owned.includes(item.id)) return "You already own that.";
-  if (item.starter) return "That item isn't sold here.";
+  if (item.starter || item.reward) return "That item isn't sold here.";
   if (money < item.price) return `You need ${item.price - money} more coins.`;
   return "";
 }

@@ -10,7 +10,7 @@
 import type { ContentDb } from "../content/contentDb.js";
 import type { FishDef } from "../content/definitions.js";
 import { areaAt, isWater, type Layout } from "../content/layouts.js";
-import { eligibleFish, rollBiteDelay, rollFish, rollWeight, type Rand } from "../rules/catchRules.js";
+import { eligibleFish, hourInRange, rollBiteDelay, rollFish, rollWeight, type Rand } from "../rules/catchRules.js";
 import { MAX_TICKS, ReelSim, TICKS_PER_SECOND, withSeed, type ReelChallenge } from "../rules/reelSim.js";
 import { catchXp, levelFor } from "../rules/progressionRules.js";
 import { isRaining } from "../rules/weatherRules.js";
@@ -201,6 +201,8 @@ export class FishingSystem {
     const now = Math.floor(this.host.now() / 1000);
     const caught = progress.addFish(cast.fish.id, cast.weightKg, now);
     const journal = progress.recordCatch(cast.fish.id, cast.weightKg, now);
+    if (hourInRange(this.host.timeOfDay(), settings.conditionHours.night)) progress.addStat("night_fish");
+    if (isRaining(this.host.weather())) progress.addStat("rain_fish");
     const levelBefore = levelFor(progress.xp, settings);
     const xpGained = catchXp(cast.fish, cast.weightKg, settings);
     progress.xp += xpGained;

@@ -36,6 +36,7 @@ static func build() -> Dictionary:
 		"requests": _requests(),
 		"hand_over": _hand_over(),
 		"day_numbers": _day_numbers(),
+		"achievements": _achievements(),
 	}
 
 
@@ -271,6 +272,29 @@ static func _toggles_for(pattern: String, challenge: ReelChallenge, seed: int) -
 				tick += 5 + (i * 37 + seed % 1000) % 31
 				i += 1
 	return toggles
+
+
+## Every achievement for players at different points: nothing done, some, a lot.
+static func _achievements() -> Array:
+	var result: Array = []
+	var all_fish := ContentDB.all_fish()
+	var list := ContentDB.achievements().all
+	for step: int in 6:
+		var journal := {}
+		for i: int in all_fish.size():
+			if i % 5 < step:
+				var fish_def := all_fish[i]
+				journal[String(fish_def.id)] = {"count": 1 + i * step * step, "heaviest_kg": lerpf(fish_def.weight_kg_min, fish_def.weight_kg_max, step / 5.0)}
+		var facts := {"journal": journal, "level": 1 + step * 6, "best_skips": step * 3, "clothes": step * 2,
+			"stats": {"night_fish": step * 9, "rain_fish": step * 5, "requests": step * 7, "sold_coins": step * 1700}}
+		var earned: Array[String] = []
+		if step == 3:
+			earned.append("fish_50")
+		result.append({"facts": facts, "earned": earned,
+			"new": AchievementRules.newly_earned(list, facts, earned, all_fish),
+			"progress": list.map(func(a: Dictionary) -> int: return AchievementRules.progress(a, facts, all_fish)),
+			"targets": list.map(func(a: Dictionary) -> int: return AchievementRules.target(a, all_fish))})
+	return result
 
 
 ## Record boards for a few groups of players: nobody, one player alone, and a crowd with ties

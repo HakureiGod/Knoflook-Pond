@@ -84,6 +84,7 @@ func restore_player(state: PlayerState) -> void:
 	state.inventory.capacity = maxi(state.inventory.capacity,
 		GearRules.bag_capacity(ContentDB.fishing_settings(), state.gear, ContentDB.gear_options()))
 	player = state
+	_award_achievements()
 	inventory_changed.emit()
 	wallet_changed.emit(player.money)
 	xp_changed.emit(player.xp)
@@ -99,6 +100,7 @@ func request_skip(angle: float, power: float, from: Vector3, direction: Vector3)
 	var new_best := skips > player.best_skips
 	if new_best:
 		player.best_skips = skips
+		_award_achievements()
 	stone_skipped.emit("", "", skips, from, direction, true, new_best)
 
 
@@ -126,6 +128,8 @@ func request_deliver(keeper: String) -> void:
 		player.requests_day = request_day
 		player.requests_done.clear()
 	player.requests_done.append(keeper)
+	player.add_stat("requests")
+	_award_achievements()
 	inventory_changed.emit()
 	wallet_changed.emit(player.money)
 	xp_changed.emit(player.xp)
@@ -134,6 +138,27 @@ func request_deliver(keeper: String) -> void:
 	var level_after := ProgressionRules.level_for(player.xp, settings)
 	if level_after > level_before:
 		EventBus.level_reached.emit(level_after)
+
+
+func request_title(achievement_id: String) -> void:
+	if achievement_id.is_empty() or achievement_id in player.achievements:
+		player.title = achievement_id
+		achievements_changed.emit()
+
+
+## Hands out every achievement reached by now, with its reward (the same as the server's
+## awardAchievements). Called after everything that can count.
+func _award_achievements() -> void:
+	var list := ContentDB.achievements()
+	var earned := AchievementRules.newly_earned(list.all, player.achievement_facts(), player.achievements, ContentDB.all_fish())
+	player.achievements.append_array(earned)
+	for id: String in player.achievements:
+		var reward: StringName = list.get_one(id).get("reward", &"")
+		if not reward.is_empty() and not reward in player.owned_cosmetics:
+			player.owned_cosmetics.append(reward)
+	if not earned.is_empty():
+		new_achievements.append_array(earned)
+		achievements_changed.emit()
 
 
 ## Offline the board holds just this player.
@@ -229,6 +254,8 @@ func request_sell(fish_uids: Array[int]) -> void:
 		return
 	var coins := EconomyRules.sale_total(sold, ContentDB.fishing_settings())
 	player.money += coins
+	player.add_stat("sold_coins", coins)
+	_award_achievements()
 	inventory_changed.emit()
 	wallet_changed.emit(player.money)
 	fish_sold.emit(sold.size(), coins)
@@ -257,6 +284,7 @@ func request_buy(item_id: StringName) -> void:
 		return
 	player.money -= int(item.price)
 	player.owned_cosmetics.append(item_id)
+	_award_achievements()
 	wallet_changed.emit(player.money)
 	item_bought.emit(item_id)
 
@@ -333,6 +361,11 @@ func _resolve(landed: bool) -> void:
 		result.new_species = journal_flags == FishJournal.NEW_SPECIES
 		result.new_record = journal_flags == FishJournal.NEW_RECORD
 		_award_xp(result)
+		if CatchRules.hour_in_range(clock.time_of_day, ContentDB.fishing_settings().condition_hours[&"night"]):
+			player.add_stat("night_fish")
+		if WeatherRules.is_raining(weather):
+			player.add_stat("rain_fish")
+		_award_achievements()
 	cancel_cast()
 	catch_resolved.emit(result)
 	if result.caught_fish != null or result.landed:

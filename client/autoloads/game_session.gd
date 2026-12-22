@@ -30,6 +30,7 @@ func _ready() -> void:
 	local.appearance_changed.connect(request_save)
 	local.item_bought.connect(func(_id: StringName) -> void: request_save())
 	local.gear_changed.connect(request_save)
+	local.achievements_changed.connect(request_save)
 	local.stone_skipped.connect(func(_id: String, _name: String, _skips: int, _from: Vector3, _dir: Vector3, _self: bool, new_best: bool) -> void:
 		if new_best:
 			request_save())

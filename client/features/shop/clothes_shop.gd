@@ -105,7 +105,7 @@ func _on_refused(reason: String) -> void:
 
 func _first_unowned() -> StringName:
 	for item: Dictionary in ContentDB.cosmetic_options().items:
-		if not item.id in GameSession.authority.player.owned_cosmetics:
+		if not item.reward and not item.id in GameSession.authority.player.owned_cosmetics:
 			return item.id
 	return &""
 
@@ -186,6 +186,8 @@ func _build() -> void:
 	for slot: Dictionary in cosmetics.slots:
 		_list.add_child(_label(slot.name, 18, COLOR_COINS))
 		for item: Dictionary in cosmetics.items_in_slot(slot.id):
+			if not cosmetics.is_in_shop(item.id):
+				continue  # comes with an achievement
 			var button := Button.new()
 			button.toggle_mode = true
 			button.focus_mode = Control.FOCUS_NONE
