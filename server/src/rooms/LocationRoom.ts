@@ -22,6 +22,7 @@ import { refusalReason } from "../rules/travelRules.js";
 import { buyRefusal, wearsOnlyOwned } from "../rules/cosmeticRules.js";
 import { bagCapacity, buyRefusal as gearBuyRefusal, canUse } from "../rules/gearRules.js";
 import { Contest } from "../systems/contest.js";
+import { MOVE_CODE_MINUTES, moveCodes } from "../systems/moveCodes.js";
 import { ChatLimiter } from "../systems/chat.js";
 import { dayNumber, handOver, requestFor } from "../rules/requestRules.js";
 import { levelFor } from "../rules/progressionRules.js";
@@ -104,6 +105,7 @@ interface Seat {
   lastSkipAt: number;
   lastNoteAt?: number;
   lastRecordsAt?: number;
+  lastMoveCodeAt?: number;
 }
 
 export interface SkipData {
@@ -120,7 +122,8 @@ export interface JoinOptions {
   protocol?: unknown;
 }
 
-/** A short public id from the secret guest key (the key itself never leaves the server). */
+/** A short public id from the secret guest key. The key itself only ever goes to another device of
+ *  the same player, traded for a code (systems/moveCodes.ts). */
 export function guestIdFor(guestKey: string): string {
   return createHash("sha256").update(guestKey).digest("hex").slice(0, 16);
 }
@@ -214,6 +217,9 @@ export class LocationRoom extends Room {
     },
     [Msg.deliver]: (client: Client, data: { keeper?: unknown; day?: unknown }) => {
       this.handleDeliver(client, data);
+    },
+    [Msg.moveCode]: (client: Client, data: { key?: unknown }) => {
+      this.handleMoveCode(client, data);
     },
     [Msg.title]: (client: Client, data: { title?: unknown }) => {
       this.handleTitle(client, data);
@@ -390,6 +396,17 @@ export class LocationRoom extends Room {
     if (!progress) return;
     const ids = progress.awardAchievements(content.achievements, content.cosmetics, content.settings, content.allFish());
     if (ids.length > 0) client?.send(Msg.achieved, { ids });
+  }
+
+  /** `move_code` message: a code to play this character on another device. The game sends its guest
+   *  key along, since the server only remembers what it hashes to. At most one a second. */
+  handleMoveCode(client: Client, data: { key?: unknown }, now = Date.now()): void {
+    const seat = this.seats.get(client.sessionId);
+    if (!seat || typeof data?.key !== "string" || guestIdFor(data.key) !== seat.guestId) return;
+    if (now - (seat.lastMoveCodeAt ?? -1000) < 1000) return;
+    seat.lastMoveCodeAt = now;
+    const code = moveCodes.create({ guestKey: data.key, name: seat.name, location: this.locationId });
+    client.send(Msg.moveCode, { code, minutes: MOVE_CODE_MINUTES });
   }
 
   /** Moves the contest along; when it ends, pays everyone who took part and is still here. */

@@ -34,3 +34,19 @@ func test_public_server_file_is_valid() -> void:
 	check(FileAccess.file_exists(OnlineIdentity.ONLINE_CONFIG), "data/online.json exists")
 	var address := OnlineIdentity.public_server()
 	check(address.is_empty() or address.begins_with("wss://"), "the public server is empty or secure")
+
+
+func test_taking_over_a_character_keeps_the_old_one() -> void:
+	var identity := OnlineIdentity.new()
+	identity.player_name = "Old Pike"
+	identity.guest_key = "old-key-0123456789"
+	identity.take_over("New Carp", "new-key-0123456789", "quiet_lake")
+	check_equal([identity.player_name, identity.guest_key, identity.last_location], ["New Carp", "new-key-0123456789", "quiet_lake"], "the new one")
+	identity.take_over("New Carp", "new-key-0123456789", "quiet_lake")
+	check_equal(identity.previous.name, "Old Pike", "the same code twice doesn't lose the old one")
+	identity.swap_back()
+	check_equal([identity.player_name, identity.guest_key], ["Old Pike", "old-key-0123456789"], "back again")
+	check_equal(identity.previous.name, "New Carp", "and the other is kept")
+	var fresh := OnlineIdentity.new()
+	fresh.take_over("New Carp", "new-key-0123456789", "quiet_lake")
+	check(fresh.previous.is_empty(), "a device that never played online has nothing to keep")

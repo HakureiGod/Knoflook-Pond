@@ -187,6 +187,10 @@ func request_deliver(keeper: String) -> void:
 	net.send(Protocol.DELIVER, {"keeper": keeper, "day": request_day})
 
 
+func request_move_code() -> void:
+	net.send(Protocol.MOVE_CODE, {"key": _guest_key})
+
+
 func request_title(achievement_id: String) -> void:
 	net.send(Protocol.TITLE, {"title": achievement_id})
 
@@ -396,6 +400,9 @@ func _on_message(type: String, data: Variant) -> void:
 					EventBus.level_reached.emit(int(data.get("new_level", 0)))
 		Protocol.DELIVER_REFUSED:
 			deliver_refused.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
+		Protocol.MOVE_CODE:
+			if data is Dictionary:
+				move_code_received.emit(str(data.get("code", "")), int(data.get("minutes", 10)))
 		Protocol.CONTEST:
 			if data is Dictionary:
 				_on_contest(data)

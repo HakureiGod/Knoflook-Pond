@@ -71,6 +71,8 @@ signal deliver_refused(reason: String)
 signal achievements_changed()
 ## Online only: the fishing contest here was announced, began, has new standings or ended (`contest`).
 signal contest_changed()
+## Online only: the code to play this character on another device, and how long it works.
+signal move_code_received(code: String, minutes: int)
 
 ## Props out in this place: [{key, prop, owner, x, z, yaw}]. `owner` is a session id online and ""
 ## offline; is_mine() tells whose. They go back in the owner's bag when the owner leaves.
@@ -242,6 +244,11 @@ func request_deliver(_keeper: String) -> void:
 ## Achievements earned but not announced yet (ids). The game world shows and empties this; it's a
 ## list because some can be earned before the world is there (progress from before they existed).
 var new_achievements: Array[String] = []
+
+
+## Online only: asks for a code to play this character on another device (move_code_received).
+func request_move_code() -> void:
+	pass
 
 
 ## Online only: the fishing contest in this place, or {} (see `contest` in docs/protocol.md):

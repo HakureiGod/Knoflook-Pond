@@ -14,6 +14,27 @@ var server := default_server()
 var guest_key := ""
 ## The location the player was last in online (where "Play online" joins next time).
 var last_location := "forest_pond"
+## The character this device played before it took over another one with a code, to go back to:
+## {name, guest_key, last_location}, or {}.
+var previous := {}
+
+
+## Plays as another character from now on (from a move code). The one this device had is kept in
+## `previous`.
+func take_over(new_name: String, new_key: String, location: String) -> void:
+	if new_key == guest_key:
+		return  # already this one
+	if not player_name.is_empty():  # never played online here: nothing worth keeping
+		previous = {"name": player_name, "guest_key": guest_key, "last_location": last_location}
+	player_name = new_name
+	guest_key = new_key
+	last_location = location
+
+
+## Swaps back to the character from before; the current one takes its place in `previous`.
+func swap_back() -> void:
+	if not previous.is_empty():
+		take_over(str(previous.name), str(previous.guest_key), str(previous.last_location))
 
 
 ## The secure public address of the shared server, from res://data/online.json (written by
@@ -89,6 +110,10 @@ static func load_or_create() -> OnlineIdentity:
 			identity.server = str(data.get("server", default_server()))
 			identity.guest_key = str(data.get("guest_key", ""))
 			identity.last_location = str(data.get("last_location", "forest_pond"))
+			var before: Variant = data.get("previous")
+			if before is Dictionary and str(before.get("guest_key", "")).length() >= 16:
+				identity.previous = {"name": str(before.get("name", "")), "guest_key": str(before.guest_key),
+					"last_location": str(before.get("last_location", "forest_pond"))}
 	# A home address saved earlier can't work from the secure web page: start from the public one.
 	if address_problem(identity.server, page_is_secure()) != "":
 		identity.server = default_server()
@@ -104,7 +129,7 @@ func save() -> void:
 		push_warning("OnlineIdentity: can't write %s." % PATH)
 		return
 	file.store_string(JSON.stringify({"name": player_name, "server": server, "guest_key": guest_key,
-		"last_location": last_location}, "\t"))
+		"last_location": last_location, "previous": previous}, "\t"))
 
 
 ## Remembers where the player is online, for the next "Play online".

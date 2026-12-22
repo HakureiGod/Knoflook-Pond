@@ -15,6 +15,13 @@ var _connect_button: Button
 var _test_guest: CheckBox
 var _join_key := ""
 var _status: Label
+## The part for a code from another device (hidden until asked for).
+var _code_button: Button
+var _code_row: HBoxContainer
+var _code_edit: LineEdit
+var _use_code_button: Button
+var _swap_button: Button
+var _mover: NetworkClient
 
 
 func _ready() -> void:
@@ -22,6 +29,7 @@ func _ready() -> void:
 	_build()
 	_name_edit.text = _identity.player_name
 	_server_edit.text = _identity.server
+	_show_swap_button()
 	var public := OnlineIdentity.public_server()
 	_public_button.visible = not public.is_empty()
 	if _identity.server == public and not public.is_empty():
@@ -52,6 +60,57 @@ func _connect() -> void:
 	_join_key = key
 	var start := StringName(_identity.last_location) if ContentDB.location(StringName(_identity.last_location)) != null else START_LOCATION
 	_authority.join(_identity.server, _identity.player_name, key, start)
+
+
+## Trades the typed code for the character on the other device.
+func _use_code() -> void:
+	var code := _code_edit.text.strip_edges()
+	if code.is_empty():
+		_status.text = "Type the code first. Get it on your other device: Settings > Play on another device."
+		return
+	var server := OnlineIdentity.normalize_address(_server_edit.text)
+	var problem := OnlineIdentity.address_problem(server, OnlineIdentity.page_is_secure())
+	if not problem.is_empty():
+		_status.text = problem
+		return
+	_use_code_button.disabled = true
+	_status.text = "Checking the code..."
+	_mover = NetworkClient.new()
+	_mover.connection_failed.connect(func(message: String) -> void:
+		_use_code_button.disabled = false
+		_status.text = RegEx.create_from_string(" \\(code -?\\d+\\)$").sub(message, ""))
+	_mover.message_received.connect(_on_moved)
+	_mover.join(server, Protocol.MOVE_ROOM, null, [], {"protocol": Protocol.VERSION, "code": code})
+
+
+func _on_moved(type: String, data: Variant) -> void:
+	if type != Protocol.MOVED or not data is Dictionary or str(data.get("key", "")).length() < 16:
+		return
+	_mover.leave()
+	_identity.server = OnlineIdentity.normalize_address(_server_edit.text)
+	_identity.take_over(str(data.get("name", "")), str(data.key), str(data.get("location", START_LOCATION)))
+	_identity.save()
+	_name_edit.text = _identity.player_name
+	_use_code_button.disabled = false
+	_code_edit.text = ""
+	_code_row.visible = false
+	_code_button.visible = true
+	_show_swap_button()
+	_status.text = "It worked! This device now plays as %s too. Press Join." % _identity.player_name
+
+
+## Back to the character this device had before the code (and the other way round).
+func _swap_character() -> void:
+	_identity.swap_back()
+	_identity.save()
+	_name_edit.text = _identity.player_name
+	_show_swap_button()
+	_status.text = "You're %s again. Press Join." % _identity.player_name
+
+
+func _show_swap_button() -> void:
+	_swap_button.visible = not _identity.previous.is_empty()
+	_swap_button.text = "Switch to %s" % _identity.previous.get("name", "")
 
 
 func _on_joined() -> void:
@@ -108,6 +167,28 @@ func _build() -> void:
 	_public_button.custom_minimum_size = Vector2(0, 40)
 	_public_button.add_theme_font_size_override("font_size", 16)
 	column.add_child(_public_button)
+	_code_button = _button("I have a code from another device", func() -> void:
+		_code_button.visible = false
+		_code_row.visible = true)
+	_code_button.custom_minimum_size = Vector2(0, 40)
+	_code_button.add_theme_font_size_override("font_size", 16)
+	column.add_child(_code_button)
+	_code_row = HBoxContainer.new()
+	_code_row.add_theme_constant_override("separation", 12)
+	_code_row.visible = false
+	column.add_child(_code_row)
+	_code_edit = _line_edit("ABCD-2345")
+	_code_edit.max_length = 12
+	_code_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_code_row.add_child(_code_edit)
+	WebTextInput.attach(_code_edit, "The code from your other device")
+	_code_edit.text_submitted.connect(func(_text: String) -> void: _use_code())
+	_use_code_button = _button("Use code", _use_code)
+	_code_row.add_child(_use_code_button)
+	_swap_button = _button("", _swap_character)
+	_swap_button.custom_minimum_size = Vector2(0, 40)
+	_swap_button.add_theme_font_size_override("font_size", 16)
+	column.add_child(_swap_button)
 	# Development only: a second game window on the same PC needs its own guest.
 	_test_guest = CheckBox.new()
 	_test_guest.text = "New test guest (for a second window on this PC)"
