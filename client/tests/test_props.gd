@@ -12,7 +12,7 @@ func _authority(money: int) -> LocalAuthority:
 
 func test_the_catalog_loads() -> void:
 	var catalog := ContentDB.prop_catalog()
-	check_equal(catalog.items.size(), 8, "six props and two instruments")
+	check_equal(catalog.items.size(), 9, "six props, two instruments and the contest cup")
 	check(catalog.item(&"deck_chair").seat, "the deck chair is a seat")
 	check(catalog.item(&"nope").is_empty(), "unknown props are empty")
 

@@ -69,6 +69,8 @@ signal request_filled(keeper: String, coins: int, xp: int)
 signal deliver_refused(reason: String)
 ## Achievements were earned (they wait in `new_achievements` until shown), or the title changed.
 signal achievements_changed()
+## Online only: the fishing contest here was announced, began, has new standings or ended (`contest`).
+signal contest_changed()
 
 ## Props out in this place: [{key, prop, owner, x, z, yaw}]. `owner` is a session id online and ""
 ## offline; is_mine() tells whose. They go back in the owner's bag when the owner leaves.
@@ -240,6 +242,12 @@ func request_deliver(_keeper: String) -> void:
 ## Achievements earned but not announced yet (ids). The game world shows and empties this; it's a
 ## list because some can be earned before the world is there (progress from before they existed).
 var new_achievements: Array[String] = []
+
+
+## Online only: the fishing contest in this place, or {} (see `contest` in docs/protocol.md):
+## {phase ("soon", "on" or "over"), kind, ends_at (Time.get_ticks_msec), minutes, rows, rank, value,
+## fishers, coins, win, cup}.
+var contest: Dictionary = {}
 
 
 ## Wears the title of an earned achievement ("" = no title). Answered with achievements_changed.

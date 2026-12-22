@@ -62,6 +62,8 @@ var journal_screen: JournalScreen
 var records_screen: RecordsScreen
 var achievements_screen: AchievementsScreen
 var achievement_banner: AchievementBanner
+var contest_panel: ContestPanel
+var _contest_phase := ""
 var emote_bar: EmoteBar
 var _fullscreen_button: Button
 ## Opens chat on touchscreens (there is no Enter key there). Online only.
@@ -193,6 +195,11 @@ func _ready() -> void:
 		if player != null:
 			player.set_pose(&""))
 	authority.note_played.connect(_on_note_played)
+	if authority.is_online():
+		contest_panel = ContestPanel.new()
+		contest_panel.name = "ContestPanel"
+		add_child(contest_panel)
+		authority.contest_changed.connect(_on_contest_changed)
 	bag_screen = BagScreen.new()
 	bag_screen.name = "BagScreen"
 	add_child(bag_screen)
@@ -234,7 +241,8 @@ func _ready() -> void:
 	achievement_banner.name = "AchievementBanner"
 	achievement_banner.can_show = func() -> bool:  # after showing off the catch, and not over menus
 		return player != null and not fishing.is_busy() and not character_creator.visible \
-			and not bag_screen.visible and not achievements_screen.visible and not _fade.visible
+			and not bag_screen.visible and not achievements_screen.visible and not _fade.visible \
+			and _message_label.modulate.a < 0.05  # a message is in the same spot
 	add_child(achievement_banner)
 	move_child(achievement_banner, bag_screen.get_index())  # menus go over it
 	authority.stone_skipped.connect(_on_stone_skipped)
@@ -618,6 +626,31 @@ func _on_catch_for_request(result: CatchResult) -> void:
 		var fish_name := ContentDB.fish(result.fish_id).display_name
 		_request_news = ("%d of %d %s for the %s" % [have, count, fish_name, stall] if have < count
 			else "That's all the %s for the %s!" % [fish_name, stall])
+
+
+## Says so when a contest is announced, begins or ends (the panel shows the rest).
+func _on_contest_changed() -> void:
+	var contest := GameSession.authority.contest
+	var phase := str(contest.get("phase", ""))
+	if phase == _contest_phase:
+		return
+	var before := _contest_phase
+	_contest_phase = phase
+	var kind_name := str(ContestPanel.KIND_NAMES.get(str(contest.get("kind", "")), "")).to_lower()
+	match phase:
+		"soon":
+			Sound.play(&"contest", 0.6, 0.0)
+			EventBus.toast_requested.emit("A fishing contest starts here soon: %s!" % kind_name)
+		"on":
+			if before == "soon":
+				Sound.play(&"contest", 1.0, 0.0)
+				EventBus.toast_requested.emit("The contest has started: %s wins!" % kind_name)
+			else:  # we just walked in
+				EventBus.toast_requested.emit("There's a fishing contest going on here!")
+		"over":
+			Sound.play(&"level_up" if contest.win else &"contest", 1.0, 0.0)
+			if contest.win:
+				EventBus.toast_requested.emit("You won the contest! +%d coins%s" % [int(contest.coins), " and a golden cup" if contest.cup else ""])
 
 
 func _toggle_fullscreen() -> void:

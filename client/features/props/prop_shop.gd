@@ -129,6 +129,8 @@ func _build() -> void:
 	list.add_theme_constant_override("separation", 4)
 	row.add_child(list)
 	for item: Dictionary in ContentDB.prop_catalog().items:
+		if item.reward:
+			continue
 		var button := Button.new()
 		button.toggle_mode = true
 		button.focus_mode = Control.FOCUS_NONE

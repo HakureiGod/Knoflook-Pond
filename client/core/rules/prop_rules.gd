@@ -13,7 +13,7 @@ const SPACING := 1.2
 
 
 static func buy_refusal(item: Dictionary, money: int, owned: Array) -> String:
-	if item.is_empty():
+	if item.is_empty() or item.get("reward", false):
 		return "That isn't for sale."
 	if _has(owned, item.id):
 		return "You already have one."

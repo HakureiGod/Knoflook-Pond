@@ -84,7 +84,7 @@ export interface CosmeticItem {
 
 export const ACHIEVEMENT_GOALS = ["fish_total", "fish_in", "fish_all", "rarity", "heaviest", "stat", "level", "skips", "clothes"] as const;
 /** Counters kept only for achievements (PlayerProgress.stats). */
-export const ACHIEVEMENT_STATS = ["night_fish", "rain_fish", "requests", "sold_coins"] as const;
+export const ACHIEVEMENT_STATS = ["night_fish", "rain_fish", "requests", "sold_coins", "contests", "contest_wins"] as const;
 export type AchievementStat = (typeof ACHIEVEMENT_STATS)[number];
 
 /** One achievement (data/achievements.json); fields its goal doesn't use are empty. */
@@ -130,6 +130,22 @@ export interface PropItem {
   price: number;
   seat: boolean;
   instrument: boolean;
+  /** Won, not sold. */
+  reward: boolean;
+}
+
+/** Fishing contests (data/contests.json). */
+export interface ContestSettings {
+  everyMinutes: number;
+  minutes: number;
+  announceSeconds: number;
+  kinds: ("biggest" | "most")[];
+  prizes: number[];
+  takingPart: number;
+  alone: number;
+  coinsFactor: Record<string, number>;
+  /** The prop the winner gets, or "". */
+  trophy: string;
 }
 
 /** What a player owns and uses (the game's GearState). */
@@ -317,11 +333,28 @@ export function parseProps(data: Json, errors: string[]): Map<string, PropItem> 
       errors.push(`props.json: a prop has no id or a duplicate id ('${id}').`);
       continue;
     }
-    const item: PropItem = { id, name: String(e.name ?? id), price: int(e.price, 0), seat: e.seat === true, instrument: e.instrument === true };
-    if (item.price <= 0) errors.push(`props.json: prop '${id}' needs a price above 0.`);
+    const item: PropItem = { id, name: String(e.name ?? id), price: int(e.price, 0), seat: e.seat === true, instrument: e.instrument === true, reward: e.reward === true };
+    if (item.price <= 0 && !item.reward) errors.push(`props.json: prop '${id}' needs a price above 0.`);
     props.set(id, item);
   }
   return props;
+}
+
+export function parseContests(data: Json, errors: string[]): ContestSettings {
+  const kinds = (Array.isArray(data.kinds) ? data.kinds : []).filter((k): k is "biggest" | "most" => k === "biggest" || k === "most");
+  const settings: ContestSettings = {
+    everyMinutes: num(data.every_minutes, 30), minutes: num(data.minutes, 10), announceSeconds: num(data.announce_seconds, 60),
+    kinds: kinds.length > 0 ? kinds : ["biggest"],
+    prizes: (Array.isArray(data.prizes) ? data.prizes : []).map((p) => int(p, 0)),
+    takingPart: int(data.taking_part, 0), alone: int(data.alone, 0),
+    coinsFactor: Object.fromEntries(Object.entries(obj(data.coins_factor)).map(([id, f]) => [id, num(f, 1)])),
+    trophy: String(data.trophy ?? ""),
+  };
+  if (kinds.length === 0) errors.push("contests.json: 'kinds' needs biggest and/or most.");
+  if (!(settings.minutes > 0 && settings.everyMinutes * 60 >= settings.minutes * 60 + settings.announceSeconds)) {
+    errors.push("contests.json: a contest and its announcement must fit in every_minutes.");
+  }
+  return settings;
 }
 
 /** Who asks for fish each day, and what they may ask for (data/requests.json). */

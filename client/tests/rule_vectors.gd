@@ -286,7 +286,7 @@ static func _achievements() -> Array:
 				var fish_def := all_fish[i]
 				journal[String(fish_def.id)] = {"count": 1 + i * step * step, "heaviest_kg": lerpf(fish_def.weight_kg_min, fish_def.weight_kg_max, step / 5.0)}
 		var facts := {"journal": journal, "level": 1 + step * 6, "best_skips": step * 3, "clothes": step * 2,
-			"stats": {"night_fish": step * 9, "rain_fish": step * 5, "requests": step * 7, "sold_coins": step * 1700}}
+			"stats": {"night_fish": step * 9, "rain_fish": step * 5, "requests": step * 7, "sold_coins": step * 1700, "contests": step, "contest_wins": step * 2}}
 		var earned: Array[String] = []
 		if step == 3:
 			earned.append("fish_50")

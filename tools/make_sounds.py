@@ -195,6 +195,16 @@ def achievement():
     return normalize(out, 0.6)
 
 
+def contest():
+    """A short horn call: two low notes and a long high one."""
+    out = np.zeros(int(1.5 * RATE))
+    for at, f, seconds in [(0.0, 293.66, 0.18), (0.2, 293.66, 0.18), (0.4, 440.0, 0.9)]:
+        n = int(seconds * RATE)
+        horn = tone(f, seconds, (1.0, 0.6, 0.45, 0.25, 0.15)) * env(n, 0.03, seconds * 0.8)
+        place(out, horn, at)
+    return normalize(out, 0.55)
+
+
 def footstep(kind):
     s = 0.12
     n = int(s * RATE)
@@ -397,7 +407,7 @@ def main(out_dir):
         "step_wood": footstep("wood"), "jump": jump(), "land": land(), "ui_click": ui_click(),
         "ui_open": ui_open(), "chat_pop": chat_pop(), "quack": quack(), "bird_flap": bird_flap(),
         "skip": skip(), "plunk": plunk(),
-        "guitar_note": guitar_note(), "ocarina_note": ocarina_note(), "achievement": achievement(),
+        "guitar_note": guitar_note(), "ocarina_note": ocarina_note(), "achievement": achievement(), "contest": contest(),
     }
     for name, x in effects.items():
         write_wav(os.path.join(out_dir, "sfx", name + ".wav"), x)

@@ -4,7 +4,7 @@ extends RefCounted
 
 const GOALS: Array[String] = ["fish_total", "fish_in", "fish_all", "rarity", "heaviest", "stat", "level", "skips", "clothes"]
 ## The counters a "stat" goal can look at (PlayerState.stats).
-const STATS: Array[String] = ["night_fish", "rain_fish", "requests", "sold_coins"]
+const STATS: Array[String] = ["night_fish", "rain_fish", "requests", "sold_coins", "contests", "contest_wins"]
 
 ## Each: {"id", "name", "title", "text", "goal", "count": int, "location", "rarity": int, "stat", "reward": StringName}.
 var all: Array[Dictionary] = []

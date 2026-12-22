@@ -9,6 +9,8 @@
         "journal": {},
         "level": 1,
         "stats": {
+          "contest_wins": 0,
+          "contests": 0,
           "night_fish": 0,
           "rain_fish": 0,
           "requests": 0,
@@ -17,6 +19,9 @@
       },
       "new": [],
       "progress": [
+        0,
+        0,
+        0,
         0,
         0,
         0,
@@ -59,6 +64,9 @@
         6,
         12,
         5000,
+        5,
+        1,
+        10,
         6,
         25
       ]
@@ -92,6 +100,8 @@
         },
         "level": 7,
         "stats": {
+          "contest_wins": 2,
+          "contests": 1,
           "night_fish": 9,
           "rain_fish": 5,
           "requests": 7,
@@ -101,7 +111,8 @@
       "new": [
         "first_bite",
         "fish_50",
-        "requests_5"
+        "requests_5",
+        "win_1"
       ],
       "progress": [
         55,
@@ -123,6 +134,9 @@
         3,
         3,
         1700,
+        1,
+        2,
+        2,
         2,
         7
       ],
@@ -146,6 +160,9 @@
         6,
         12,
         5000,
+        5,
+        1,
+        10,
         6,
         25
       ]
@@ -199,6 +216,8 @@
         },
         "level": 13,
         "stats": {
+          "contest_wins": 4,
+          "contests": 2,
           "night_fish": 18,
           "rain_fish": 10,
           "requests": 14,
@@ -212,7 +231,8 @@
         "rare_10",
         "legendary_1",
         "requests_5",
-        "skips_6"
+        "skips_6",
+        "win_1"
       ],
       "progress": [
         430,
@@ -234,6 +254,9 @@
         6,
         6,
         3400,
+        2,
+        4,
+        4,
         4,
         13
       ],
@@ -257,6 +280,9 @@
         6,
         12,
         5000,
+        5,
+        1,
+        10,
         6,
         25
       ]
@@ -332,6 +358,8 @@
         },
         "level": 19,
         "stats": {
+          "contest_wins": 6,
+          "contests": 3,
           "night_fish": 27,
           "rain_fish": 15,
           "requests": 21,
@@ -349,6 +377,7 @@
         "requests_5",
         "skips_6",
         "sold_5000",
+        "win_1",
         "clothes_6"
       ],
       "progress": [
@@ -371,6 +400,9 @@
         9,
         9,
         5100,
+        3,
+        6,
+        6,
         6,
         19
       ],
@@ -394,6 +426,9 @@
         6,
         12,
         5000,
+        5,
+        1,
+        10,
         6,
         25
       ]
@@ -487,6 +522,8 @@
         },
         "level": 25,
         "stats": {
+          "contest_wins": 8,
+          "contests": 4,
           "night_fish": 36,
           "rain_fish": 20,
           "requests": 28,
@@ -506,6 +543,7 @@
         "skips_6",
         "skips_12",
         "sold_5000",
+        "win_1",
         "clothes_6",
         "level_25"
       ],
@@ -529,6 +567,9 @@
         12,
         12,
         6800,
+        4,
+        8,
+        8,
         8,
         25
       ],
@@ -552,6 +593,9 @@
         6,
         12,
         5000,
+        5,
+        1,
+        10,
         6,
         25
       ]
@@ -665,6 +709,8 @@
         },
         "level": 31,
         "stats": {
+          "contest_wins": 10,
+          "contests": 5,
           "night_fish": 45,
           "rain_fish": 25,
           "requests": 35,
@@ -691,6 +737,9 @@
         "skips_6",
         "skips_12",
         "sold_5000",
+        "contests_5",
+        "win_1",
+        "win_10",
         "clothes_6",
         "level_25"
       ],
@@ -714,6 +763,9 @@
         15,
         15,
         8500,
+        5,
+        10,
+        10,
         10,
         31
       ],
@@ -737,6 +789,9 @@
         6,
         12,
         5000,
+        5,
+        1,
+        10,
         6,
         25
       ]
@@ -2100,6 +2155,74 @@
       "owned": [
         "cap_red",
         "flower_garland"
+      ],
+      "reason": "You already own that."
+    },
+    {
+      "item": "gold_medal",
+      "money": 0,
+      "owned": [
+        "cap_red"
+      ],
+      "reason": "That item isn't sold here."
+    },
+    {
+      "item": "gold_medal",
+      "money": 0,
+      "owned": [
+        "cap_red",
+        "gold_medal"
+      ],
+      "reason": "You already own that."
+    },
+    {
+      "item": "gold_medal",
+      "money": 0,
+      "owned": [
+        "cap_red"
+      ],
+      "reason": "That item isn't sold here."
+    },
+    {
+      "item": "gold_medal",
+      "money": 0,
+      "owned": [
+        "cap_red",
+        "gold_medal"
+      ],
+      "reason": "You already own that."
+    },
+    {
+      "item": "gold_medal",
+      "money": 0,
+      "owned": [
+        "cap_red"
+      ],
+      "reason": "That item isn't sold here."
+    },
+    {
+      "item": "gold_medal",
+      "money": 0,
+      "owned": [
+        "cap_red",
+        "gold_medal"
+      ],
+      "reason": "You already own that."
+    },
+    {
+      "item": "gold_medal",
+      "money": 5000,
+      "owned": [
+        "cap_red"
+      ],
+      "reason": "That item isn't sold here."
+    },
+    {
+      "item": "gold_medal",
+      "money": 5000,
+      "owned": [
+        "cap_red",
+        "gold_medal"
       ],
       "reason": "You already own that."
     }

@@ -57,6 +57,8 @@ export interface FishingHost {
   /** Shows the player's fishing to everyone (state + bobber position). */
   showFishing(sessionId: string, state: number, bobberX: number, bobberZ: number): void;
   nameOf(sessionId: string): string;
+  /** A fish was landed (for the contest). */
+  landed?(sessionId: string, fishId: string, weightKg: number): void;
 }
 
 type Phase = "idle" | "waiting" | "biting" | "reeling";
@@ -224,6 +226,7 @@ export class FishingSystem {
     this.host.broadcast(Msg.caught, {
       id: sessionId, name: this.host.nameOf(sessionId), fish_id: cast.fish.id, weight_kg: cast.weightKg, rarity: cast.fish.rarity,
     });
+    this.host.landed?.(sessionId, cast.fish.id, cast.weightKg);
   }
 
   /** The hook window with the player's bobber. */

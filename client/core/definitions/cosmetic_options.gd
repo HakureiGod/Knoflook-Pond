@@ -5,7 +5,7 @@ extends RefCounted
 ## Shapes CharacterModel knows how to draw.
 const SHAPES: Array[StringName] = [&"cap", &"beanie", &"wide_hat", &"bucket_hat", &"top_hat", &"crown",
 	&"glasses", &"sunglasses", &"bandana", &"scarf", &"bow_tie",
-	&"lily_hat", &"captain_hat", &"fish_hat", &"rain_hat", &"star_glasses", &"garland"]
+	&"lily_hat", &"captain_hat", &"fish_hat", &"rain_hat", &"star_glasses", &"garland", &"medal"]
 
 ## Each: {"id": StringName, "name": String}, in display order.
 var slots: Array[Dictionary] = []

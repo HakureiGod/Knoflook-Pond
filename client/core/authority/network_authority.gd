@@ -64,6 +64,7 @@ func join(endpoint: String, player_name: String, guest_key: String, new_location
 
 
 func _join_room(new_location_id: StringName) -> void:
+	_clear_contest()  # the new room says what's going on there
 	if not placed_props.is_empty():  # the new room sends its own list once joined
 		placed_props.clear()
 		props_changed.emit()
@@ -395,6 +396,9 @@ func _on_message(type: String, data: Variant) -> void:
 					EventBus.level_reached.emit(int(data.get("new_level", 0)))
 		Protocol.DELIVER_REFUSED:
 			deliver_refused.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
+		Protocol.CONTEST:
+			if data is Dictionary:
+				_on_contest(data)
 		Protocol.ACHIEVED:
 			var ids: Variant = (data as Dictionary).get("ids", []) if data is Dictionary else []
 			if ids is Array:
@@ -429,6 +433,28 @@ func _switch_room(destination: StringName) -> void:
 		other_player_removed.emit(id)
 	_others.clear()
 	_join_room(destination)  # leaves the current room first
+
+
+func _on_contest(data: Dictionary) -> void:
+	var rows: Array = []
+	if data.get("rows") is Array:
+		for row: Variant in data.rows:
+			if row is Dictionary:
+				rows.append({"name": str(row.get("name", "")), "value": float(row.get("value", 0)), "mine": bool(row.get("mine", false))})
+	var phase := str(data.get("phase", ""))
+	var left := ContestPanel.RESULT_SECONDS if phase == "over" else float(data.get("left", 0))
+	contest = {"phase": phase, "kind": str(data.get("kind", "")), "rows": rows,
+		"ends_at": Time.get_ticks_msec() + int(left * 1000.0), "minutes": roundi(float(data.get("minutes", 0))),
+		"rank": int(data.get("rank", 0)), "value": float(data.get("value", 0)), "fishers": int(data.get("fishers", 0)),
+		"coins": int(data.get("coins", 0)), "win": bool(data.get("win", false)),
+		"cup": bool(data.get("cup", false))}
+	contest_changed.emit()
+
+
+func _clear_contest() -> void:
+	if not contest.is_empty():
+		contest = {}
+		contest_changed.emit()
 
 
 ## Our bag, coins and XP as the server has them.

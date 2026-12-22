@@ -7,7 +7,7 @@ export const REACH = 3;
 export const SPACING = 1.2;
 
 export function propBuyRefusal(item: PropItem | undefined, money: number, owned: readonly string[]): string {
-  if (!item) return "That isn't for sale.";
+  if (!item || item.reward) return "That isn't for sale.";
   if (owned.includes(item.id)) return "You already have one.";
   if (money < item.price) return `You need ${item.price} coins.`;
   return "";
