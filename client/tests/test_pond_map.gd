@@ -101,16 +101,16 @@ func test_everything_can_be_built() -> void:
 	for id: String in MapCatalog.PLANTS:
 		var plant: Dictionary = MapCatalog.PLANTS[id]
 		check(not MapCatalog.parts(id).is_empty(), "%s has a shape" % id)
-		check(plant.group in MapCatalog.GROUPS and plant.on in ["land", "shore", "water"], "%s is filed right" % id)
+		check(plant.group in MapCatalog.PLANT_GROUPS and plant.on in ["land", "shore", "water"], "%s is filed right" % id)
 	var map := PondMap.new()
 	map.data = PondMapData.create(40, PondMapData.Start.POND)
 	for id: String in MapCatalog.OBJECTS:
-		check(MapCatalog.OBJECTS[id].group in MapCatalog.GROUPS, "%s is filed right" % id)
+		check(MapCatalog.OBJECTS[id].group in MapCatalog.OBJECT_GROUPS, "%s is filed right" % id)
 		var object := MapObject.new()
 		object.kind = StringName(id)
 		object.position = Vector3(20, 50, 5)
 		map.add_child(object)
-		if id == "high_pond":  # the map does this one
+		if id == "high_pond" or StringName(id) in MapParts.STAIRS:  # the map does this one; these need a cliff
 			continue
 		object.settle()
 		object.build()
@@ -253,3 +253,61 @@ func test_a_dock_in_a_high_pond() -> void:
 func _with(data: PondMapData, kind: String, spot: Vector2) -> PondMapData:
 	data.add_plant(kind, spot, 0.0, 1.0)
 	return data
+
+
+func test_a_bridge_crosses_the_pond() -> void:
+	var map := PondMap.new()
+	map.data = PondMapData.create(40, PondMapData.Start.POND)
+	var ends := MapParts.crossing(map.data, Vector2(0, 14))
+	check(ends.size() == 2, "it finds the other side")
+	check(map.data.above_water(ends[0].x, ends[0].y) > 0.2 and map.data.above_water(ends[1].x, ends[1].y) > 0.2, "from bank to bank")
+	check(MapParts.crossing(map.data, Vector2(1, 1)).size() == 2, "also from the middle of the water")
+	check(MapParts.crossing(PondMapData.create(30, PondMapData.Start.FLAT), Vector2.ZERO).is_empty(), "nothing to cross")
+	for kind: StringName in MapParts.CROSSINGS:
+		var bridge := MapObject.new()
+		bridge.kind = kind
+		var way: Vector2 = ends[1] - ends[0]
+		bridge.length = way.length()
+		bridge.width = 2.0
+		bridge.position = Vector3(ends[0].x, 0, ends[0].y)
+		bridge.rotation.y = atan2(-way.x, -way.y)
+		map.add_child(bridge)
+		map.build()
+		var line := MapParts.walkway(bridge, map.data)
+		for i: int in line.size():
+			var spot := bridge.transform * Vector3(0, 0, -line[i].x)
+			check(line[i].y >= map.data.height_at(spot.x, spot.z) - 0.01, "%s over the ground" % kind)
+			check(line[i].y > 0.1, "%s over the water" % kind)
+			if i > 0:
+				check(absf(line[i].y - line[i - 1].y) / (line[i].x - line[i - 1].x) < 0.9, "%s can be walked" % kind)
+		for piece: Array in map._shore_line():
+			var middle: Vector3 = bridge.transform.affine_inverse() * ((piece[0] + piece[1]) / 2.0)
+			check(absf(middle.x) > 1.0 or middle.z > 0.0 or middle.z < -bridge.length, "%s opens the shore" % kind)
+		check(bridge.find_child("Rails", true, false) != null, "%s has rails" % kind)
+		map.remove_child(bridge)
+		bridge.free()
+	map.free()
+
+
+func test_stairs_up_a_cliff() -> void:
+	var map := PondMap.new()
+	map.data = PondMapData.create(40, PondMapData.Start.FLAT)
+	for i: int in map.data.heights.size():
+		map.data.heights[i] = 4.5 if i % 41 < 20 else 0.5
+	for spot: Vector2 in [Vector2(-3.0, 0.0), Vector2(2.0, 0.0)]:  # from the top, from the foot
+		var begin := MapParts.stairs_start(map.data, spot)
+		check(begin[1].x > 0.95, "down the cliff")
+		check(map.data.height_at(begin[0].x, begin[0].y) > 4.2, "from its top")
+		var stairs := MapObject.new()
+		stairs.kind = &"stairs"
+		stairs.position = Vector3(begin[0].x, 0, begin[0].y)
+		stairs.rotation.y = atan2(-begin[1].x, -begin[1].y)
+		map.add_child(stairs)
+		stairs.settle()
+		stairs.build()
+		var line := MapParts.stair_line(stairs, map.data)
+		check(line.size() == 3 and absf(line[2].y - 0.5) < 0.15, "all the way down")
+		check(stairs.get_node("Built").get_child_count() > 1, "built")
+		map.remove_child(stairs)
+		stairs.free()
+	map.free()

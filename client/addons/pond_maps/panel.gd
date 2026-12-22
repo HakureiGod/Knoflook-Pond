@@ -15,6 +15,8 @@ signal object_setting_changed(object: MapObject, setting: String, value: Variant
 signal object_turned(object: MapObject, degrees: float)
 signal object_deleted(object: MapObject)
 signal fish_from_shore_changed(on: bool)
+## The selected tree or plant: a new size (0: take it away).
+signal plant_size_changed(size: float)
 
 const SIZES := [["Small (45 m)", 30], ["Medium (60 m, like Forest Pond)", 40], ["Large (90 m)", 60], ["Huge (120 m)", 80]]
 const STARTS := [["A pond in the middle", PondMapData.Start.POND], ["Gentle hills", PondMapData.Start.HILLS], ["Flat", PondMapData.Start.FLAT]]
@@ -36,14 +38,16 @@ var strength := 0.5
 var softness := 0.7
 ## How high the Cliff tool goes, in metres.
 var cliff_height := 4.0
-## The Things tab is open (otherwise the Land tab).
+## The Trees or the Objects tab is open (otherwise the Land tab).
 var placing_things := false
 ## What to put down: an id from MapCatalog.PLANTS or OBJECTS, or "" (just moving things).
 var item := ""
 ## For your own models: which file.
 var item_model := ""
 ## Dragging scatters plants (otherwise a click puts down one).
-var scatter := true
+var scatter := false
+## The size of a plant put down by itself.
+var plant_size := 1.0
 var erasing := false
 var scatter_radius := 5.0
 var crowding := 1.0
@@ -69,7 +73,13 @@ var _land_page: VBoxContainer
 var _things_page: VBoxContainer
 var _things_help: Label
 var _scatter_box: VBoxContainer
-var _scatter_check: CheckBox
+var _one_button: Button
+var _many_button: Button
+var _many_box: VBoxContainer
+var _one_box: VBoxContainer
+var _plant_box: VBoxContainer
+var _plant_name: Label
+var _plant_spin: SpinBox
 var _scatter_slider: HSlider
 var _shelf: VBoxContainer
 var _move_button: Button
@@ -120,9 +130,10 @@ func _init() -> void:
 	_editing.add_child(_button("Test map", func() -> void: test_wanted.emit()))
 	_tabs = TabBar.new()
 	_tabs.add_tab("Land")
-	_tabs.add_tab("Things")
+	_tabs.add_tab("Trees")
+	_tabs.add_tab("Objects")
 	_tabs.focus_mode = Control.FOCUS_NONE
-	_tabs.tab_changed.connect(func(tab: int) -> void: show_tab(tab == 1))
+	_tabs.tab_changed.connect(func(tab: int) -> void: show_tab(tab))
 	_editing.add_child(_tabs)
 	_land_page = VBoxContainer.new()
 	_land_page.add_theme_constant_override("separation", 8)
@@ -176,7 +187,7 @@ func _init() -> void:
 	pick_tool(Sculpt.Tool.NONE)
 	show_map(null)
 	list_maps([])
-	show_tab(false)
+	show_tab(0)
 	show_picked(null)
 	pick_item("")
 
@@ -222,11 +233,17 @@ func change_radius(factor: float) -> void:
 
 # --- The Things tab ---------------------------------------------------------------------------
 
-func show_tab(things: bool) -> void:
-	placing_things = things
-	_land_page.visible = not things
-	_things_page.visible = things
-	_tabs.set_current_tab(1 if things else 0)
+## 0: the land, 1: trees and plants, 2: objects.
+func show_tab(tab: int) -> void:
+	placing_things = tab > 0
+	_land_page.visible = tab == 0
+	_things_page.visible = tab > 0
+	_shelf.get_child(0).visible = tab == 1
+	_shelf.get_child(1).visible = tab == 2
+	_shore_check.visible = tab == 2
+	_tabs.set_current_tab(tab)
+	if (tab == 1 and MapCatalog.OBJECTS.has(item)) or (tab == 2 and MapCatalog.PLANTS.has(item)):
+		pick_item("")  # that one is on the other shelf
 	tool_changed.emit()
 
 
@@ -247,17 +264,25 @@ func _build_things() -> void:
 	_things_page.add_child(_things_help)
 	_scatter_box = VBoxContainer.new()
 	_things_page.add_child(_scatter_box)
-	_scatter_check = CheckBox.new()
-	_scatter_check.text = "Scatter while dragging"
-	_scatter_check.button_pressed = scatter
-	_scatter_check.focus_mode = Control.FOCUS_NONE
-	_scatter_check.toggled.connect(func(on: bool) -> void:
-		scatter = on
-		_update_things_help())
-	_scatter_box.add_child(_scatter_check)
-	_scatter_slider = _slider(_scatter_box, "Brush size", 1.0, 25.0, 0.5, scatter_radius, " m", func(value: float) -> void: scatter_radius = value)
-	_slider(_scatter_box, "How close together", 0.3, 2.0, 0.1, crowding, "", func(value: float) -> void: crowding = value)
+	var ways := HBoxContainer.new()
+	_scatter_box.add_child(ways)
+	_one_button = _button("One at a time", _set_scatter.bind(false))
+	_many_button = _button("Paint many", _set_scatter.bind(true))
+	for button: Button in [_one_button, _many_button]:
+		button.toggle_mode = true
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ways.add_child(button)
+	_one_box = VBoxContainer.new()
+	_scatter_box.add_child(_one_box)
+	_slider(_one_box, "Size", 0.4, 2.5, 0.05, plant_size, "", func(value: float) -> void:
+		plant_size = value
+		tool_changed.emit())
+	_many_box = VBoxContainer.new()
+	_scatter_box.add_child(_many_box)
+	_scatter_slider = _slider(_many_box, "Brush size", 1.0, 25.0, 0.5, scatter_radius, " m", func(value: float) -> void: scatter_radius = value)
+	_slider(_many_box, "How close together", 0.3, 2.0, 0.1, crowding, "", func(value: float) -> void: crowding = value)
 	_build_picked_box()
+	_build_plant_box()
 	_shelf = VBoxContainer.new()
 	_things_page.add_child(_shelf)
 	fill_shelf()
@@ -275,12 +300,16 @@ func fill_shelf() -> void:
 		_shelf.remove_child(child)
 		child.queue_free()
 	_item_buttons.clear()
-	for group: String in MapCatalog.GROUPS:
-		_shelf.add_child(_text(group))
+	for page: int in 2:
+		_shelf.add_child(VBoxContainer.new())
+		_shelf.get_child(-1).visible = _tabs.current_tab == page + 1
+	for group: String in MapCatalog.PLANT_GROUPS + MapCatalog.OBJECT_GROUPS:
+		var shelf_page := _shelf.get_child(0 if group in MapCatalog.PLANT_GROUPS else 1)
+		shelf_page.add_child(_text(group))
 		var flow := HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 4)
 		flow.add_theme_constant_override("v_separation", 4)
-		_shelf.add_child(flow)
+		shelf_page.add_child(flow)
 		for shelf: Dictionary in [MapCatalog.PLANTS, MapCatalog.OBJECTS]:
 			for id: String in shelf:
 				if shelf[id].group == group and id != "model" and not shelf[id].has("hidden"):
@@ -292,14 +321,14 @@ func fill_shelf() -> void:
 			if paths.is_empty():
 				var hint := _text("Put .glb files from Blender in assets/models and they appear here.")
 				hint.modulate = Color(1, 1, 1, 0.6)
-				_shelf.add_child(hint)
+				shelf_page.add_child(hint)
 
 
 func _item_button(id: String, text: String, path: String) -> Button:
 	var button := _button(text, pick_item.bind(id, path))
 	button.toggle_mode = true
-	button.custom_minimum_size = Vector2(82, 84)
-	button.clip_text = true
+	button.custom_minimum_size = Vector2(82, 94)
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.tooltip_text = text
 	button.add_theme_font_size_override("font_size", 11)
 	button.add_theme_constant_override("icon_max_width", 54)
@@ -320,6 +349,12 @@ func pick_item(id: String, path := "") -> void:
 	tool_changed.emit()
 
 
+func _set_scatter(on: bool) -> void:
+	scatter = on
+	_update_things_help()
+	tool_changed.emit()
+
+
 func start_erasing() -> void:
 	item = ""
 	item_model = ""
@@ -335,16 +370,20 @@ func _update_things_help() -> void:
 	_erase_button.set_pressed_no_signal(erasing)
 	var is_plant := MapCatalog.PLANTS.has(item)
 	_scatter_box.visible = is_plant or erasing
-	_scatter_check.visible = is_plant
+	_one_button.get_parent().visible = is_plant
+	_one_button.set_pressed_no_signal(not scatter)
+	_many_button.set_pressed_no_signal(scatter)
+	_one_box.visible = is_plant and not scatter
+	_many_box.visible = erasing or scatter
 	if erasing:
 		_things_help.text = "Drag to rub out trees, rocks and plants. It also takes away things whose middle it touches."
 	elif is_plant:
 		var where: String = {"land": "", "shore": " Grows in shallow water.", "water": " Floats on the water."}[MapCatalog.PLANTS[item].on]
 		_things_help.text = ("Drag over the land to scatter." if scatter else "Click to put down one.") + where + " Shift rubs out."
 	elif not item.is_empty():
-		_things_help.text = "Click to put it down. Hold and drag to choose which way it faces. " + str(MapCatalog.OBJECTS[item].help)
+		_things_help.text = ("" if MapCatalog.OBJECTS[item].has("span") else "Click to put it down. Hold and drag to choose which way it faces. ") + str(MapCatalog.OBJECTS[item].help)
 	else:
-		_things_help.text = "Click a thing in the map to move it, turn it or delete it. (Trees and plants: use the eraser.)"
+		_things_help.text = "Pick a picture below, then click in the map. Or click something in the map to select it: drag a tree to move it, use the arrows for the rest."
 	_place_row.visible = item == "signpost" or (_picked != null and _picked.kind == &"signpost")
 	_picked_box.visible = _picked != null or item == "signpost"
 
@@ -393,6 +432,34 @@ func _build_picked_box() -> void:
 	row.add_child(_button("Turn left", func() -> void: object_turned.emit(_picked, 15.0)))
 	row.add_child(_button("Turn right", func() -> void: object_turned.emit(_picked, -15.0)))
 	row.add_child(_button("Delete", func() -> void: object_deleted.emit(_picked)))
+
+
+## For a tree or plant that was clicked.
+func _build_plant_box() -> void:
+	_plant_box = VBoxContainer.new()
+	_things_page.add_child(_plant_box)
+	_plant_name = _text("")
+	_plant_box.add_child(_plant_name)
+	var row := HBoxContainer.new()
+	_plant_box.add_child(row)
+	_plant_spin = SpinBox.new()
+	_plant_spin.min_value = 0.3
+	_plant_spin.max_value = 3.0
+	_plant_spin.step = 0.05
+	_plant_spin.prefix = "Size"
+	_plant_spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_plant_spin.value_changed.connect(func(value: float) -> void: plant_size_changed.emit(value))
+	row.add_child(_plant_spin)
+	row.add_child(_button("Delete", func() -> void: plant_size_changed.emit(0.0)))
+	_plant_box.visible = false
+
+
+## Shows the selected tree or plant ("": none).
+func show_plant(kind: String, size := 1.0) -> void:
+	_plant_box.visible = not kind.is_empty()
+	if not kind.is_empty():
+		_plant_name.text = "Selected: %s. Drag it to move it." % str(MapCatalog.PLANTS[kind].name).to_lower()
+		_plant_spin.set_value_no_signal(size)
 
 
 func _setting_changed(setting: String, value: Variant) -> void:

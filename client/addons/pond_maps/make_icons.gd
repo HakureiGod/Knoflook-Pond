@@ -58,10 +58,10 @@ func _make() -> void:
 		else:
 			var object := MapObject.new()
 			object.kind = StringName(id)
-			object.length = 3.0
+			object.length = 6.0 if object.kind in MapParts.CROSSINGS else 3.0
 			thing.add_child(object)
-			if id == "dock":
-				thing.rotation.y = 2.4
+			if id == "dock" or object.kind in MapParts.CROSSINGS or object.kind in MapParts.STAIRS:
+				thing.rotation.y = 2.4 if id == "dock" else 0.9 if object.kind in MapParts.CROSSINGS else 0.4
 		await process_frame
 		var box := AABB()
 		for node: Node in thing.find_children("*", "MeshInstance3D", true, false):
