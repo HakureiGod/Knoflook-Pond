@@ -64,3 +64,23 @@ func test_detail_materials_keep_their_colour() -> void:
 	var material := rocks.material_override as StandardMaterial3D
 	check(material.vertex_color_use_as_albedo and material.albedo_texture == LowPoly.STONE, "copies keep their own colours, with stone")
 	rocks.free()
+
+
+func test_edge_fields() -> void:
+	var paint := _paint()
+	paint.add_path([Vector2(0.0, 8.0), Vector2(0.0, 0.0)], 1.6)
+	var fields := paint.field_textures()
+	var a := fields[0].get_image()
+	var b := fields[1].get_image()
+	var middle := paint.cell_of(0.1, 4.0)
+	var beside := paint.cell_of(3.0, 4.0)
+	var water := paint.cell_of(0.0, -8.0)
+	check(a.get_pixelv(middle).r > 0.55, "inside the path")
+	check(a.get_pixelv(beside).r < 0.05, "far from the path")
+	check(b.get_pixelv(water).r > 0.95, "deep in the lake bed")
+	check(a.get_pixelv(water).b > 0.95, "the lake bed counts as sand too")
+	check(b.get_pixelv(middle).r < 0.05, "no lake bed on the grass")
+	# The edge itself lies between the squares, where the field passes 0.5.
+	var left := b.get_pixelv(paint.cell_of(5.0, -6.2)).r
+	var right := b.get_pixelv(paint.cell_of(5.0, -5.8)).r
+	check(left > 0.5 and right < 0.5, "the lake bed's edge is at z = -6")
