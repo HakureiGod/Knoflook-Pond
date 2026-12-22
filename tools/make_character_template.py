@@ -54,14 +54,15 @@ HUMAN = collection("Human parts (hide for animals)")
 SPOTS = collection("Spots for clothes and extras")
 
 
-def cube_grid(nx, ny, nz):
-    """A cube from -1 to 1 cut into squares, as (points, faces): only quads, so easy to edit."""
+def cube_grid(xs, ys, zs):
+    """A cube from -1 to 1 cut at these places, as (points, faces): only quads, so easy to edit."""
+    nx, ny, nz = len(xs) - 1, len(ys) - 1, len(zs) - 1
     points, faces, index = [], [], {}
 
     def at(i, j, k):
         if (i, j, k) not in index:
             index[(i, j, k)] = len(points)
-            points.append((2 * i / nx - 1, 2 * j / ny - 1, 2 * k / nz - 1))
+            points.append((xs[i], ys[j], zs[k]))
         return index[(i, j, k)]
 
     for i in range(nx):
@@ -103,7 +104,7 @@ def add(name, points, faces, origin, group, slots, pick=lambda middle: 0, parent
     uv = mesh.uv_layers.new(name="UVMap")
     for face in mesh.polygons:
         face.material_index = pick(face.center + origin)
-        face.use_smooth = True
+        face.use_smooth = False  # every polygon shows
         # Laid out like the game's own detail textures: seen from the side the face looks to, in metres.
         side = max(range(3), key=lambda axis: abs(face.normal[axis]))
         for loop in face.loop_indices:
@@ -142,11 +143,12 @@ def between(value, table):
 # --- Body: narrow at the neck, wide at the hem, thin from the side ------------------------------
 WIDE = [(0.13, 0.325), (0.20, 0.335), (0.37, 0.325), (0.55, 0.265), (0.74, 0.20), (0.80, 0.19)]
 DEEP = [(0.13, 0.125), (0.25, 0.165), (0.45, 0.19), (0.62, 0.185), (0.80, 0.15)]
-points, faces = cube_grid(6, 4, 6)
+EIGHT = (-1, 0, 1)  # cut once: eight-sided when rounded
+BOX = (-1, 1)
+points, faces = cube_grid(EIGHT, EIGHT, (0.13, 0.35, 0.58, 0.80))
 body_points = []
-for u, v, w in points:
+for u, v, z in points:
     x, y = rounded_flat(u, v, 3.2)
-    z = 0.13 + (w + 1) / 2 * 0.67
     body_points.append((x * between(z, WIDE), y * between(z, DEEP), z))
 body = add("Body", body_points, faces, (0, 0, 0.2), BASE, ["Shirt", "Trousers"], lambda m: 1 if m.z < 0.35 else 0)
 
@@ -168,47 +170,46 @@ def head_point(p, grow=0.0):
     return Vector((x, y, z))
 
 
-points, faces = cube_grid(8, 6, 8)
+HEAD_CUTS = ((-1, -0.62, 0, 0.62, 1), (-1, -0.5, 0.5, 1), (-1, -0.62, -0.22, 0.55, 1))
+points, faces = cube_grid(*HEAD_CUTS)
 head = add("Head", [head_point(p) for p in points], faces, (0, 0, 0.74), BASE, ["Skin"], parent=body)
 
 # --- Arms and legs: each one turns around its own shoulder or hip ---------------------------------
-points, faces = cube_grid(2, 2, 4)
+arm_grid = cube_grid(BOX, BOX, (-1, -0.2, 1))
+leg_grid = cube_grid(BOX, BOX, (0.0, 0.07, 0.25))
 for side, letter in ((1, "L"), (-1, "R")):
     shoulder = Vector((side * 0.185, 0.0, 0.69))
     lean = math.radians(27) * side
     arm_points = []
-    for u, v, w in points:
-        x, y = rounded_flat(u, v, 2.6)
+    for x, y, w in arm_grid[0]:
         t = (1 - w) / 2  # 0 at the shoulder, 1 at the hand
-        wide = 0.055 + 0.028 * math.sin(math.pi * min(t * 0.75 + 0.1, 1.0))
+        wide = 0.045 + 0.025 * t
         down = 0.045 - t * 0.295
         p = Vector((x * wide, y * wide * 0.92, down))
         arm_points.append(shoulder + Vector((p.x * math.cos(lean) - p.z * math.sin(lean), p.y, p.x * math.sin(lean) + p.z * math.cos(lean))))
-    add("Arm." + letter, arm_points, faces, shoulder, BASE, ["Shirt", "Skin"],
+    add("Arm." + letter, arm_points, arm_grid[1], shoulder, BASE, ["Shirt", "Skin"],
         lambda m, s=shoulder: 1 if (m - s).length > 0.165 else 0, body)
-    hip = Vector((side * 0.215, 0.0, 0.24))
+    hip = Vector((side * 0.205, 0.0, 0.24))
     leg_points = []
-    for u, v, w in points:
-        x, y = rounded_flat(u, v, 3.0)
-        z = (w + 1) / 2 * 0.25
-        wide = 0.105
-        deep = between(z, [(0.0, 0.105), (0.06, 0.115), (0.13, 0.11), (0.25, 0.09)])
+    for x, y, z in leg_grid[0]:
+        wide = between(z, [(0.0, 0.105), (0.07, 0.10), (0.25, 0.07)])  # narrower inside the body
+        deep = between(z, [(0.0, 0.11), (0.07, 0.10), (0.25, 0.06)])
         toe = -0.03 if z < 0.1 else 0.0
         leg_points.append((hip.x + x * wide, y * deep + toe, z))
-    add("Leg." + letter, leg_points, faces, hip, BASE, ["Trousers", "Shoes"], lambda m: 1 if m.z < 0.07 else 0, body)
+    add("Leg." + letter, leg_points, leg_grid[1], hip, BASE, ["Trousers", "Shoes"], lambda m: 1 if m.z < 0.06 else 0, body)
 
 # --- Only for people: ears, hair and eyes ---------------------------------------------------------
-points, faces = cube_grid(2, 2, 2)
+points, faces = cube_grid(BOX, BOX, BOX)
 for side, letter in ((1, "L"), (-1, "R")):
     ear = Vector((side * 0.52, 0.06, 0.925))
-    ear_points = [ear + Vector((r.x * 0.085, r.y * 0.075, r.z * 0.078)) for r in (rounded(p, 3.5) for p in points)]
+    ear_points = [ear + Vector((x * 0.075, y * 0.06, z * 0.065 * (1.0 if x * side > 0 else 0.7))) for x, y, z in points]
     add("Ear." + letter, ear_points, faces, (side * 0.45, 0.06, 0.925), HUMAN, ["Skin"], parent=head)
     eye = Vector((side * 0.175, head_point((side * 0.36, -1.0, -0.20)).y - 0.004, 1.02))
-    eye_points = [eye + Vector((r.x * 0.042, r.y * 0.016, r.z * 0.066)) for r in (rounded(p, 2.2) for p in points)]
+    eye_points = [eye + Vector((x * 0.034, y * 0.014, z * 0.056)) for x, y, z in points]
     add("Eye." + letter, eye_points, faces, eye, HUMAN, ["Eyes"], parent=head)
 
 # Hair: a shell over the top and back of the head.
-points, faces = cube_grid(8, 6, 8)
+points, faces = cube_grid(*HEAD_CUTS)
 
 
 def has_hair(face):
@@ -216,12 +217,12 @@ def has_hair(face):
     if middle.z > 0.99:
         return True
     if middle.y < -0.99:  # the fringe
-        return middle.z > 0.72
+        return middle.z > 0.5
     if middle.z < -0.99:
         return False
     if middle.y > 0.99:
         return middle.z > -0.3
-    return middle.z > (0.7 if middle.y < -0.35 else -0.3)  # free at the temples, then down to the ears
+    return middle.z > (0.5 if middle.y < -0.5 else -0.3)  # free at the temples, then down to the ears
 
 
 hairy = [face for face in faces if has_hair(face)]
