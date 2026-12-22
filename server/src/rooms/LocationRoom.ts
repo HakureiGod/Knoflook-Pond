@@ -27,9 +27,9 @@ import { levelFor } from "../rules/progressionRules.js";
 import { MAX_ANGLE, skipCount } from "../rules/skipRules.js";
 import { placeRefusal, propBuyRefusal } from "../rules/propRules.js";
 
-/** The game's running speed (client/features/player/player.gd RUN_SPEED), in m/s. */
-export const RUN_SPEED = 6.5;
-/** Leeway on top of the running speed, for network hiccups that bunch moves together. */
+/** The fastest a player moves, a dash (client/features/player/player.gd DASH_SPEED), in m/s. */
+export const TOP_SPEED = 8.75;
+/** Leeway on top of that speed, for network hiccups that bunch moves together. */
 const SPEED_LEEWAY = 1.5;
 const DISTANCE_LEEWAY = 0.75;
 const MIN_Y = -5;
@@ -63,7 +63,7 @@ export function devUnlocksAllowed(): boolean {
 const chatLimiter = new ChatLimiter();
 
 /** Poses a player may show (client/features/social/poses.gd Poses.ALL); "" = standing. */
-export const POSES = ["", "wave", "cheer", "dance", "nap", "sit_log", "sit_bench", "sit_edge", "play_guitar", "play_ocarina"];
+export const POSES = ["", "wave", "cheer", "dance", "nap", "sit_log", "sit_bench", "sit_edge", "play_guitar", "play_ocarina", "crouch", "dash"];
 /** Playing an instrument: the pose says which (play_guitar = the guitar). Notes 0 to 7 of a scale. */
 export const NOTE_COUNT = 8;
 export const NOTE_MIN_GAP_MS = 60;
@@ -650,7 +650,7 @@ export class LocationRoom extends Room {
     client.send(Msg.progress, seat.progress.toMessage());
   }
 
-  /** Accepts a position if it is reachable at running speed and inside the location. */
+  /** Accepts a position if it is reachable at dashing speed and inside the location. */
   handleMove(client: Client, data: { x?: unknown; y?: unknown; z?: unknown; yaw?: unknown }, now = Date.now()): boolean {
     const player = this.state.players.get(client.sessionId);
     const seat = this.seats.get(client.sessionId);
@@ -660,7 +660,7 @@ export class LocationRoom extends Room {
     const nx = x as number, ny = y as number, nz = z as number;
     const seconds = Math.max((now - seat.lastMoveAt) / 1000, 0.05);
     const distance = Math.hypot(nx - seat.lastX, nz - seat.lastZ);
-    const reachable = distance <= RUN_SPEED * SPEED_LEEWAY * seconds + DISTANCE_LEEWAY;
+    const reachable = distance <= TOP_SPEED * SPEED_LEEWAY * seconds + DISTANCE_LEEWAY;
     if (!reachable || !isInBounds(this.layout, nx, nz) || ny < MIN_Y || ny > MAX_Y) {
       client.send(Msg.moveRejected, { x: seat.lastX, y: seat.lastY, z: seat.lastZ });
       return false;

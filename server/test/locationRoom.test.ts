@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LocationRoom, guestIdFor, RUN_SPEED, SKIP_COOLDOWN_MS } from "../src/rooms/LocationRoom.js";
+import { LocationRoom, guestIdFor, TOP_SPEED, SKIP_COOLDOWN_MS } from "../src/rooms/LocationRoom.js";
 import { PROTOCOL_VERSION } from "../src/protocol.js";
 import { setTimeOfDay, timeOfDay } from "../src/systems/worldClock.js";
 import { JsonProgressStore } from "../src/persistence/progressStore.js";
@@ -67,12 +67,12 @@ test("walking speed is accepted, teleporting is refused and corrected", () => {
   const [sx, sy, sz] = room.layout.spawn;
   const start = Date.now() + 10_000;
   assert.equal(room.handleMove(client, { x: sx + 0.6, y: sy, z: sz, yaw: 1 }, start), true, "a short step");
-  assert.equal(room.handleMove(client, { x: sx + 0.6 + RUN_SPEED * 0.1, y: sy, z: sz, yaw: 1 }, start + 100), true, "running for 0.1 s");
+  assert.equal(room.handleMove(client, { x: sx + 0.6 + TOP_SPEED * 0.1, y: sy, z: sz, yaw: 1 }, start + 100), true, "dashing for 0.1 s");
   assert.equal(room.handleMove(client, { x: sx + 20, y: sy, z: sz, yaw: 1 }, start + 200), false, "20 m in 0.1 s");
   const [type, data] = client.sent.at(-1)!;
   assert.equal(type, "move_rejected");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  assert.ok(Math.abs((data as any).x - (sx + 0.6 + RUN_SPEED * 0.1)) < 1e-9, "snapped back to the last good spot");
+  assert.ok(Math.abs((data as any).x - (sx + 0.6 + TOP_SPEED * 0.1)) < 1e-9, "snapped back to the last good spot");
   assert.equal(room.handleMove(client, { x: 999, y: sy, z: sz, yaw: 1 }, start + 60_000), false, "off the map");
   assert.equal(room.handleMove(client, { x: "a", y: sy, z: sz, yaw: 1 }, start + 61_000), false, "nonsense");
 });

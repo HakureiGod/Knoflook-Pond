@@ -19,6 +19,7 @@ var _save_pending := false
 
 func _ready() -> void:
 	_load_progress()
+	WebKeyGuard.install()
 	if Fullscreen.wants_button():  # phones: the game is made for landscape
 		add_child.call_deferred(RotateHint.new())
 	var local := offline_authority

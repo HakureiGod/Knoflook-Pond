@@ -1,14 +1,22 @@
 class_name Player
 extends CharacterBody3D
-## The local player's body: walks relative to the camera, runs, jumps, and turns to face
-## the direction it moves.
+## The local player's body: walks relative to the camera, dashes, crouches, jumps, and turns to face
+## the direction it moves. ("run" is the touch joystick pushed to its edge.)
 ##
-## Reads only named input actions (move_*, run, jump), so keyboard, gamepad and, later,
+## Reads only named input actions (move_*, run, dash, crouch, jump), so keyboard, gamepad and
 ## touch controls all drive it the same way. Movement is local and instant; online, the
 ## server will only sanity-check positions (see the blueprint's multiplayer plan).
 
 const WALK_SPEED := 3.5
 const RUN_SPEED := 6.5
+## The fastest a player moves on the ground. The server allows for it (LocationRoom.ts TOP_SPEED).
+const DASH_SPEED := WALK_SPEED * 2.5
+const CROUCH_SPEED := WALK_SPEED * 0.5
+## A dash gets up to speed this much quicker than walking.
+const DASH_ACCELERATION := 2.5
+## Pressing crouch shorter than this keeps the player down until the next press; longer, and they
+## stand up when it's let go.
+const CROUCH_TAP_SECONDS := 0.25
 ## How quickly the player reaches full speed and stops, in m/s per second.
 const ACCELERATION := 28.0
 const DECELERATION := 36.0
@@ -46,6 +54,11 @@ var _fall_speed := 0.0
 var pose: StringName = &""
 var _pose_time := 0.0
 var _bubble: Label3D
+var _dashing := false
+var _crouching := false
+var _crouch_held := 0.0
+## The crouch press now going on began while already crouching: letting go stands up.
+var _crouch_ending := false
 var _time_since_jump_pressed := INF
 ## Smoothing between physics steps: the body moves 60 times a second, but phones draw frames at
 ## an uneven pace (some frames get two steps, some none), which made the character jerk against
@@ -60,13 +73,17 @@ func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	if not movement_locked:
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if not pose.is_empty() and not movement_locked and (input.length() > 0.2 or Input.is_action_just_pressed("jump")):
+	if not pose.is_empty() and not pose in Poses.MOVING and not movement_locked and (input.length() > 0.2 or Input.is_action_just_pressed("jump")):
 		set_pose(&"")  # moving ends sitting and emotes
+	_update_crouch(delta)
 	if Poses.is_sitting(pose):
+		_dashing = false
 		velocity = Vector3.ZERO
 		_remember_step()
 		return  # stays put on the seat (no sliding, no gravity)
 	var direction := _camera_relative(input)
+	_update_dash(direction)
+	_show_way_of_moving()
 	_apply_horizontal(direction, delta)
 	_apply_vertical(delta)
 	_fall_speed = maxf(-velocity.y, 0.0)
@@ -75,6 +92,43 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.1:
 		_turn_towards(direction, delta)
 	_play_movement_sounds(delta)
+
+
+## Crouch: hold the button, or tap it to stay down until the next tap. Dashing and jumping stand up.
+func _update_crouch(delta: float) -> void:
+	_crouch_held += delta
+	if Input.is_action_just_pressed("crouch") and not movement_locked and not Poses.is_sitting(pose):
+		_crouch_ending = _crouching
+		_crouching = true
+		_crouch_held = 0.0
+	elif Input.is_action_just_released("crouch") and (_crouch_ending or _crouch_held > CROUCH_TAP_SECONDS):
+		_crouching = false
+	if not movement_locked and (Input.is_action_just_pressed("dash") or Input.is_action_just_pressed("jump")):
+		_crouching = false
+
+
+## Dashing lasts as long as the button is held and the player moves. It starts with a cloud.
+func _update_dash(direction: Vector3) -> void:
+	var was_dashing := _dashing
+	_dashing = Input.is_action_pressed("dash") and not _crouching and not movement_locked and direction.length() > 0.2
+	if _dashing and not was_dashing and is_on_floor():
+		DustPuff.spawn(get_parent(), global_position, direction)
+		Sound.play(&"cast_whoosh", 0.35, 0.1)
+
+
+## The pose for how the player moves (others online see it too). Emotes and seats go first.
+func _show_way_of_moving() -> void:
+	if not pose.is_empty() and not pose in Poses.MOVING:
+		return
+	set_pose(&"crouch" if _crouching else (&"dash" if _dashing else &""))
+
+
+func is_crouching() -> bool:
+	return _crouching
+
+
+func is_dashing() -> bool:
+	return _dashing
 
 
 ## Turns the body to face `direction` right away (only its flat part counts).
@@ -131,6 +185,7 @@ func set_pose(new_pose: StringName) -> void:
 
 ## Sits down on `seat`: moves to its spot and faces the way it faces.
 func sit(seat: Seat) -> void:
+	_crouching = false
 	velocity = Vector3.ZERO
 	global_position = seat.global_position
 	face_direction(-seat.global_basis.z)
@@ -140,6 +195,7 @@ func sit(seat: Seat) -> void:
 ## Plays an emote (wave, cheer, dance or nap); not while sitting.
 func emote(emote_name: StringName) -> void:
 	if emote_name in Poses.EMOTES and not Poses.is_sitting(pose):
+		_crouching = false
 		set_pose(emote_name)
 
 
@@ -167,8 +223,16 @@ func is_moving() -> bool:
 
 
 func _apply_horizontal(direction: Vector3, delta: float) -> void:
-	var speed: float = RUN_SPEED if Input.is_action_pressed("run") else WALK_SPEED
+	var speed := WALK_SPEED
+	if _crouching:
+		speed = CROUCH_SPEED
+	elif _dashing:
+		speed = DASH_SPEED
+	elif Input.is_action_pressed("run"):
+		speed = RUN_SPEED
 	var rate: float = ACCELERATION if direction != Vector3.ZERO else DECELERATION
+	if _dashing:
+		rate *= DASH_ACCELERATION
 	if not is_on_floor():
 		rate *= AIR_CONTROL
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(direction * speed, rate * delta)
@@ -205,15 +269,17 @@ const STEP_LENGTH := 0.75
 func _play_movement_sounds(delta: float) -> void:
 	var on_floor := is_on_floor()
 	if on_floor and not _was_on_floor and _fall_speed > 2.0:
-		Sound.play(&"land", clampf(_fall_speed / 8.0, 0.4, 1.0))
+		var strength := clampf(_fall_speed / 8.0, 0.4, 1.0)
+		Sound.play(&"land", strength)
+		DustPuff.spawn(get_parent(), global_position, Vector3.ZERO, strength)
 		_stride = 0.0
 	_was_on_floor = on_floor
 	if not on_floor:
 		return
 	_stride += Vector2(velocity.x, velocity.z).length() * delta
-	if _stride >= STEP_LENGTH:
+	if _stride >= STEP_LENGTH * (1.8 if _dashing else 1.0):  # longer strides in a dash
 		_stride = 0.0
-		Sound.play(&"step_wood" if _on_wood() else &"step_grass", 0.7, 0.12)
+		Sound.play(&"step_wood" if _on_wood() else &"step_grass", 0.25 if _crouching else 0.7, 0.12)
 
 
 func _on_wood() -> bool:
