@@ -3,6 +3,8 @@ extends RefCounted
 ## Where a location's water is, read from its layout file (data/layouts/<id>.json, made by
 ## LayoutExport): a 0.5 m grid of water and dry cells. Animals use it to stay in or out of the water.
 
+## Where the layout files are. (Not LayoutExport.layout_path: tests/ isn't in the exported game.)
+const LAYOUT_DIR := "res://data/layouts"
 ## The height of the water surface (all locations' water planes sit here).
 const WATER_Y := 0.04
 
@@ -17,7 +19,7 @@ var bounds := Rect2()
 
 ## The water map of a location, or null if its layout file is missing.
 static func load_for(location_id: StringName) -> WaterMap:
-	var path := LayoutExport.layout_path(location_id)
+	var path := "%s/%s.json" % [LAYOUT_DIR, location_id]
 	if not FileAccess.file_exists(path):
 		return null
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))

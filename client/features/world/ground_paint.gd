@@ -1,3 +1,4 @@
+@tool
 class_name GroundPaint
 extends RefCounted
 ## What kind of ground lies where in a location, and the material that draws it

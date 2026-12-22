@@ -1,0 +1,290 @@
+@tool
+class_name PondMap
+extends Node3D
+## A location made in the Pond Maps editor (addons/pond_maps). It builds the ground, the water and
+## everything the game expects of a location from `data`; the SpawnPoint and other things in the map
+## are ordinary child nodes. In the editor only what you see is built, and it can change under the
+## brush (land_changed, finish_change).
+##
+## What it builds isn't saved in the scene: it's made again every time.
+
+const WATER_SHADER := preload("res://assets/shaders/water.gdshader")
+const DAY_NIGHT_CYCLE := "res://features/environment/day_night_cycle.tscn"
+const CAMERA_LAYER_BIT := 2
+const WATER_LAYER_BIT := 4
+const PLAYER_BLOCKER_LAYER_BIT := 8
+const WALL_HEIGHT := 3.0
+## Ground lower than this gets water drawn over it (the waves are a few centimetres high).
+const SHORE := 0.2
+## The invisible wall along the shore stands where the ground is this high above the water.
+const WALL_AT := 0.08
+## Ground steeper than this (metres up per metre) turns to rock.
+const STEEP := 1.1
+
+@export var map_name := "New map"
+@export var data: PondMapData:
+	set(value):
+		data = value
+		if is_node_ready():
+			build()
+
+var ground_paint: GroundPaint
+var _ground: MeshInstance3D
+var _water: MeshInstance3D
+## The ground mesh's triangles, six points a square, kept to change just the squares under the brush.
+var _points := PackedVector3Array()
+var _normals := PackedVector3Array()
+
+
+func _ready() -> void:
+	build()
+
+
+func build() -> void:
+	for old: String in ["Ground", "Water", "WaterSurface", "ShoreEdge", "DayNightCycle", "EditorSun", "EditorSky"]:
+		var node := get_node_or_null(old)
+		if node != null and node.owner == null:
+			remove_child(node)
+			node.queue_free()
+	if data == null:
+		return
+	var ground := StaticBody3D.new()
+	ground.name = "Ground"
+	ground.collision_layer = 1 | CAMERA_LAYER_BIT
+	_ground = MeshInstance3D.new()
+	ground.add_child(_ground)
+	add_child(ground)
+	_water = MeshInstance3D.new()
+	_water.name = "Water"
+	_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var water_material := ShaderMaterial.new()
+	water_material.shader = WATER_SHADER
+	_water.material_override = water_material
+	add_child(_water)
+	_points.resize(data.squares * data.squares * 6)
+	_normals.resize(_points.size())
+	land_changed(Rect2i(0, 0, data.squares, data.squares))
+	finish_change()
+	if Engine.is_editor_hint():
+		_add_editor_look()
+		return
+	_add_collision(ground)
+	_add_water_surface()
+	_add_walls()
+	var cycle: Node3D = (load(DAY_NIGHT_CYCLE) as PackedScene).instantiate()
+	cycle.name = "DayNightCycle"
+	add_child(cycle)
+	var spawn := get_node_or_null("SpawnPoint") as Node3D
+	if spawn != null:  # always just above the ground, wherever it was put
+		spawn.position.y = maxf(spawn.position.y, data.height_at(spawn.position.x, spawn.position.z) + 0.6)
+
+
+func height_at(x: float, z: float) -> float:
+	return data.height_at(x, z)
+
+
+# --- For the editor ---------------------------------------------------------------------------
+
+func set_heights(heights: PackedFloat32Array) -> void:
+	data.heights = heights
+	land_changed(Rect2i(0, 0, data.squares, data.squares))
+	finish_change()
+
+
+func set_water_level(level: float) -> void:
+	data.water_level = level
+	land_changed(Rect2i(0, 0, data.squares, data.squares))
+	finish_change()
+
+
+## Redraws the ground in these squares, right away (while a brush is moving).
+func land_changed(squares: Rect2i) -> void:
+	var area := squares.intersection(Rect2i(0, 0, data.squares, data.squares))
+	for row: int in range(area.position.y, area.end.y):
+		for col: int in range(area.position.x, area.end.x):
+			var low := data.corner(col, row)
+			var high := low + Vector2.ONE * PondMapData.SQUARE
+			var a := Vector3(low.x, data.corner_height(col, row), low.y)
+			var b := Vector3(high.x, data.corner_height(col + 1, row), low.y)
+			var c := Vector3(high.x, data.corner_height(col + 1, row + 1), high.y)
+			var d := Vector3(low.x, data.corner_height(col, row + 1), high.y)
+			var at := (row * data.squares + col) * 6
+			var first := (c - a).cross(b - a).normalized()
+			var second := (d - a).cross(c - a).normalized()
+			_points[at] = a
+			_points[at + 1] = b
+			_points[at + 2] = c
+			_points[at + 3] = a
+			_points[at + 4] = c
+			_points[at + 5] = d
+			for i: int in 3:
+				_normals[at + i] = first
+				_normals[at + 3 + i] = second
+	_ground.mesh = _mesh(_points, _normals)
+	_water.mesh = _water_mesh()
+
+
+## The slower part, once a change is done: what kind of ground lies where.
+func finish_change() -> void:
+	ground_paint = GroundPaint.new(data.size())
+	ground_paint.fill(_kind_at)
+	_ground.material_override = ground_paint.material()
+
+
+func _kind_at(x: float, z: float) -> int:
+	var y := data.height_at(x, z)
+	if y < -0.2:
+		return GroundPaint.Kind.BED
+	if y < 0.22:
+		return GroundPaint.Kind.SAND
+	if data.slope_at(x, z) > STEEP:
+		return GroundPaint.Kind.ROCK
+	return ground_paint.grass_kind(x, z)
+
+
+## In the editor: the game's daylight (10 in the morning) instead of Godot's own bright preview, and
+## a figure where players start, looking the way they'll look.
+func _add_editor_look() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.name = "EditorSun"
+	sun.light_color = Color("fff1dc")
+	sun.light_energy = 0.108
+	sun.shadow_enabled = true
+	sun.rotation_degrees = Vector3(-50.0, 35.0, 0.0)
+	add_child(sun)
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color("7b9ed2")
+	environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color("a8bccc")
+	environment.ambient_light_energy = 0.9
+	var sky := WorldEnvironment.new()
+	sky.name = "EditorSky"
+	sky.environment = environment
+	add_child(sky)
+	var spawn := get_node_or_null("SpawnPoint") as Node3D
+	if spawn == null or spawn.has_node("StartFigure"):
+		return
+	var figure := Node3D.new()
+	figure.name = "StartFigure"
+	spawn.add_child(figure)
+	var gold := LowPoly.solid_material(Color("ffd166"))
+	var body := MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.3
+	capsule.height = 1.3
+	capsule.radial_segments = 8
+	capsule.rings = 2
+	body.mesh = capsule
+	body.material_override = gold
+	body.position.y = -0.3
+	figure.add_child(body)
+	var nose := MeshInstance3D.new()
+	nose.mesh = LowPoly.cone(0.22, 0.7, 4)
+	nose.material_override = gold
+	nose.position = Vector3(0.0, -0.1, -0.65)
+	nose.rotation.x = -PI / 2.0
+	figure.add_child(nose)
+	var label := Label3D.new()
+	label.text = "Players start here"
+	label.font_size = 48
+	label.pixel_size = 0.006
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.position.y = 1.0
+	figure.add_child(label)
+
+
+# --- Pieces -----------------------------------------------------------------------------------
+
+static func _mesh(points: PackedVector3Array, normals: PackedVector3Array) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	if points.is_empty():
+		return mesh
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+## Water over every square with low ground in it.
+func _water_mesh() -> ArrayMesh:
+	var points := PackedVector3Array()
+	for row: int in data.squares:
+		for col: int in data.squares:
+			var lowest := minf(minf(data.corner_height(col, row), data.corner_height(col + 1, row)),
+				minf(data.corner_height(col, row + 1), data.corner_height(col + 1, row + 1)))
+			if lowest > SHORE:
+				continue
+			var low := data.corner(col, row)
+			var high := low + Vector2.ONE * PondMapData.SQUARE
+			var a := Vector3(low.x, 0.0, low.y)
+			var b := Vector3(high.x, 0.0, low.y)
+			var c := Vector3(high.x, 0.0, high.y)
+			var d := Vector3(low.x, 0.0, high.y)
+			points.append_array(PackedVector3Array([a, b, c, a, c, d]))
+	var normals := PackedVector3Array()
+	normals.resize(points.size())
+	normals.fill(Vector3.UP)
+	return _mesh(points, normals)
+
+
+func _add_collision(ground: StaticBody3D) -> void:
+	var collision := CollisionShape3D.new()
+	collision.shape = _ground.mesh.create_trimesh_shape()
+	ground.add_child(collision)
+
+
+## The thin layer bobbers land on. Where the ground is higher, the ground is hit first.
+func _add_water_surface() -> void:
+	var surface := Area3D.new()
+	surface.name = "WaterSurface"
+	surface.collision_layer = WATER_LAYER_BIT
+	surface.collision_mask = 0
+	surface.monitoring = false
+	var box := BoxShape3D.new()
+	box.size = Vector3(data.size(), 0.1, data.size())
+	var collision := CollisionShape3D.new()
+	collision.shape = box
+	surface.add_child(collision)
+	add_child(surface)
+
+
+## Invisible walls that keep the player on land: along every shore, and round the edge of the map.
+func _add_walls() -> void:
+	var faces := PackedVector3Array()
+	for i: int in range(0, _points.size(), 3):
+		var ends: Array[Vector3] = []
+		for side: int in 3:
+			var from := _points[i + side]
+			var to := _points[i + (side + 1) % 3]
+			if (from.y < WALL_AT) != (to.y < WALL_AT):
+				ends.append(from.lerp(to, (WALL_AT - from.y) / (to.y - from.y)))
+		if ends.size() == 2 and not ends[0].is_equal_approx(ends[1]):
+			_add_wall(faces, ends[0], ends[1], WALL_AT - 1.0, WALL_AT + WALL_HEIGHT)
+	var half := data.size() / 2.0 - 0.3
+	var edge: Array[Vector3] = [Vector3(-half, 0, -half), Vector3(half, 0, -half), Vector3(half, 0, half), Vector3(-half, 0, half)]
+	for i: int in 4:
+		_add_wall(faces, edge[i], edge[(i + 1) % 4], PondMapData.LOWEST, PondMapData.HIGHEST + 10.0)
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(faces)
+	var walls := StaticBody3D.new()
+	walls.name = "ShoreEdge"
+	walls.collision_layer = PLAYER_BLOCKER_LAYER_BIT
+	walls.collision_mask = 0
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	walls.add_child(collision)
+	add_child(walls)
+
+
+static func _add_wall(faces: PackedVector3Array, from: Vector3, to: Vector3, bottom: float, top: float) -> void:
+	var a := Vector3(from.x, bottom, from.z)
+	var b := Vector3(to.x, bottom, to.z)
+	var c := Vector3(to.x, top, to.z)
+	var d := Vector3(from.x, top, from.z)
+	faces.append_array(PackedVector3Array([a, b, c, a, c, d]))

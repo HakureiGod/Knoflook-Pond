@@ -17,7 +17,8 @@ Read this before writing code. It is short on purpose.
 6. **Features don't reach into each other.** Fishing does not touch HUD internals; it emits a signal.
 7. **Autoloads stay few** (currently `EventBus`, `ContentDB`, `GameSession`). A new one needs a reason
    written in `docs/decisions/`.
-8. **`addons/` is third-party code only.**
+8. **`addons/` is third-party code only**, except `addons/pond_maps`, our own map editor: Godot only loads
+   plugins from there. It isn't exported with the game; what the game needs of it is in `features/maps`.
 
 ## Physics layers
 

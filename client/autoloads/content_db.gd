@@ -115,6 +115,13 @@ func request_settings() -> RequestSettings:
 	return _request_settings
 
 
+## A map that isn't in locations.json yet, for the map editor's test run. Every fish can bite there.
+func add_test_location(id: StringName, display_name: String, scene_path: String) -> void:
+	_locations[id] = LocationDef.from_dict({"id": String(id), "name": display_name, "unlock_level": 1, "scene": scene_path}, errors)
+	for fish_def: FishDef in _fish.values():
+		fish_def.locations.append(id)
+
+
 func achievements() -> AchievementList:
 	return _achievements
 

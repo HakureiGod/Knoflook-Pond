@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Knoflook Pond"
-config/version="0.0.61-alpha"
+config/version="0.0.62-alpha"
 run/main_scene="res://features/menus/boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
@@ -33,6 +33,10 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/pond_maps/plugin.cfg")
 
 [input]
 
