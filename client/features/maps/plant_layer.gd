@@ -68,8 +68,8 @@ static func standing(data: PondMapData, i: int) -> Transform3D:
 	var spot := data.plant_spot(i)
 	var y := data.height_at(spot.x, spot.y)
 	match str((MapCatalog.PLANTS.get(data.plant_kind(i), {}) as Dictionary).get("on", "land")):
-		"water": y = 0.0
-		"shore": y = maxf(y, -0.35)
+		"water": y = data.water_at(spot.x, spot.y)
+		"shore": y = maxf(y, data.water_at(spot.x, spot.y) - 0.35)
 	return Transform3D(Basis(Vector3.UP, data.plant_turn(i)).scaled(Vector3.ONE * data.plant_size(i)), Vector3(spot.x, y, spot.y))
 
 

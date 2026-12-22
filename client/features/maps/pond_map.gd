@@ -13,7 +13,6 @@ const DAY_NIGHT_CYCLE := "res://features/environment/day_night_cycle.tscn"
 const CAMERA_LAYER_BIT := 2
 const WATER_LAYER_BIT := 4
 const PLAYER_BLOCKER_LAYER_BIT := 8
-const WALL_HEIGHT := 3.0
 ## Ground lower than this gets water drawn over it (the waves are a few centimetres high).
 const SHORE := 0.2
 ## The invisible wall along the shore stands where the ground is this high above the water.
@@ -34,6 +33,7 @@ var ground_paint: GroundPaint
 var _ground: MeshInstance3D
 var _water: MeshInstance3D
 var _plants: PlantLayer
+var _water_worked_out := 0  # when (ms), so a brush doesn't do it every frame
 ## The ground mesh's triangles, six points a square, kept to change just the squares under the brush.
 var _points := PackedVector3Array()
 var _normals := PackedVector3Array()
@@ -67,11 +67,16 @@ func build() -> void:
 	_plants = PlantLayer.new()
 	_plants.name = "Plants"
 	add_child(_plants)
+	refresh_water()
 	_points.resize(data.squares * data.squares * 6)
 	_normals.resize(_points.size())
 	land_changed(Rect2i(0, 0, data.squares, data.squares))
 	finish_change()
 	_plants.show_plants(data)
+	for object: MapObject in objects():
+		if object.kind != &"high_pond":
+			object.settle()
+			object.build()
 	if Engine.is_editor_hint():
 		set_meta(&"_edit_lock_", true)  # clicking the ground doesn't select (and drag) the whole map
 		_add_editor_look()
@@ -120,6 +125,41 @@ func plants_changed() -> void:
 	_plants.show_plants(data)
 
 
+## The high ponds in this map, the one being dug included.
+func ponds() -> Array[MapObject]:
+	var result: Array[MapObject] = []
+	for child: Node in get_children():
+		if child is MapObject and child.kind == &"high_pond" and not child.is_queued_for_deletion():
+			result.append(child)
+	return result
+
+
+## Fills the high ponds again, after the land or a pond changed.
+func refresh_water() -> void:
+	_water_worked_out = Time.get_ticks_msec()
+	var levels := PackedFloat32Array()
+	for pond: MapObject in ponds():
+		var filled := HighWater.fill(data, Vector2(pond.position.x, pond.position.z), pond.water_height - data.water_level)
+		pond.show_water(data, filled)
+		if filled.is_empty():
+			continue
+		if levels.is_empty():
+			levels.resize(data.heights.size())
+			levels.fill(PondMapData.NO_POND)
+		var corners: PackedByteArray = filled.corners
+		for i: int in corners.size():
+			if corners[i] == 1:
+				levels[i] = maxf(levels[i], float(filled.level))
+	data.pond_levels = levels
+
+
+## A high pond came, went or moved.
+func water_changed() -> void:
+	if data != null and is_node_ready():
+		finish_change()
+		plants_changed()
+
+
 ## The things placed in this map.
 func objects() -> Array[MapObject]:
 	var result: Array[MapObject] = []
@@ -152,6 +192,8 @@ func land_changed(squares: Rect2i) -> void:
 			for i: int in 3:
 				_normals[at + i] = first
 				_normals[at + 3 + i] = second
+	if Time.get_ticks_msec() - _water_worked_out > 120 and not ponds().is_empty():
+		refresh_water()
 	_ground.mesh = _mesh(_points, _normals)
 	_water.mesh = _water_mesh()
 	var corner := data.corner(area.position.x, area.position.y)
@@ -160,6 +202,7 @@ func land_changed(squares: Rect2i) -> void:
 
 ## The slower part, once a change is done: what kind of ground lies where.
 func finish_change() -> void:
+	refresh_water()
 	ground_paint = GroundPaint.new(data.size())
 	ground_paint.fill(_kind_at)
 	_ground.material_override = ground_paint.material()
@@ -167,15 +210,15 @@ func finish_change() -> void:
 		return
 	for object: MapObject in objects():  # back on the ground
 		object.settle()
-		if object.kind in [&"dock", &"fence"]:
+		if object.kind in MapObject.FOLLOW_THE_GROUND:
 			object.build()
 	var spawn := get_node_or_null("SpawnPoint") as Node3D
 	if spawn != null:
-		spawn.position.y = maxf(data.height_at(spawn.position.x, spawn.position.z), 0.0) + 1.0
+		spawn.position.y = maxf(data.height_at(spawn.position.x, spawn.position.z), data.water_at(spawn.position.x, spawn.position.z)) + 1.0
 
 
 func _kind_at(x: float, z: float) -> int:
-	var y := data.height_at(x, z)
+	var y := data.above_water(x, z)
 	if y < -0.2:
 		return GroundPaint.Kind.BED
 	if y < 0.22:
@@ -301,12 +344,15 @@ func _shore_line() -> Array:
 	var docks := objects().filter(func(object: MapObject) -> bool: return object.kind == &"dock")
 	var line := []
 	for i: int in range(0, _points.size(), 3):
+		var square := i / 6
+		var pond := data.triangle_pond(square % data.squares, square / data.squares, i % 6 == 0)
+		var wall_at := WALL_AT + (0.0 if pond == PondMapData.NO_POND else pond)
 		var ends: Array[Vector3] = []
 		for side: int in 3:
 			var from := _points[i + side]
 			var to := _points[i + (side + 1) % 3]
-			if (from.y < WALL_AT) != (to.y < WALL_AT):
-				ends.append(from.lerp(to, (WALL_AT - from.y) / (to.y - from.y)))
+			if (from.y < wall_at) != (to.y < wall_at):
+				ends.append(from.lerp(to, (wall_at - from.y) / (to.y - from.y)))
 		if ends.size() != 2 or ends[0].is_equal_approx(ends[1]):
 			continue
 		var pieces := 1 if docks.is_empty() else maxi(ceili(ends[0].distance_to(ends[1]) / 0.2), 1)
@@ -339,11 +385,12 @@ func _add_shore_fishing(shore: Array) -> void:
 		add_child(spot)
 
 
-## Invisible walls that keep the player on land: along every shore, and round the edge of the map.
+## Invisible walls that keep the player on land: along every shore, and round the edge of the map. They
+## are so high that nobody jumps over one from a cliff.
 func _add_walls(shore: Array) -> void:
 	var faces := PackedVector3Array()
 	for piece: Array in shore:
-		_add_wall(faces, piece[0], piece[1], WALL_AT - 1.0, WALL_AT + WALL_HEIGHT)
+		_add_wall(faces, piece[0], piece[1], piece[0].y - 1.0, PondMapData.HIGHEST + 10.0)
 	var half := data.size() / 2.0 - 0.3
 	var edge: Array[Vector3] = [Vector3(-half, 0, -half), Vector3(half, 0, -half), Vector3(half, 0, half), Vector3(-half, 0, half)]
 	for i: int in 4:

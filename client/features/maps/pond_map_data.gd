@@ -22,6 +22,11 @@ enum Start { FLAT, HILLS, POND }
 @export var plant_kinds := PackedStringArray()
 
 const PLANT_NUMBERS := 5
+const NO_POND := -1000.0
+
+## Per corner: the level (above the normal water) of the high pond over it, or NO_POND. Worked out by
+## PondMap.refresh_water; empty while there are no high ponds.
+var pond_levels := PackedFloat32Array()
 
 
 ## New land, `size_squares` squares wide.
@@ -87,25 +92,56 @@ func height_at(x: float, z: float) -> float:
 	return a + (d - a) * fz + (c - d) * fx
 
 
+## The level of the high pond over a ground triangle (the first of a square: along the top right), or
+## NO_POND.
+func triangle_pond(col: int, row: int, first: bool) -> float:
+	if pond_levels.size() != heights.size():
+		return NO_POND
+	var at := row * (squares + 1) + col
+	var other := at + 1 if first else at + squares + 1
+	return maxf(maxf(pond_levels[at], pond_levels[at + squares + 2]), pond_levels[other])
+
+
+## The height of the water that belongs at a point: a high pond's, or 0, the normal water. (Whether
+## the ground there is under it: is_wet.)
+func water_at(x: float, z: float) -> float:
+	if pond_levels.is_empty():
+		return 0.0
+	var half := size() / 2.0
+	var gx := clampf((x + half) / SQUARE, 0.0, squares - 0.0001)
+	var gz := clampf((z + half) / SQUARE, 0.0, squares - 0.0001)
+	var level := triangle_pond(int(gx), int(gz), gx - int(gx) >= gz - int(gz))
+	return 0.0 if level == NO_POND else level
+
+
+func is_wet(x: float, z: float) -> bool:
+	return height_at(x, z) < water_at(x, z)
+
+
+## The height above (or below) the water that belongs there.
+func above_water(x: float, z: float) -> float:
+	return height_at(x, z) - water_at(x, z)
+
+
 ## How steep the ground is at a point: metres up per metre along.
 func slope_at(x: float, z: float) -> float:
 	var step := 0.4
 	return Vector2(height_at(x + step, z) - height_at(x - step, z), height_at(x, z + step) - height_at(x, z - step)).length() / (step * 2.0)
 
 
-## Where a ray meets the ground, or Vector3.INF.
-func ray_hit(from: Vector3, direction: Vector3, longest := 400.0) -> Vector3:
+## Where a ray meets the ground (`or_water`: or the water over it), or Vector3.INF.
+func ray_hit(from: Vector3, direction: Vector3, or_water := false, longest := 400.0) -> Vector3:
 	var half := size() / 2.0
 	var before := 0.0
 	var along := 0.0
 	while along < longest:
 		var at := from + direction * along
-		var above := at.y - height_at(at.x, at.z)
+		var above := at.y - _top(at, or_water)
 		if above <= 0.0 and along > 0.0:
 			for i: int in 12:  # close in on the exact spot
 				var middle := (before + along) / 2.0
 				var spot := from + direction * middle
-				if spot.y - height_at(spot.x, spot.z) > 0.0:
+				if spot.y - _top(spot, or_water) > 0.0:
 					before = middle
 				else:
 					along = middle
@@ -114,6 +150,10 @@ func ray_hit(from: Vector3, direction: Vector3, longest := 400.0) -> Vector3:
 		before = along
 		along += clampf(above * 0.5, 0.2, 5.0)
 	return Vector3.INF
+
+
+func _top(at: Vector3, or_water: bool) -> float:
+	return maxf(height_at(at.x, at.z), water_at(at.x, at.z)) if or_water else height_at(at.x, at.z)
 
 
 # --- Plants -----------------------------------------------------------------------------------
@@ -166,7 +206,7 @@ func suits_plant(kind: String, spot: Vector2) -> bool:
 	var half := size() / 2.0 - 0.5
 	if absf(spot.x) > half or absf(spot.y) > half:
 		return false
-	var y := height_at(spot.x, spot.y)
+	var y := above_water(spot.x, spot.y)
 	match str(MapCatalog.PLANTS[kind].on):
 		"water": return y < -0.3
 		"shore": return y < 0.05 and y > -0.75
@@ -197,7 +237,7 @@ func water_direction(from: Vector2, farthest := 25.0) -> Vector2:
 		for i: int in 32:
 			var way := Vector2.from_angle(TAU * i / 32.0)
 			var spot := from + way * distance
-			if height_at(spot.x, spot.y) < -0.1 and absf(spot.x) < size() / 2.0 and absf(spot.y) < size() / 2.0:
+			if above_water(spot.x, spot.y) < -0.1 and absf(spot.x) < size() / 2.0 and absf(spot.y) < size() / 2.0:
 				total += way
 		if total.length() > 0.1:
 			return total.normalized()

@@ -25,13 +25,15 @@ const PLANTS := {
 	"grass": {"name": "Grass", "group": "Rocks and plants", "clear": 0.6, "block": [], "on": "land", "sizes": [0.7, 1.4]},
 	"flowers": {"name": "Flowers", "group": "Rocks and plants", "clear": 0.7, "block": [], "on": "land", "sizes": [0.8, 1.2]},
 	"mushroom": {"name": "Mushroom", "group": "Rocks and plants", "clear": 0.9, "block": [], "on": "land", "sizes": [0.7, 1.4]},
-	"reeds": {"name": "Reeds", "group": "In the water", "clear": 0.35, "block": [], "on": "shore", "sizes": [0.7, 1.2]},
-	"lily_pad": {"name": "Lily pad", "group": "In the water", "clear": 1.0, "block": [], "on": "water", "sizes": [0.6, 1.3]},
+	"reeds": {"name": "Reeds", "group": "Water", "clear": 0.35, "block": [], "on": "shore", "sizes": [0.7, 1.2]},
+	"lily_pad": {"name": "Lily pad", "group": "Water", "clear": 1.0, "block": [], "on": "water", "sizes": [0.6, 1.3]},
 }
 
 ## `room`: metres round it that scattering leaves free (and clears when it's put down).
-## `settings`: what can be changed on it: size, length, destination.
+## `settings`: what can be changed on it: size, length, width, water_height, destination. `hidden`: not on the shelf.
 const OBJECTS := {
+	"high_pond": {"name": "High pond", "group": "Water", "hidden": true, "room": 0.0, "settings": ["water_height"], "help": ""},
+	"waterfall": {"name": "Waterfall", "group": "Water", "room": 1.0, "settings": ["width"], "help": "Click at the edge of a high pond, or on top of a cliff. The water finds its own way down to the next water."},
 	"dock": {"name": "Dock", "group": "Useful", "room": 1.4, "settings": ["length"], "help": "Snaps to the shore and points out over the water. Has a fishing spot and two seats at the end."},
 	"fish_stall": {"name": "Fish stall", "group": "Useful", "room": 2.6, "settings": [], "help": "Players sell their fish here."},
 	"clothes_stall": {"name": "Clothes stall", "group": "Useful", "room": 2.6, "settings": [], "help": "Players buy clothes here."},
@@ -52,7 +54,7 @@ const OBJECTS := {
 	"model": {"name": "Model", "group": "Your models", "room": 1.0, "settings": ["size"], "help": "One of your own models."},
 }
 
-const GROUPS: Array[String] = ["Trees", "Rocks and plants", "In the water", "Useful", "Seats and extras", "Your models"]
+const GROUPS: Array[String] = ["Trees", "Rocks and plants", "Water", "Useful", "Seats and extras", "Your models"]
 ## Put .glb, .gltf, .blend or .tscn files here to place your own models.
 const MODELS_DIR := "res://assets/models"
 
