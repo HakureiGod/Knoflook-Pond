@@ -18,23 +18,39 @@ const PLANTS := {
 	"snowy_pine": {"name": "Snowy pine", "group": "Trees", "clear": 2.6, "block": [0.2, 3.8], "on": "land", "sizes": [0.8, 1.5]},
 	"dead_tree": {"name": "Dead tree", "group": "Trees", "clear": 2.6, "block": [0.2, 3.0], "on": "land", "sizes": [0.8, 1.3]},
 	"palm": {"name": "Palm", "group": "Trees", "clear": 2.8, "block": [0.2, 4.0], "on": "land", "sizes": [0.8, 1.3]},
+	"willow": {"name": "Willow", "group": "Trees", "clear": 3.6, "block": [0.28, 3.4], "on": "land", "sizes": [0.8, 1.3]},
+	"fallen_log": {"name": "Fallen log", "group": "Trees", "clear": 2.4, "block": [0.5, 0.5], "on": "land", "sizes": [0.8, 1.3]},
 	"stump": {"name": "Stump", "group": "Trees", "clear": 2.0, "block": [0.32, 0.5], "on": "land", "sizes": [0.8, 1.3]},
 	"bush": {"name": "Bush", "group": "Rocks and plants", "clear": 1.5, "block": [0.4, 0.8], "on": "land", "sizes": [0.7, 1.3]},
 	"rock": {"name": "Rock", "group": "Rocks and plants", "clear": 1.6, "block": [0.4, 0.5], "on": "land", "sizes": [0.5, 1.5]},
 	"boulder": {"name": "Boulder", "group": "Rocks and plants", "clear": 3.5, "block": [1.05, 1.6], "on": "land", "sizes": [0.8, 1.7]},
 	"grass": {"name": "Grass", "group": "Rocks and plants", "clear": 0.6, "block": [], "on": "land", "sizes": [0.7, 1.4]},
 	"flowers": {"name": "Flowers", "group": "Rocks and plants", "clear": 0.7, "block": [], "on": "land", "sizes": [0.8, 1.2]},
+	"fern": {"name": "Fern", "group": "Rocks and plants", "clear": 0.8, "block": [], "on": "land", "sizes": [0.7, 1.3]},
 	"mushroom": {"name": "Mushroom", "group": "Rocks and plants", "clear": 0.9, "block": [], "on": "land", "sizes": [0.7, 1.4]},
-	"reeds": {"name": "Reeds", "group": "Water", "clear": 0.35, "block": [], "on": "shore", "sizes": [0.7, 1.2]},
-	"lily_pad": {"name": "Lily pad", "group": "Water", "clear": 1.0, "block": [], "on": "water", "sizes": [0.6, 1.3]},
+	"reeds": {"name": "Reeds", "group": "Water plants", "clear": 0.35, "block": [], "on": "shore", "sizes": [0.7, 1.2]},
+	"lily_pad": {"name": "Lily pad", "group": "Water plants", "clear": 1.0, "block": [], "on": "water", "sizes": [0.6, 1.3]},
 }
 
 ## `room`: metres round it that scattering leaves free (and clears when it's put down).
 ## `settings`: what can be changed on it: size, length, width, water_height, destination. `hidden`: not on the shelf.
+## `span`: drag from one end to the other; the object stands at the start ("from") or in the "middle".
 const OBJECTS := {
+	"bridge": {"name": "Wooden bridge", "group": "Bridges and stairs", "room": 1.4, "span": "from", "settings": ["length", "width"], "help": "Click near the water and it goes to the other side by itself. Or press on one side and drag to the other: that works over a gap between cliffs too."},
+	"stone_bridge": {"name": "Stone bridge", "group": "Bridges and stairs", "room": 1.6, "span": "from", "settings": ["length", "width"], "help": "Click near the water and it goes to the other side by itself. Or press on one side and drag to the other."},
+	"stepping_stones": {"name": "Stepping stones", "group": "Bridges and stairs", "room": 1.0, "span": "from", "settings": ["length", "width"], "help": "Click near the water, or press on one side and drag to the other."},
+	"stairs": {"name": "Wooden stairs", "group": "Bridges and stairs", "room": 1.4, "settings": ["width"], "help": "Click at the top or the foot of a cliff. They make themselves long enough."},
+	"stone_steps": {"name": "Stone steps", "group": "Bridges and stairs", "room": 1.4, "settings": ["width"], "help": "Click at the top or the foot of a cliff. They make themselves long enough."},
+	"cabin": {"name": "Cabin", "group": "Walls and buildings", "room": 3.2, "settings": ["size"], "help": "The door doesn't open."},
+	"tent": {"name": "Tent", "group": "Walls and buildings", "room": 1.9, "settings": ["size"], "help": ""},
+	"well": {"name": "Well", "group": "Walls and buildings", "room": 1.3, "settings": ["size"], "help": ""},
+	"stone_arch": {"name": "Stone arch", "group": "Walls and buildings", "room": 2.2, "settings": ["size"], "help": "Players can walk through it."},
+	"gate": {"name": "Gate", "group": "Walls and buildings", "room": 1.4, "settings": ["width"], "help": "Players can walk through it."},
+	"stone_wall": {"name": "Stone wall", "group": "Walls and buildings", "room": 0.7, "span": "middle", "settings": ["length"], "help": "Press where it starts and drag to where it ends. It follows the ground."},
 	"high_pond": {"name": "High pond", "group": "Water", "hidden": true, "room": 0.0, "settings": ["water_height"], "help": ""},
 	"waterfall": {"name": "Waterfall", "group": "Water", "room": 1.0, "settings": ["width"], "help": "Click at the edge of a high pond, or on top of a cliff. The water finds its own way down to the next water."},
-	"dock": {"name": "Dock", "group": "Useful", "room": 1.4, "settings": ["length"], "help": "Snaps to the shore and points out over the water. Has a fishing spot and two seats at the end."},
+	"rowing_boat": {"name": "Rowing boat", "group": "Water", "room": 1.4, "settings": ["size"], "help": "Floats on the water, for show."},
+	"dock": {"name": "Dock", "group": "Water", "room": 1.4, "settings": ["length"], "help": "Snaps to the shore and points out over the water. Has a fishing spot and two seats at the end."},
 	"fish_stall": {"name": "Fish stall", "group": "Useful", "room": 2.6, "settings": [], "help": "Players sell their fish here."},
 	"clothes_stall": {"name": "Clothes stall", "group": "Useful", "room": 2.6, "settings": [], "help": "Players buy clothes here."},
 	"tackle_stall": {"name": "Tackle stall", "group": "Useful", "room": 2.6, "settings": [], "help": "Players buy fishing gear here."},
@@ -46,15 +62,19 @@ const OBJECTS := {
 	"log": {"name": "Log seat", "group": "Seats and extras", "room": 1.2, "settings": [], "help": "A place to sit, nice round a campfire."},
 	"campfire": {"name": "Campfire", "group": "Seats and extras", "room": 1.6, "settings": [], "help": "Gives light."},
 	"lantern": {"name": "Lantern", "group": "Seats and extras", "room": 0.5, "settings": ["size"], "help": "Gives light."},
-	"fence": {"name": "Fence", "group": "Seats and extras", "room": 0.6, "settings": ["length"], "help": "Follows the ground. Change its length below."},
+	"fence": {"name": "Fence", "group": "Walls and buildings", "room": 0.6, "span": "middle", "settings": ["length"], "help": "Press where it starts and drag to where it ends. It follows the ground."},
 	"picnic_blanket": {"name": "Picnic", "group": "Seats and extras", "room": 1.2, "settings": ["size"], "help": ""},
 	"cooler_box": {"name": "Cooler", "group": "Seats and extras", "room": 0.6, "settings": ["size"], "help": ""},
 	"deck_chair": {"name": "Deck chair", "group": "Seats and extras", "room": 1.0, "settings": [], "help": "A place to sit."},
 	"beach_umbrella": {"name": "Umbrella", "group": "Seats and extras", "room": 1.2, "settings": ["size"], "help": ""},
+	"crate": {"name": "Crate", "group": "Seats and extras", "room": 0.8, "settings": ["size"], "help": ""},
+	"barrel": {"name": "Barrel", "group": "Seats and extras", "room": 0.7, "settings": ["size"], "help": ""},
+	"wood_pile": {"name": "Wood pile", "group": "Seats and extras", "room": 1.1, "settings": ["size"], "help": ""},
 	"model": {"name": "Model", "group": "Your models", "room": 1.0, "settings": ["size"], "help": "One of your own models."},
 }
 
-const GROUPS: Array[String] = ["Trees", "Rocks and plants", "Water", "Useful", "Seats and extras", "Your models"]
+const PLANT_GROUPS: Array[String] = ["Trees", "Rocks and plants", "Water plants"]
+const OBJECT_GROUPS: Array[String] = ["Bridges and stairs", "Water", "Walls and buildings", "Useful", "Seats and extras", "Your models"]
 ## Put .glb, .gltf, .blend or .tscn files here to place your own models.
 const MODELS_DIR := "res://assets/models"
 
@@ -112,6 +132,27 @@ static func _make_parts(plant: String) -> Array:
 				var at := Transform3D(Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, 0.45), Vector3(0.2, 3.25, 0) + Vector3(sin(turn), 0, cos(turn)) * 0.75)
 				result.append({"mesh": leaf, "at": at, "colors": [Color("4f9a55"), Color("458c4c")], "detail": LowPoly.LEAVES, "shadow": true})
 			return result
+		"willow":
+			var hanging := [Color("7da04c"), Color("88ab54"), Color("729545")]
+			var tree := [_part(LowPoly.cylinder(0.18, 0.3, 2.2, 6), Vector3(0, 1.1, 0), bark, LowPoly.BARK),
+				_part(_ball(1.45, 1.7, 7, 3), Vector3(0, 2.7, 0), hanging, LowPoly.LEAVES)]
+			for i: int in 7:
+				var turn := TAU * i / 7.0
+				var long := 1.9 + 0.35 * ((i * 3) % 4) / 3.0
+				tree.append(_part(LowPoly.cone(0.42, long, 4), Vector3(sin(turn) * 1.25, 2.6 - long / 2.0, cos(turn) * 1.25), hanging, LowPoly.LEAVES, Vector3(PI, turn, 0)))
+			return tree
+		"fallen_log":
+			return [_part(LowPoly.cylinder(0.24, 0.3, 2.4, 7), Vector3(0, 0.24, 0), bark, LowPoly.BARK, Vector3(0, 0, PI / 2.0)),
+				_part(LowPoly.cylinder(0.2, 0.2, 2.42, 7), Vector3(0, 0.24, 0), [Color("d9b98a")], null, Vector3(0, 0, PI / 2.0)),
+				_part(LowPoly.cylinder(0.05, 0.09, 0.6, 4), Vector3(0.4, 0.62, 0.05), bark, LowPoly.BARK, Vector3(0.2, 0, -0.4))]
+		"fern":
+			var leaves := [Color("3f8a4c"), Color("4c9a55"), Color("357a44")]
+			var fern := []
+			for i: int in 6:
+				var turn := TAU * i / 6.0
+				fern.append(_part(LowPoly.cone(0.1, 0.65, 3), Vector3(sin(turn) * 0.24, 0.2, cos(turn) * 0.24), leaves, null, Vector3(0, turn, 0), false))
+				(fern[-1] as Dictionary).at = Transform3D(Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, 1.0), Vector3(sin(turn) * 0.26, 0.2, cos(turn) * 0.26))
+			return fern
 		"stump":
 			return [_part(LowPoly.cylinder(0.27, 0.34, 0.42, 7), Vector3(0, 0.21, 0), bark, LowPoly.BARK),
 				_part(LowPoly.cylinder(0.24, 0.24, 0.03, 7), Vector3(0, 0.43, 0), [Color("d9b98a")])]

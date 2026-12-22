@@ -339,9 +339,12 @@ func _add_water_surface() -> void:
 	add_child(surface)
 
 
-## The line where land meets water, as short pieces [from, to], left open where a dock starts.
+## The line where land meets water, as short pieces [from, to, top of the wall], left open where a
+## dock or a bridge starts. Under a high bridge the wall stops below it.
 func _shore_line() -> Array:
 	var docks := objects().filter(func(object: MapObject) -> bool: return object.kind == &"dock")
+	var bridges := objects().filter(func(object: MapObject) -> bool: return object.kind in MapParts.CROSSINGS)
+	var decks := bridges.map(func(bridge: MapObject) -> PackedVector2Array: return MapParts.walkway(bridge, data))
 	var line := []
 	for i: int in range(0, _points.size(), 3):
 		var square := i / 6
@@ -355,13 +358,18 @@ func _shore_line() -> Array:
 				ends.append(from.lerp(to, (wall_at - from.y) / (to.y - from.y)))
 		if ends.size() != 2 or ends[0].is_equal_approx(ends[1]):
 			continue
-		var pieces := 1 if docks.is_empty() else maxi(ceili(ends[0].distance_to(ends[1]) / 0.2), 1)
+		var pieces := 1 if docks.is_empty() and bridges.is_empty() else maxi(ceili(ends[0].distance_to(ends[1]) / 0.2), 1)
 		for n: int in pieces:
 			var from := ends[0].lerp(ends[1], float(n) / pieces)
 			var to := ends[0].lerp(ends[1], float(n + 1) / pieces)
 			var middle := (from + to) / 2.0
+			var top := PondMapData.HIGHEST + 10.0
+			for b: int in bridges.size():
+				top = minf(top, MapParts.deck_over(bridges[b], data, decks[b], middle.x, middle.z) - 0.4)
+			if top < from.y + MapParts.WALK_UNDER:
+				continue
 			if not docks.any(func(dock: MapObject) -> bool: return dock.opens_shore(middle.x, middle.z)):
-				line.append([from, to])
+				line.append([from, to, top])
 	return line
 
 
@@ -390,7 +398,7 @@ func _add_shore_fishing(shore: Array) -> void:
 func _add_walls(shore: Array) -> void:
 	var faces := PackedVector3Array()
 	for piece: Array in shore:
-		_add_wall(faces, piece[0], piece[1], piece[0].y - 1.0, PondMapData.HIGHEST + 10.0)
+		_add_wall(faces, piece[0], piece[1], piece[0].y - 1.0, piece[2])
 	var half := data.size() / 2.0 - 0.3
 	var edge: Array[Vector3] = [Vector3(-half, 0, -half), Vector3(half, 0, -half), Vector3(half, 0, half), Vector3(-half, 0, half)]
 	for i: int in 4:

@@ -11,7 +11,8 @@ const DOCK_TOP := 0.4
 const DOCK_RAMP := 2.2
 const FENCE_STEP := 1.5
 ## These are built again when the ground under them changes.
-const FOLLOW_THE_GROUND: Array[StringName] = [&"dock", &"fence", &"waterfall"]
+const FOLLOW_THE_GROUND: Array[StringName] = [&"dock", &"fence", &"waterfall", &"bridge", &"stone_bridge", &"stepping_stones", &"stairs",
+	&"stone_steps", &"stone_wall"]
 
 @export var kind: StringName = &"bench"
 ## For lanterns, umbrellas, your own models...
@@ -19,12 +20,12 @@ const FOLLOW_THE_GROUND: Array[StringName] = [&"dock", &"fence", &"waterfall"]
 	set(value):
 		size = value
 		_changed()
-## For docks and fences, in metres.
+## For docks, bridges, fences and walls, in metres.
 @export_range(1.5, 40.0, 0.5) var length := 6.0:
 	set(value):
 		length = value
 		_changed()
-## For waterfalls, in metres.
+## For waterfalls, bridges, stairs and gates, in metres.
 @export_range(0.5, 12.0, 0.25) var width := 2.0:
 	set(value):
 		width = value
@@ -99,7 +100,7 @@ func settle() -> void:
 	var y := land.height_at(position.x, position.z) - 0.02
 	if kind == &"dock":
 		y = _dock_water(land.data)
-	elif kind == &"waterfall":
+	elif kind in [&"waterfall", &"rowing_boat"] or kind in MapParts.CROSSINGS:
 		y = maxf(y, land.data.water_at(position.x, position.z))
 	_settled = Transform3D(Basis(Vector3.UP, rotation.y), Vector3(position.x, y, position.z))
 	transform = _settled
@@ -147,6 +148,7 @@ func build() -> void:
 				Waterfall.build(_built, map().data, transform, width)
 		&"campfire", &"lantern", &"picnic_blanket", &"cooler_box", &"beach_umbrella": _build_prop()
 		&"model": _build_model()
+		_: MapParts.build(self, _built)
 	add_child(_built)
 
 
