@@ -51,7 +51,7 @@ var _session_id := ""
 
 
 ## Connects to `endpoint` and joins (or creates) the room `room_name`.
-## `state_type` is the room's schema class; entries of `collections` are reported via entity_* signals.
+## `state_type` is the room's schema class (null for a room without state); entries of `collections` are reported via entity_* signals.
 func join(endpoint: String, room_name: String, state_type: Variant,
 		collections: Array[StringName], options: Dictionary = {}) -> void:
 	leave()
@@ -62,7 +62,8 @@ func join(endpoint: String, room_name: String, state_type: Variant,
 		connection_failed.emit("Could not create the connection (is the Colyseus extension loaded?).")
 		return
 	_state = State.JOINING
-	_room.set_state_type(state_type)
+	if state_type != null:
+		_room.set_state_type(state_type)
 	# Each handler checks the signal comes from the current room: a room we already left (for
 	# example after a drop) can still send a late `left` that must not touch the new connection.
 	var room: Variant = _room

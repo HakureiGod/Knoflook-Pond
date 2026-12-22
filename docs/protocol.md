@@ -173,6 +173,17 @@ Each room runs its own contest from `data/contests.json` (`systems/contest.ts`):
 
 Only players still in the room at the end count. With at least two people fishing, the first gets a win and the golden cup. `progress.stats` counts `contests` and `contest_wins`.
 
+## Playing on another device
+
+The guest key is the character. A code hands it to another device, so both play as the same character (joining on one takes over from the other, as always). Codes are kept in the server's memory only (`systems/moveCodes.ts`): 8 letters and digits, used once, for 10 minutes.
+
+| Message | Direction | Data | Meaning |
+|---|---|---|---|
+| `move_code` | game → server | `{key}` | Asks for a code. `key` is the player's own guest key (the server only remembers its hash); anything else is ignored. A new code replaces the last one. |
+| `move_code` | server → game | `{code, minutes}` | The code, like `ABCD-2345`. |
+
+The other device joins the room `move` with `{protocol, code}`. A wrong, used or old code is refused (4007). Otherwise it gets one message, `moved` `{key, name, location}`, saves the key and leaves.
+
 ## Fish journal
 
 `progress` also carries `journal`: `{fish_id: {count, heaviest_kg, first_at}}` (first_at in Unix seconds), every kind of fish the player has caught, including fish let go because the bag was full. `catch_result` also carries `new_species` (the first of its kind) and `new_record` (heavier than any before). Saves from before the journal start it from the fish in the bag. Older games ignore these fields, so the protocol version stays 11.

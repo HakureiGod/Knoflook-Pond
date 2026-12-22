@@ -1,6 +1,7 @@
 import { defineServer, defineRoom } from "colyseus";
 import { LocationRoom } from "./rooms/LocationRoom.js";
-import { LOCATION_ROOM, PROTOCOL_VERSION } from "./protocol.js";
+import { MoveRoom } from "./rooms/MoveRoom.js";
+import { LOCATION_ROOM, MOVE_ROOM, PROTOCOL_VERSION } from "./protocol.js";
 import { content } from "./content/shared.js";
 
 /** Knoflook Pond multiplayer server. Start with `npm start`. */
@@ -11,6 +12,7 @@ const server = defineServer({
   rooms: {
     // One room per location: players asking for the same `location` share a room.
     [LOCATION_ROOM]: defineRoom(LocationRoom).filterBy(["location"]),
+    [MOVE_ROOM]: defineRoom(MoveRoom),
   },
 });
 

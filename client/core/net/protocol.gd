@@ -6,6 +6,8 @@ extends RefCounted
 ## Must equal PROTOCOL_VERSION on the server; a mismatch is refused with "please update".
 const VERSION := 16
 const LOCATION_ROOM := "location"
+## Trades a move code for a character (OnlineMenu).
+const MOVE_ROOM := "move"
 
 # game -> server
 const MOVE := "move"
@@ -30,6 +32,8 @@ const NOTE := "note"
 const RECORDS := "records"
 const DELIVER := "deliver"
 const TITLE := "title"
+## Asks for a code to play on another device; the server answers with the same name.
+const MOVE_CODE := "move_code"
 # server -> game
 const PONG := "pong"
 const MOVE_REJECTED := "move_rejected"
@@ -53,6 +57,7 @@ const PROP_REFUSED := "prop_refused"
 const DELIVERED := "delivered"
 const DELIVER_REFUSED := "deliver_refused"
 const ACHIEVED := "achieved"
+const MOVED := "moved"
 # server -> everyone in the room
 const CAUGHT := "caught"
 const SKIPPED := "skipped"

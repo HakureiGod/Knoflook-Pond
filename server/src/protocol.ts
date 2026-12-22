@@ -6,6 +6,8 @@ export const PROTOCOL_VERSION = 16;
 
 /** The room the game joins, one per location (split by the `location` join option). */
 export const LOCATION_ROOM = "location";
+/** The room that trades a move code for a character. */
+export const MOVE_ROOM = "move";
 
 export const Msg = {
   // game -> server
@@ -30,6 +32,7 @@ export const Msg = {
   records: "records",
   deliver: "deliver",
   title: "title",
+  moveCode: "move_code", // answered with the same name
   // server -> game
   pong: "pong",
   moveRejected: "move_rejected",
@@ -53,6 +56,7 @@ export const Msg = {
   delivered: "delivered",
   deliverRefused: "deliver_refused",
   achieved: "achieved",
+  moved: "moved",
   // server -> everyone in the room
   caught: "caught",
   skipped: "skipped",
@@ -73,4 +77,5 @@ export const JoinError = {
   badGuestKey: 4004,
   unknownLocation: 4005,
   locationLocked: 4006,
+  badMoveCode: 4007,
 } as const;

@@ -1,5 +1,6 @@
 class_name SettingsScreen
 extends Control
+## Online there is also a button for a code to play the same character on another device.
 ## Sound settings: a slider per volume channel (master, music, ambience, effects). Changes are
 ## heard right away and saved when the screen closes. Opened from the start screen and the
 ## Settings button in the top bar.
@@ -16,6 +17,11 @@ var _music_note: Label
 
 
 var _controllers: Label
+## Online: the button for a move code, and the code once it's here.
+var _move_box: VBoxContainer
+var _move_button: Button
+var _move_code: Label
+var _move_help: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -36,6 +42,10 @@ func open() -> void:
 	for bus_name: StringName in _sliders:
 		(_sliders[bus_name] as HSlider).set_value_no_signal(Sound.volumes[bus_name] * 100.0)
 	_music_note.visible = not Sound.has_music()
+	_move_box.visible = GameSession.authority.is_online()
+	_move_button.visible = true
+	_move_code.visible = false
+	_move_help.visible = false
 	visible = true
 	open_changed.emit(true)
 
@@ -98,6 +108,24 @@ func _build() -> void:
 	_controllers.modulate = Color(1, 1, 1, 0.6)
 	_controllers.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_controllers)
+	_move_box = VBoxContainer.new()
+	_move_box.add_theme_constant_override("separation", 4)
+	column.add_child(_move_box)
+	_move_button = Button.new()
+	_move_button.text = "Play on another device"
+	_move_button.focus_mode = Control.FOCUS_NONE
+	_move_button.custom_minimum_size = Vector2(0, 44)
+	_move_button.add_theme_font_size_override("font_size", 18)
+	_move_button.pressed.connect(func() -> void: GameSession.authority.request_move_code())
+	_move_box.add_child(_move_button)
+	_move_code = _label("", 40)
+	_move_code.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_move_code.add_theme_color_override("font_color", Color("ffd166"))
+	_move_box.add_child(_move_code)
+	_move_help = _label("", 15)
+	_move_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_move_box.add_child(_move_help)
+	GameSession.authority.move_code_received.connect(_show_move_code)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	column.add_child(buttons)
@@ -118,6 +146,14 @@ func _build() -> void:
 	close_button.add_theme_font_size_override("font_size", 18)
 	close_button.pressed.connect(close)
 	buttons.add_child(close_button)
+
+
+func _show_move_code(code: String, minutes: int) -> void:
+	_move_button.visible = false
+	_move_code.text = code
+	_move_code.visible = true
+	_move_help.text = "On your other device: Play online > I have a code from another device. The code works once, for %d minutes. Then both devices play as this character, one at a time. Keep the code to yourself: whoever uses it plays as you." % minutes
+	_move_help.visible = true
 
 
 ## Which controllers the game can see (handy when the camera or the character moves by itself).
