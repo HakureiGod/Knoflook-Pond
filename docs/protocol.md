@@ -33,7 +33,7 @@ share a room (up to 50 players).
 | `players.*.bobberX`, `bobberZ` | number | Where their bobber is, while fishing |
 | `players.*.hat`, `face`, `neck` | string | Cosmetic item ids from `cosmetics.json` they wear ("" = nothing) |
 | `players.*.bobberStyle` | string | The bobber they use, from `gear.json` (others draw it in its colour) |
-| `players.*.pose` | string | Sitting or an emote (version 10): `wave`, `cheer`, `dance`, `nap`, `sit_log`, `sit_bench`, `sit_edge`, `play_guitar`, `play_ocarina`, `crouch`, `dash`, or "" when standing |
+| `players.*.pose` | string | Sitting or an emote (version 10): `wave`, `cheer`, `dance`, `nap`, `sit_log`, `sit_bench`, `sit_edge`, `play_guitar`, `play_ocarina`, `crouch`, `dash`, `catch` (showing off a caught fish), or "" when standing |
 | `timeOfDay` | number | Hours since midnight, from the server's world clock (updated every second) |
 | `weather` | string | `clear`, `cloudy`, `rain` or `fog` (version 9), from `WeatherRules` with the server's seed and world time, updated every second. In rain, fish with the `rain` condition can bite. |
 | `requestDay` | number | Which day it is for the daily requests (version 15): whole days since 1 January 1970 on the server's calendar, so it changes at the server's midnight. |

@@ -35,6 +35,11 @@ var input_blocked := false
 ## How fast the camera moves in when something is in the way, and back out when it's clear.
 @export var obstacle_in_speed := 18.0
 @export var obstacle_out_speed := 3.0
+## Showing off a catch: how close the camera comes, how far it looks down, and how much higher it
+## looks (the fish is held above the head).
+@export var show_distance := 2.9
+@export var show_pitch_degrees := -6.0
+@export var show_look_up := 0.35
 
 @onready var _pivot: Node3D = $Pivot
 @onready var _arm: SpringArm3D = $Pivot/SpringArm3D
@@ -45,6 +50,10 @@ var _pitch := deg_to_rad(-22.0)
 var _distance := 5.5
 var _shoulder := 0.0
 var _shoulder_target := 0.0
+## 0 = the normal view, 1 = close up on the player (see set_show_off).
+var _show := 0.0
+var _show_target := 0.0
+var _show_from_pitch := 0.0
 ## How far the camera actually is from the pivot (follows the arm's hit length smoothly).
 var _camera_distance := 5.5
 ## A gamepad's right stick only turns the camera after one of its buttons was pressed: some phones
@@ -103,10 +112,15 @@ func _process(delta: float) -> void:
 	if target != null:
 		global_position = global_position.lerp(_look_point(), 1.0 - exp(-follow_smoothing * delta))
 	rotation = Vector3(0.0, _yaw, 0.0)
-	_pivot.rotation = Vector3(_pitch, 0.0, 0.0)
-	_arm.spring_length = lerpf(_arm.spring_length, _distance, 1.0 - exp(-zoom_smoothing * delta))
+	_show = lerpf(_show, _show_target, 1.0 - exp(-9.0 * delta))
+	# Close up, the player can still look round: their own up and down is added to the show's angle.
+	var show_pitch := clampf(deg_to_rad(show_pitch_degrees) + _pitch - _show_from_pitch,
+		deg_to_rad(min_pitch_degrees), deg_to_rad(max_pitch_degrees))
+	_pivot.rotation = Vector3(lerpf(_pitch, show_pitch, _show), 0.0, 0.0)
+	var wanted := lerpf(_distance, minf(_distance, show_distance), _show_target)
+	_arm.spring_length = lerpf(_arm.spring_length, wanted, 1.0 - exp(-zoom_smoothing * delta))
 	_shoulder = lerpf(_shoulder, _shoulder_target, 1.0 - exp(-6.0 * delta))
-	_pivot.position = Vector3(_shoulder, 0.0, 0.0)
+	_pivot.position = Vector3(_shoulder, show_look_up * _show, 0.0)
 	var free_length := _arm.get_hit_length()
 	var speed := obstacle_in_speed if free_length < _camera_distance else obstacle_out_speed
 	_camera_distance = lerpf(_camera_distance, free_length, 1.0 - exp(-speed * delta))
@@ -117,6 +131,15 @@ func _process(delta: float) -> void:
 ## what's in front (e.g. the bobber while fishing).
 func set_over_shoulder(enabled: bool) -> void:
 	_shoulder_target = shoulder_distance if enabled else 0.0
+
+
+## Close-up of the player showing off a catch, a little to the left so the catch card fits beside
+## them; and back to the normal view.
+func set_show_off(enabled: bool) -> void:
+	_show_target = 1.0 if enabled else 0.0
+	if enabled:
+		_show_from_pitch = _pitch
+		_shoulder_target = shoulder_distance * 0.55
 
 
 ## Points the camera so it looks the same way as `direction` (used to start behind the player).

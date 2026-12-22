@@ -16,7 +16,7 @@ const BUBBLES := {&"wave": "Hi!", &"cheer": "Yay!", &"dance": "La la la!", &"nap
 const SEATS := {&"sit_log": [0.36, 0.3], &"sit_bench": [0.44, 0.28], &"sit_edge": [-0.12, -0.3]}
 ## Every pose a player may have ("" = standing normally). The server accepts only these.
 const ALL: Array[StringName] = [&"", &"wave", &"cheer", &"dance", &"nap", &"sit_log", &"sit_bench", &"sit_edge",
-	&"play_guitar", &"play_ocarina", &"crouch", &"dash"]
+	&"play_guitar", &"play_ocarina", &"crouch", &"dash", &"catch"]
 ## Ways of moving: these poses stay while the player walks (all others end then).
 const MOVING: Array[StringName] = [&"crouch", &"dash"]
 ## Seconds to get down into a crouch or lean into a dash.
@@ -58,6 +58,15 @@ static func apply(model: Node3D, pose: StringName, time: float) -> void:
 		&"dash":
 			model.rotation.x = -0.22 * minf(time / MOVE_IN_SECONDS, 1.0)  # leaning into it
 			model.position.y = absf(sin(time * 14.0)) * 0.05
+		&"catch":  # showing off a fish: a hop with two quick turns, then proudly holding it up
+			var spin := minf(time / CatchShow.SPIN_SECONDS, 1.0)
+			model.rotation.y = TAU * 2.0 * (1.0 - pow(1.0 - spin, 2.0))
+			model.position.y = sin(spin * PI) * 0.4
+			if spin >= 1.0:
+				var after := time - CatchShow.SPIN_SECONDS
+				var bounce := exp(-after * 6.0) * cos(after * 18.0)  # lands with a squash
+				model.scale = Vector3(1.0 + 0.14 * bounce, 1.0 - 0.18 * bounce, 1.0 + 0.14 * bounce)
+				model.rotation.x = 0.1 * minf(after / 0.15, 1.0)  # chest out
 		&"wave":
 			model.rotation.z = sin(time * 11.0) * 0.16
 			model.position.y = absf(sin(time * 5.5)) * 0.06

@@ -116,6 +116,7 @@ func _on_added(id: String, data: Dictionary) -> void:
 	node.add_child(visual)
 	visual.add_child(CharacterModel.create(_appearance_of(data)))
 	var label := Label3D.new()
+	label.name = "NameTag"
 	label.text = str(data.get("name", "?"))
 	label.font_size = 40
 	label.outline_size = 10
@@ -156,7 +157,7 @@ func _on_added(id: String, data: Dictionary) -> void:
 	var entry := {"node": node, "visual": visual, "snapshots": [], "bobber": bobber, "alert": alert,
 		"line": line, "fishing": FISHING_NONE, "bobber_position": Vector3.ZERO, "time": 0.0,
 		"appearance": _appearance_of(data), "pose": StringName(str(data.get("pose", ""))), "pose_time": 0.0,
-		"bubble": bubble, "last_y": float(data.get("y", 0)), "fall_speed": 0.0}
+		"bubble": bubble, "caught_fish": &"", "caught_weight": 1.0, "last_y": float(data.get("y", 0)), "fall_speed": 0.0}
 	_others[id] = entry
 	_add_snapshot(entry, data)
 	_place(entry, _now())
@@ -175,6 +176,13 @@ func _on_changed(id: String, data: Dictionary) -> void:
 		if new_pose == &"dash":
 			var forward := -(entry.visual as Node3D).global_basis.z
 			DustPuff.spawn(self, (entry.node as Node3D).position, forward)
+		if new_pose == &"catch" and not String(entry.caught_fish).is_empty():
+			CatchShow.put_on(entry.visual, entry.caught_fish, entry.caught_weight)
+		else:
+			CatchShow.take_off(entry.visual)
+		var tag := (entry.node as Node3D).find_child("NameTag", true, false) as Label3D
+		if tag != null:
+			tag.visible = new_pose != &"catch"  # it would cover the fish
 	var bobber_mesh := (entry.bobber as Node3D).get_child(0) as MeshInstance3D
 	var color := _bobber_color(data)
 	if (bobber_mesh.material_override as StandardMaterial3D).albedo_color != color:  # they use another bobber
@@ -246,6 +254,8 @@ func _on_caught(id: String, player_name: String, fish_id: StringName, weight_kg:
 	var fish_def := ContentDB.fish(fish_id)
 	var fish_name := fish_def.display_name if fish_def != null else String(fish_id)
 	if _others.has(id):
+		_others[id].caught_fish = fish_id  # they hold it up in a moment (the "catch" pose)
+		_others[id].caught_weight = weight_kg
 		var label := Label3D.new()
 		label.text = "+%s" % fish_name
 		label.font_size = 36
@@ -254,10 +264,10 @@ func _on_caught(id: String, player_name: String, fish_id: StringName, weight_kg:
 		label.modulate = CatchCard.RARITY_COLORS[clampi(rarity, 0, CatchCard.RARITY_COLORS.size() - 1)]
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.no_depth_test = true
-		label.position = Vector3(0, 2.3, 0)
+		label.position = Vector3(0, 2.75, 0)
 		(_others[id].node as Node3D).add_child(label)
 		var tween := label.create_tween()
-		tween.tween_property(label, "position:y", 2.9, CATCH_LABEL_SECONDS)
+		tween.tween_property(label, "position:y", 3.35, CATCH_LABEL_SECONDS)
 		tween.parallel().tween_property(label, "modulate:a", 0.0, CATCH_LABEL_SECONDS).set_ease(Tween.EASE_IN)
 		tween.tween_callback(label.queue_free)
 		if rarity >= ANNOUNCE_FROM_RARITY:

@@ -64,6 +64,11 @@ var _time_since_jump_pressed := INF
 ## an uneven pace (some frames get two steps, some none), which made the character jerk against
 ## the camera. The model is drawn between the last two physics positions instead.
 var _previous_position := Vector3.ZERO
+## Showing off a catch: where the player faced and how they sat before it, and whether they are still
+## turning back that way afterwards.
+var _facing_before := Vector3.FORWARD
+var _seat_before: StringName = &""
+var _turning_back := false
 var _current_position := Vector3.ZERO
 ## Moving further than this between two steps is a teleport (sitting down, travel): no smoothing.
 const TELEPORT_DISTANCE := 1.5
@@ -76,7 +81,7 @@ func _physics_process(delta: float) -> void:
 	if not pose.is_empty() and not pose in Poses.MOVING and not movement_locked and (input.length() > 0.2 or Input.is_action_just_pressed("jump")):
 		set_pose(&"")  # moving ends sitting and emotes
 	_update_crouch(delta)
-	if Poses.is_sitting(pose):
+	if Poses.is_sitting(pose) or (pose == &"catch" and not _seat_before.is_empty()):
 		_dashing = false
 		velocity = Vector3.ZERO
 		_remember_step()
@@ -90,6 +95,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_remember_step()
 	if direction.length() > 0.1:
+		_turning_back = false
 		_turn_towards(direction, delta)
 	_play_movement_sounds(delta)
 
@@ -168,6 +174,13 @@ func _process(delta: float) -> void:
 	var model := _visual.get_node_or_null("Character") as Node3D
 	if model != null:
 		Poses.apply(model, pose, _pose_time)
+	if pose == &"catch":  # keeps facing the camera, also when it's turned
+		var camera := get_viewport().get_camera_3d()
+		if camera != null:
+			_turn_towards(camera.global_position - global_position, delta)
+	elif _turning_back:
+		_turn_towards(_facing_before, delta)
+		_turning_back = facing().dot(_facing_before) < 0.9999
 	if _bubble == null:
 		_bubble = Poses.make_bubble()
 		_visual.add_child(_bubble)  # moves with the smoothed model
@@ -180,6 +193,8 @@ func set_pose(new_pose: StringName) -> void:
 		return
 	pose = new_pose
 	_pose_time = 0.0
+	if pose != &"catch":
+		CatchShow.take_off(_visual)
 	GameSession.authority.request_pose(pose)
 
 
@@ -187,9 +202,28 @@ func set_pose(new_pose: StringName) -> void:
 func sit(seat: Seat) -> void:
 	_crouching = false
 	velocity = Vector3.ZERO
+	_turning_back = false
 	global_position = seat.global_position
 	face_direction(-seat.global_basis.z)
 	set_pose(seat.pose())
+
+
+## Spins round and holds up a caught fish, facing the camera (the "catch" pose; FishingController
+## starts and ends it).
+func show_catch(fish_id: StringName, weight_kg: float) -> void:
+	_facing_before = facing()
+	_seat_before = pose if Poses.is_sitting(pose) else &""
+	_turning_back = false
+	set_pose(&"catch")
+	CatchShow.put_on(_visual, fish_id, weight_kg)
+
+
+## Done showing off: sits or stands as before and turns back to the water, ready for the next cast.
+func end_catch() -> void:
+	if pose == &"catch":
+		set_pose(_seat_before)
+		_turning_back = true
+	_seat_before = &""
 
 
 ## Plays an emote (wave, cheer, dance or nap); not while sitting.
