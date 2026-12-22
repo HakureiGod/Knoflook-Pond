@@ -10,7 +10,7 @@ extends RefCounted
 ## Each file records a fingerprint of the scripts that build the location; test_layouts.gd fails
 ## when those scripts change without rebuilding the layouts.
 
-const LAYOUT_DIR := "res://data/layouts"
+const LAYOUT_DIR := WaterMap.LAYOUT_DIR
 const WATER_CELL := 0.5
 const WORLD_MASK := 1
 const WATER_MASK := 4

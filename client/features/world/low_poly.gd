@@ -1,3 +1,4 @@
+@tool
 class_name LowPoly
 extends RefCounted
 ## Shared helpers for building the faceted low-poly look from code.

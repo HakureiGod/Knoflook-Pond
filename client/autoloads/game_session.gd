@@ -13,6 +13,8 @@ var authority: GameAuthority = LocalAuthority.new()
 ## The offline authority, kept while playing online so offline progress is untouched.
 var offline_authority: LocalAuthority = authority
 var save_store := SaveStore.new()
+## False while testing a map from the editor: nothing you do then is kept.
+var saving := true
 
 var _save_pending := false
 
@@ -74,6 +76,8 @@ func request_save() -> void:
 
 func save_now() -> void:
 	_save_pending = false
+	if not saving:
+		return
 	# Only offline progress is saved here (online progress lives on the server).
 	var error := save_store.save(offline_authority.player.to_dict())
 	if error != OK:
