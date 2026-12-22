@@ -147,10 +147,15 @@ def reel_click():
 
 
 def catch_jingle():
-    out = np.zeros(int(1.1 * RATE))
-    for i, f in enumerate([523.25, 659.25, 783.99, 1046.5]):
-        place(out, note(f, 0.5, 0.4), i * 0.11)
-    place(out, note(1318.5, 0.6, 0.2) * 0.5, 0.44)
+    """The fanfare for showing off a fish: a run up while the player spins (0.6 s, CatchShow's
+    SPIN_SECONDS), then a bright chord as the fish pops up."""
+    out = np.zeros(int(2.1 * RATE))
+    for i, f in enumerate([392.0, 493.88, 440.0, 587.33, 659.25, 739.99]):
+        place(out, note(f, 0.3, 0.4) * 0.8, i * 0.1)
+    for f, amp in [(392.0, 0.5), (783.99, 1.0), (987.77, 0.7), (1174.66, 0.7)]:
+        place(out, note(f, 1.4, 0.35) * amp, 0.6)
+    for i, f in enumerate([1567.98, 1975.53, 2349.32]):  # a sparkle on top
+        place(out, note(f, 0.5, 0.1) * 0.25, 0.75 + i * 0.09)
     return normalize(out, 0.7)
 
 

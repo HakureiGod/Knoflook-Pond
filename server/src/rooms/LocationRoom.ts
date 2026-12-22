@@ -63,7 +63,7 @@ export function devUnlocksAllowed(): boolean {
 const chatLimiter = new ChatLimiter();
 
 /** Poses a player may show (client/features/social/poses.gd Poses.ALL); "" = standing. */
-export const POSES = ["", "wave", "cheer", "dance", "nap", "sit_log", "sit_bench", "sit_edge", "play_guitar", "play_ocarina", "crouch", "dash"];
+export const POSES = ["", "wave", "cheer", "dance", "nap", "sit_log", "sit_bench", "sit_edge", "play_guitar", "play_ocarina", "crouch", "dash", "catch"];
 /** Playing an instrument: the pose says which (play_guitar = the guitar). Notes 0 to 7 of a scale. */
 export const NOTE_COUNT = 8;
 export const NOTE_MIN_GAP_MS = 60;

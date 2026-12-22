@@ -10,7 +10,9 @@ extends Node3D
 ## This controller only shows it: the bobber dips with a "!" when a fish bites, and pressing
 ## cast in time asks the authority to hook it (submit_hook). A hooked fish starts the reel
 ## minigame (reel_began; GameWorld shows the ReelMinigame), whose presses go back to the
-## authority (finish_reel). A landed fish is shown on the catch card (fish_landed); other
+## authority (finish_reel). A landed fish is reeled in and shown off (SHOWING): the player spins and
+## holds it up while the camera comes close (showing_changed), and the catch card appears
+## (fish_landed). Moving, jumping or pressing cast ends that early. Other
 ## results appear as short messages through EventBus.toast_requested.
 
 ## Text for the on-screen hint ("" hides it).
@@ -25,10 +27,12 @@ signal fishing_changed(is_fishing: bool)
 signal reel_began(challenge: ReelChallenge)
 ## The fight is decided (or abandoned): hide the reel minigame.
 signal reel_ended()
-## A fish was landed (GameWorld shows the catch card).
+## The player starts or stops showing off a catch (GameWorld moves the camera close).
+signal showing_changed(is_showing: bool)
+## The landed fish is held up (GameWorld shows the catch card).
 signal fish_landed(result: CatchResult)
 
-enum State { IDLE, CHARGING, CASTING, WAITING, BITE, FIGHTING, REELING }
+enum State { IDLE, CHARGING, CASTING, WAITING, BITE, FIGHTING, REELING, SHOWING }
 
 const MIN_DISTANCE := 3.0
 const MAX_DISTANCE := 11.0
@@ -39,6 +43,8 @@ const ARC_HEIGHT := 2.5
 const REEL_TIME := 0.35
 ## Seconds the bobber lies on the shore before it's reeled back in.
 const SHORE_PAUSE := 0.5
+## Showing off a catch can be skipped once the spin is this far.
+const SKIP_AFTER := 0.35
 const WORLD_MASK := 1  # physics layer 1, "world"
 const WATER_MASK := 4  # physics layer 3, "water"
 ## Where the rod sits on the player's body, relative to its feet.
@@ -61,6 +67,11 @@ var _line_mesh := ImmediateMesh.new()
 var _line: MeshInstance3D
 var _prompt := ""
 var _bite_shown_ms := 0
+## The fish to show off once the bobber is back (null = none), and how long the show has been going.
+var _landed: CatchResult
+var _show_time := 0.0
+var _show_seconds := 0.0
+var _card_shown := false
 
 
 ## Call once after the player is in the scene.
@@ -100,6 +111,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				reel_in()
 			State.BITE:
 				GameSession.authority.submit_hook(Time.get_ticks_msec() - _bite_shown_ms)
+			State.SHOWING:
+				if _show_time >= SKIP_AFTER:
+					_end_show()
 	elif event.is_action_released("cast") and state == State.CHARGING:
 		_throw()
 
@@ -119,6 +133,8 @@ func _physics_process(delta: float) -> void:
 		State.CASTING, State.WAITING, State.BITE:
 			if _wants_to_move():
 				reel_in()
+		State.SHOWING:
+			_tick_show(delta)
 	_draw_line()
 
 
@@ -233,10 +249,10 @@ func _on_catch_resolved(result: CatchResult) -> void:
 		return
 	reel_ended.emit()
 	_bobber.end_bite()
-	Sound.play(&"catch" if result.landed else &"catch_lost", 1.0, 0.0)
 	if result.landed:
-		fish_landed.emit(result)
+		_landed = result
 	else:
+		Sound.play(&"catch_lost", 1.0, 0.0)
 		EventBus.toast_requested.emit("The line went slack... it got away!")
 	reel_in()
 
@@ -244,6 +260,41 @@ func _on_catch_resolved(result: CatchResult) -> void:
 func _on_bobber_returned() -> void:
 	_bobber.queue_free()
 	_bobber = null
+	if _landed != null:
+		_start_show()
+	else:
+		_finish()
+
+
+## The fish is in: put the rod away, spin round and hold it up.
+func _start_show() -> void:
+	state = State.SHOWING
+	_show_time = 0.0
+	_card_shown = false
+	var fish_def := ContentDB.fish(_landed.fish_id)
+	_show_seconds = CatchShow.seconds_for(fish_def) if fish_def != null else 0.0
+	_rod.visible = false
+	_player.show_catch(_landed.fish_id, _landed.weight_kg)
+	Sound.play(&"catch", 1.0, 0.0)
+	showing_changed.emit(true)
+
+
+func _tick_show(delta: float) -> void:
+	_show_time += delta
+	if not _card_shown and _show_time >= CatchShow.SPIN_SECONDS:
+		_card_shown = true
+		fish_landed.emit(_landed)
+	var skip := _wants_to_move() or Input.is_action_just_pressed("jump")
+	if _show_time >= _show_seconds or (skip and _show_time >= SKIP_AFTER and not input_blocked):
+		_end_show()
+
+
+func _end_show() -> void:
+	if not _card_shown:  # skipped during the spin: the card still says what it was
+		fish_landed.emit(_landed)
+	_landed = null
+	_player.end_catch()
+	showing_changed.emit(false)
 	_finish()
 
 

@@ -44,3 +44,19 @@ func test_crouching_makes_the_model_lower() -> void:
 	Poses.apply(model, &"dash", 1.0)
 	check(model.scale.y == 1.0 and model.rotation.x < 0.0, "a dash leans forward")
 	model.free()
+
+
+func test_showing_off_a_catch() -> void:
+	var model := Node3D.new()
+	Poses.apply(model, &"catch", CatchShow.SPIN_SECONDS / 2.0)
+	check(model.position.y > 0.3 and model.rotation.y > PI, "in the air, spinning")
+	Poses.apply(model, &"catch", CatchShow.SPIN_SECONDS + 1.0)
+	check_near(fposmod(model.rotation.y + 0.01, TAU), 0.01, 0.001, "facing forward again after whole turns")
+	check_near(model.position.y, 0.0, 0.001, "back on the ground")
+	model.free()
+	for fish_def: FishDef in ContentDB.all_fish():
+		var visual := Node3D.new()
+		CatchShow.put_on(visual, fish_def.id, fish_def.weight_kg_max)
+		check(visual.get_node_or_null("CatchShow") != null, "%s can be shown" % fish_def.id)
+		check_near(CatchShow.size_of(fish_def, fish_def.weight_kg_max), 1.25, 0.001, "the biggest looks big")
+		visual.free()

@@ -68,6 +68,7 @@ var interaction: InteractionController
 var presence: OnlinePresence
 var _status_timer := 0.0
 ## The day whose requests the player has been told about (0: not known yet).
+var _request_news := ""
 var _shown_request_day := 0
 var _location_name := ""
 var _fishing_prompt := ""
@@ -376,6 +377,11 @@ func load_location(id: StringName) -> void:
 	fishing.reel_began.connect(reel_minigame.start)
 	fishing.reel_ended.connect(reel_minigame.stop)
 	fishing.fish_landed.connect(catch_card.show_catch)
+	fishing.showing_changed.connect(camera.set_show_off)
+	fishing.showing_changed.connect(func(is_showing: bool) -> void:
+		if not is_showing and not _request_news.is_empty():
+			EventBus.toast_requested.emit(_request_news)
+			_request_news = "")
 
 	interaction = InteractionController.new()
 	interaction.name = "InteractionController"
@@ -578,7 +584,8 @@ func _on_requests_changed() -> void:
 	_shown_request_day = day
 
 
-## A fish someone asked for today: say how far along the player is.
+## A fish someone asked for today: say how far along the player is, once they've shown it off (the
+## message would cover the fish).
 func _on_catch_for_request(result: CatchResult) -> void:
 	if not result.landed or result.caught_fish == null:
 		return
@@ -592,7 +599,7 @@ func _on_catch_for_request(result: CatchResult) -> void:
 			continue
 		var stall := str(ContentDB.request_settings().keeper(str(request.keeper)).get("name", "stall"))
 		var fish_name := ContentDB.fish(result.fish_id).display_name
-		EventBus.toast_requested.emit("%d of %d %s for the %s" % [have, count, fish_name, stall] if have < count
+		_request_news = ("%d of %d %s for the %s" % [have, count, fish_name, stall] if have < count
 			else "That's all the %s for the %s!" % [fish_name, stall])
 
 
