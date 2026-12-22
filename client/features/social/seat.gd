@@ -1,3 +1,4 @@
+@tool
 class_name Seat
 extends Node3D
 ## A place to sit: a log, a bench, or the edge of a pier or dock. The player stands at this

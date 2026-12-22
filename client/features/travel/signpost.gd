@@ -6,13 +6,12 @@ extends StaticBody3D
 ## The board faces -Z.
 
 const GROUP := &"signposts"
-const POST_HEIGHT := 2.0
+const POST_HEIGHT := SignpostVisual.POST_HEIGHT
 
 ## Id from data/locations.json.
 @export var destination_id: StringName = &""
 
 var interaction: Interactable
-var _label: Label3D
 
 
 func _ready() -> void:
@@ -20,37 +19,7 @@ func _ready() -> void:
 	var destination := ContentDB.location(destination_id)
 	var place_name := destination.display_name if destination != null else String(destination_id)
 
-	var wood := LowPoly.wood_material(Color("8a5a3b"))
-	var post := MeshInstance3D.new()
-	post.mesh = LowPoly.cylinder(0.07, 0.08, POST_HEIGHT, 5)
-	post.material_override = wood
-	post.position.y = POST_HEIGHT / 2.0
-	add_child(post)
-	# An arrow-shaped board: a plank plus a pointed tip
-	var board := MeshInstance3D.new()
-	var plank := BoxMesh.new()
-	plank.size = Vector3(1.4, 0.42, 0.07)
-	board.mesh = plank
-	board.material_override = LowPoly.planks_material(Color("c9a46b"))
-	board.position = Vector3(0.15, POST_HEIGHT - 0.35, -0.08)
-	add_child(board)
-	var tip := MeshInstance3D.new()
-	tip.mesh = LowPoly.cone(0.3, 0.3, 3)
-	tip.material_override = board.material_override
-	tip.rotation_degrees = Vector3(0.0, 0.0, -90.0)
-	tip.scale = Vector3(1.0, 1.0, 0.25)
-	tip.position = Vector3(0.95, POST_HEIGHT - 0.35, -0.08)
-	add_child(tip)
-
-	_label = Label3D.new()
-	_label.font_size = 40
-	_label.pixel_size = 0.005
-	_label.modulate = Color("3b2618")
-	_label.outline_size = 0
-	_label.position = Vector3(0.15, POST_HEIGHT - 0.35, -0.125)
-	_label.rotation_degrees.y = 180.0  # readable from the front (-Z)
-	add_child(_label)
-	_label.text = place_name
+	SignpostVisual.build(self, place_name)
 
 	var shape := CollisionShape3D.new()
 	shape.shape = CylinderShape3D.new()

@@ -1,3 +1,4 @@
+@tool
 class_name Interactable
 extends Area3D
 ## Something the player can use by standing in this area and pressing "interact" (E).

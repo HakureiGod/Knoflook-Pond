@@ -17,6 +17,11 @@ enum Start { FLAT, HILLS, POND }
 ## One height per corner, row by row: (squares + 1) x (squares + 1).
 @export var heights := PackedFloat32Array()
 @export var water_level := 0.0
+## Plants and rocks (MapCatalog.PLANTS), five numbers each: which of `plant_kinds`, x, z, turn, size.
+@export var plants := PackedFloat32Array()
+@export var plant_kinds := PackedStringArray()
+
+const PLANT_NUMBERS := 5
 
 
 ## New land, `size_squares` squares wide.
@@ -109,3 +114,92 @@ func ray_hit(from: Vector3, direction: Vector3, longest := 400.0) -> Vector3:
 		before = along
 		along += clampf(above * 0.5, 0.2, 5.0)
 	return Vector3.INF
+
+
+# --- Plants -----------------------------------------------------------------------------------
+
+func plant_count() -> int:
+	return plants.size() / PLANT_NUMBERS
+
+
+func plant_kind(i: int) -> String:
+	return plant_kinds[int(plants[i * PLANT_NUMBERS])]
+
+
+func plant_spot(i: int) -> Vector2:
+	return Vector2(plants[i * PLANT_NUMBERS + 1], plants[i * PLANT_NUMBERS + 2])
+
+
+func plant_turn(i: int) -> float:
+	return plants[i * PLANT_NUMBERS + 3]
+
+
+func plant_size(i: int) -> float:
+	return plants[i * PLANT_NUMBERS + 4]
+
+
+func add_plant(kind: String, spot: Vector2, turn: float, plant_scale: float) -> void:
+	var index := plant_kinds.find(kind)
+	if index < 0:
+		index = plant_kinds.size()
+		plant_kinds.append(kind)
+	plants.append_array(PackedFloat32Array([index, snappedf(spot.x, 0.01), snappedf(spot.y, 0.01), snappedf(turn, 0.01), snappedf(plant_scale, 0.01)]))
+
+
+## Takes away the plants within `radius` of a spot. True if there were any. `only_solid`: leaves
+## things you walk through (grass, flowers).
+func remove_plants(at: Vector2, radius: float, only_solid := false) -> bool:
+	var kept := PackedFloat32Array()
+	for i: int in plant_count():
+		var here := plant_spot(i).distance_to(at) <= radius
+		if here and only_solid:
+			here = not ((MapCatalog.PLANTS.get(plant_kind(i), {}) as Dictionary).get("block", []) as Array).is_empty()
+		if not here:
+			kept.append_array(plants.slice(i * PLANT_NUMBERS, (i + 1) * PLANT_NUMBERS))
+	var changed := kept.size() != plants.size()
+	plants = kept
+	return changed
+
+
+## Whether this kind can grow here: on dry land, in the shallows or out on the water.
+func suits_plant(kind: String, spot: Vector2) -> bool:
+	var half := size() / 2.0 - 0.5
+	if absf(spot.x) > half or absf(spot.y) > half:
+		return false
+	var y := height_at(spot.x, spot.y)
+	match str(MapCatalog.PLANTS[kind].on):
+		"water": return y < -0.3
+		"shore": return y < 0.05 and y > -0.75
+	return y > 0.15
+
+
+## Whether there's room for one more: far enough from the others.
+func has_room(kind: String, spot: Vector2, crowding := 1.0) -> bool:
+	var clear := float(MapCatalog.PLANTS[kind].clear)
+	for i: int in plant_count():
+		var away := plant_spot(i).distance_squared_to(spot)
+		if away > 16.0:
+			continue
+		var other := plant_kind(i)
+		var needed := clear / crowding
+		if other != kind:
+			needed = (clear + float((MapCatalog.PLANTS.get(other, {"clear": 0.5}) as Dictionary).clear)) * 0.3
+		if away < needed * needed:
+			return false
+	return true
+
+
+## The flat direction to the nearest water, or Vector2.ZERO if there's none within `farthest` metres.
+func water_direction(from: Vector2, farthest := 25.0) -> Vector2:
+	var distance := 0.5
+	while distance < farthest:
+		var total := Vector2.ZERO
+		for i: int in 32:
+			var way := Vector2.from_angle(TAU * i / 32.0)
+			var spot := from + way * distance
+			if height_at(spot.x, spot.y) < -0.1 and absf(spot.x) < size() / 2.0 and absf(spot.y) < size() / 2.0:
+				total += way
+		if total.length() > 0.1:
+			return total.normalized()
+		distance += 0.5
+	return Vector2.ZERO

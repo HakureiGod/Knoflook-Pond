@@ -23,6 +23,14 @@ var _stroking := false
 var _inverted := false
 var _flatten_to := 0.0
 var _heights_before := PackedFloat32Array()
+var _plants_before := PackedFloat32Array()
+var _kinds_before := PackedStringArray()
+## Things the eraser has touched: hidden now, taken away when the stroke ends.
+var _rubbed_out: Array[MapObject] = []
+## The thing about to be put down, under the mouse; while the button is held, dragging turns it.
+var _preview: MapObject
+var _turning := false
+var _pressed_at := Vector2.ZERO
 
 
 func _enter_tree() -> void:
@@ -31,7 +39,12 @@ func _enter_tree() -> void:
 	panel.open_map_wanted.connect(_open_map)
 	panel.test_wanted.connect(test_map)
 	panel.water_level_changed.connect(_change_water)
-	panel.tool_changed.connect(_update_ring)
+	panel.tool_changed.connect(_on_tool_changed)
+	panel.object_setting_changed.connect(_change_setting)
+	panel.object_turned.connect(_turn_object)
+	panel.object_deleted.connect(_delete_object)
+	panel.fish_from_shore_changed.connect(_change_shore_fishing)
+	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 	_dock = EditorDock.new()
 	_dock.title = "Pond Maps"
 	_dock.layout_key = "pond_maps"
@@ -45,7 +58,7 @@ func _enter_tree() -> void:
 	add_tool_menu_item(MENU_ITEM, _show_panel)
 	set_input_event_forwarding_always_enabled()  # the brushes work whatever is selected
 	scene_changed.connect(_on_scene_changed)
-	EditorInterface.get_resource_filesystem().filesystem_changed.connect(_list_maps)
+	EditorInterface.get_resource_filesystem().filesystem_changed.connect(_on_files_changed)
 	_list_maps()
 	_on_scene_changed(EditorInterface.get_edited_scene_root())
 	# In front once Godot has put its panels back where they were.
@@ -53,7 +66,10 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	EditorInterface.get_selection().selection_changed.disconnect(_on_selection_changed)
+	EditorInterface.get_resource_filesystem().filesystem_changed.disconnect(_on_files_changed)
 	_drop_ring()
+	_drop_preview()
 	remove_tool_menu_item(MENU_ITEM)
 	remove_dock(_dock)
 	_dock.queue_free()
@@ -66,6 +82,7 @@ func _show_panel() -> void:
 func _on_scene_changed(root: Node) -> void:
 	_end_stroke()
 	_drop_ring()
+	_drop_preview()
 	_map = root as PondMap
 	panel.show_map(_map)
 	if _map != null:
@@ -73,6 +90,11 @@ func _on_scene_changed(root: Node) -> void:
 
 
 # --- Maps -------------------------------------------------------------------------------------
+
+func _on_files_changed() -> void:
+	_list_maps()
+	panel.fill_shelf()
+
 
 func _list_maps() -> void:
 	var paths := []
@@ -147,14 +169,50 @@ func _change_water(level: float) -> void:
 
 # --- Brushes ----------------------------------------------------------------------------------
 
+func _map_ready() -> bool:
+	return _map != null and is_instance_valid(_map) and _map.data != null
+
+
+## A brush is picked: one that shapes the land, scatters plants or rubs things out.
 func _brushing() -> bool:
-	return _map != null and is_instance_valid(_map) and _map.data != null and panel.tool != Sculpt.Tool.NONE
+	if not _map_ready():
+		return false
+	if panel.placing_things:
+		return panel.erasing or MapCatalog.PLANTS.has(panel.item)
+	return panel.tool != Sculpt.Tool.NONE
+
+
+func _radius() -> float:
+	if not panel.placing_things:
+		return panel.radius
+	if not panel.erasing and not panel.scatter:
+		return 0.6  # one plant
+	return panel.scatter_radius
+
+
+func _on_tool_changed() -> void:
+	_end_stroke()
+	_drop_preview()
+	_update_ring()
+	if _map_ready() and panel.placing_things and MapCatalog.OBJECTS.has(panel.item):
+		_preview = MapObject.new()
+		_preview.name = "Preview"
+		_preview.set_meta(&"preview", true)
+		_preview.kind = StringName(panel.item)
+		_preview.model_path = panel.item_model
+		_preview.destination = panel.new_destination
+		_preview.visible = false
+		_map.add_child(_preview)  # no owner: not saved
 
 
 func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
-	if not _brushing():
-		return AFTER_GUI_INPUT_PASS
+	if not _brushing() and _preview == null:
+		return _click_to_select(camera, event)
 	var key := event as InputEventKey
+	if key != null and key.pressed and key.keycode == KEY_ESCAPE:
+		panel.pick_tool(Sculpt.Tool.NONE)
+		panel.pick_item("")
+		return AFTER_GUI_INPUT_STOP
 	if key != null and key.pressed and key.keycode in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]:
 		panel.change_radius(1.0 / 1.2 if key.keycode == KEY_BRACKETLEFT else 1.2)
 		_update_ring()
@@ -163,6 +221,8 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 	if mouse == null:
 		return AFTER_GUI_INPUT_PASS
 	_spot = _map.data.ray_hit(_map.to_local(camera.project_ray_origin(mouse.position)), camera.project_ray_normal(mouse.position))
+	if _preview != null:
+		return _place_with_mouse(event)
 	_update_ring()
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
@@ -181,6 +241,14 @@ func _begin_stroke(inverted: bool) -> void:
 	_inverted = inverted
 	_flatten_to = _spot.y
 	_heights_before = _map.data.heights.duplicate()
+	_plants_before = _map.data.plants.duplicate()
+	_kinds_before = _map.data.plant_kinds.duplicate()
+	if panel.placing_things and not panel.erasing and not inverted and not panel.scatter:
+		var spot := Vector2(_spot.x, _spot.z)
+		if _map.data.suits_plant(panel.item, spot):
+			_add_plant(spot)
+			_map.plants_changed()
+		_end_stroke()
 
 
 ## While the mouse is down the brush keeps working, also when it isn't moving.
@@ -189,6 +257,13 @@ func _process(delta: float) -> void:
 		return
 	if not _brushing():
 		_end_stroke()
+		return
+	if panel.placing_things:
+		if panel.erasing or _inverted:
+			_erase()
+		else:
+			_scatter(delta)
+		_update_ring()
 		return
 	var tool: Sculpt.Tool = panel.tool
 	if _inverted and tool in [Sculpt.Tool.RAISE, Sculpt.Tool.LOWER]:
@@ -206,12 +281,235 @@ func _end_stroke() -> void:
 	_stroking = false
 	if not is_instance_valid(_map):
 		return
+	if _map.data.plants != _plants_before or not _rubbed_out.is_empty():
+		_finish_plants()
+	if _map.data.heights == _heights_before:
+		return
 	_map.finish_change()
 	var undo := get_undo_redo()
 	undo.create_action("Shape the land", UndoRedo.MERGE_DISABLE, _map)
 	undo.add_do_method(_map, "set_heights", _map.data.heights.duplicate())
 	undo.add_undo_method(_map, "set_heights", _heights_before)
 	undo.commit_action(false)
+
+
+# --- Plants -----------------------------------------------------------------------------------
+
+func _add_plant(spot: Vector2) -> void:
+	var sizes: Array = MapCatalog.PLANTS[panel.item].sizes
+	_map.data.add_plant(panel.item, spot, randf() * TAU, randf_range(sizes[0], sizes[1]))
+
+
+func _scatter(delta: float) -> void:
+	var clear := float(MapCatalog.PLANTS[panel.item].clear) / panel.crowding
+	var tries := clampf(pow(panel.scatter_radius / clear, 2.0) * delta * 8.0, 1.0, 25.0)
+	var objects := _map.objects()
+	var added := false
+	for i: int in ceili(tries):
+		var spot := Vector2(_spot.x, _spot.z) + Vector2.from_angle(randf() * TAU) * sqrt(randf()) * panel.scatter_radius
+		if not _map.data.suits_plant(panel.item, spot) or not _map.data.has_room(panel.item, spot, panel.crowding):
+			continue
+		if objects.any(func(object: MapObject) -> bool: return _in_room(object, spot)):
+			continue
+		_add_plant(spot)
+		added = true
+	if added:
+		_map.plants_changed()
+
+
+## True where a thing needs its space (all along a dock or a fence).
+func _in_room(object: MapObject, spot: Vector2) -> bool:
+	var room := float(object.info().get("room", 1.0))
+	var at := Vector2(object.position.x, object.position.z)
+	var along := object.basis.x if object.kind == &"fence" else -object.basis.z
+	var way := Vector2(along.x, along.z)
+	match object.kind:
+		&"fence": return Geometry2D.get_closest_point_to_segment(spot, at - way * object.length / 2.0, at + way * object.length / 2.0).distance_to(spot) < room
+		&"dock": return Geometry2D.get_closest_point_to_segment(spot, at - way * MapObject.DOCK_RAMP, at + way * object.length).distance_to(spot) < room
+	return at.distance_to(spot) < room
+
+
+func _erase() -> void:
+	var at := Vector2(_spot.x, _spot.z)
+	if _map.data.remove_plants(at, _radius()):
+		_map.plants_changed()
+	for object: MapObject in _map.objects():
+		if object != _preview and object.visible and Vector2(object.position.x, object.position.z).distance_to(at) < _radius():
+			object.visible = false
+			_rubbed_out.append(object)
+
+
+## The plants that came or went, and the things rubbed out, become one undo step.
+func _finish_plants() -> void:
+	var undo := get_undo_redo()
+	undo.create_action("Rub out" if panel.erasing or _inverted else "Plant", UndoRedo.MERGE_DISABLE, _map)
+	undo.add_do_method(_map, "set_plants", _map.data.plants.duplicate(), _map.data.plant_kinds.duplicate())
+	undo.add_undo_method(_map, "set_plants", _plants_before, _kinds_before)
+	for object: MapObject in _rubbed_out:
+		object.visible = true
+		undo.add_do_method(_map, "remove_child", object)
+		undo.add_undo_method(_map, "add_child", object, true)
+		undo.add_undo_property(object, "owner", _map)
+		undo.add_undo_reference(object)
+	_rubbed_out.clear()
+	undo.commit_action()
+
+
+# --- Things -----------------------------------------------------------------------------------
+
+func _place_with_mouse(event: InputEvent) -> int:
+	var button := event as InputEventMouseButton
+	if button != null and button.button_index != MOUSE_BUTTON_LEFT:
+		return AFTER_GUI_INPUT_PASS
+	if button != null and button.pressed and _spot != Vector3.INF:
+		_turning = true
+		return AFTER_GUI_INPUT_STOP
+	if button != null and not button.pressed and _turning:
+		_turning = false
+		_put_down()
+		return AFTER_GUI_INPUT_STOP
+	if _spot == Vector3.INF:
+		return AFTER_GUI_INPUT_PASS
+	if _turning:
+		var way := Vector2(_spot.x - _preview.position.x, _spot.z - _preview.position.z)
+		if way.length() > 0.8:
+			_preview.rotation.y = atan2(-way.x, -way.y)
+		return AFTER_GUI_INPUT_STOP
+	_preview.visible = true
+	var spot := Vector2(_spot.x, _spot.z)
+	var water := _map.data.water_direction(spot)
+	if panel.item == "dock" and water != Vector2.ZERO:  # to the water's edge
+		for i: int in 250:
+			if _map.data.height_at(spot.x, spot.y) < 0.25:
+				break
+			spot += water * 0.1
+	_preview.position = Vector3(spot.x, 0.0, spot.y)
+	if water != Vector2.ZERO:
+		_preview.rotation.y = atan2(-water.x, -water.y)
+	return AFTER_GUI_INPUT_PASS
+
+
+## The preview becomes real. Trees and rocks in its way go.
+func _put_down() -> void:
+	var object := MapObject.new()
+	object.kind = _preview.kind
+	object.name = str(object.info().get("name", "Thing")).to_pascal_case()
+	object.model_path = _preview.model_path
+	object.destination = _preview.destination
+	object.transform = _preview.transform
+	var plants := _map.data.plants.duplicate()
+	var kinds := _map.data.plant_kinds.duplicate()
+	for i: int in range(_map.data.plant_count() - 1, -1, -1):
+		if _in_room(object, _map.data.plant_spot(i)):
+			for n: int in PondMapData.PLANT_NUMBERS:
+				plants.remove_at(i * PondMapData.PLANT_NUMBERS)
+	var undo := get_undo_redo()
+	undo.create_action("Put down %s" % object.info().get("name", "thing"), UndoRedo.MERGE_DISABLE, _map)
+	undo.add_do_method(_map, "add_child", object, true)
+	undo.add_do_property(object, "owner", _map)
+	undo.add_do_reference(object)
+	undo.add_undo_method(_map, "remove_child", object)
+	if plants != _map.data.plants:
+		undo.add_do_method(_map, "set_plants", plants, kinds)
+		undo.add_undo_method(_map, "set_plants", _map.data.plants.duplicate(), kinds)
+	undo.commit_action()
+
+
+## Selects the thing under a click (Godot itself doesn't see what a script built). A press that moves
+## is left to Godot: that's its arrows being dragged, or a selection box.
+func _click_to_select(camera: Camera3D, event: InputEvent) -> int:
+	var button := event as InputEventMouseButton
+	if button == null or button.button_index != MOUSE_BUTTON_LEFT or not _map_ready():
+		return AFTER_GUI_INPUT_PASS
+	if button.pressed:
+		_pressed_at = button.position
+	elif button.position.distance_to(_pressed_at) < 4.0:
+		var found := _object_under(camera.project_ray_origin(button.position), camera.project_ray_normal(button.position))
+		if found != null:
+			_select.call_deferred(found)  # after Godot is done with the same click
+	return AFTER_GUI_INPUT_PASS
+
+
+func _select(object: Node) -> void:
+	EditorInterface.get_selection().clear()
+	EditorInterface.get_selection().add_node(object)
+	EditorInterface.edit_node(object)
+	_show_panel()
+
+
+## The nearest thing (or the start figure) a ray goes through.
+func _object_under(from: Vector3, direction: Vector3) -> Node3D:
+	var nearest: Node3D = null
+	var closest := INF
+	var things: Array[Node3D] = []
+	things.assign(_map.objects())
+	if _map.has_node("SpawnPoint"):
+		things.append(_map.get_node("SpawnPoint"))
+	for thing: Node3D in things:
+		for node: Node in thing.find_children("*", "MeshInstance3D", true, false):
+			var visual := node as MeshInstance3D
+			var inside := visual.global_transform.affine_inverse()
+			var hit: Variant = visual.get_aabb().grow(0.08).intersects_ray(inside * from, inside.basis * direction)
+			if hit != null:
+				var distance := from.distance_to(visual.global_transform * (hit as Vector3))
+				if distance < closest:
+					closest = distance
+					nearest = thing
+	return nearest
+
+
+func _drop_preview() -> void:
+	if is_instance_valid(_preview):
+		_preview.queue_free()
+	_preview = null
+	_turning = false
+
+
+func _on_selection_changed() -> void:
+	var nodes := EditorInterface.get_selection().get_selected_nodes()
+	var object: MapObject = nodes[0] as MapObject if nodes.size() == 1 else null
+	panel.show_picked(object)
+	if object != null and object.owner == _map and panel.item.is_empty() and panel.tool == Sculpt.Tool.NONE:
+		panel.show_tab(true)
+
+
+func _change_setting(object: MapObject, setting: String, value: Variant) -> void:
+	var undo := get_undo_redo()
+	undo.create_action("Change %s" % setting, UndoRedo.MERGE_ENDS, _map)
+	undo.add_do_property(object, setting, value)
+	undo.add_undo_property(object, setting, object.get(setting))
+	undo.commit_action()
+
+
+func _turn_object(object: MapObject, degrees: float) -> void:
+	var undo := get_undo_redo()
+	undo.create_action("Turn", UndoRedo.MERGE_DISABLE, _map)
+	undo.add_do_property(object, "rotation", object.rotation + Vector3(0, deg_to_rad(degrees), 0))
+	undo.add_undo_property(object, "rotation", object.rotation)
+	undo.commit_action()
+
+
+func _delete_object(object: MapObject) -> void:
+	EditorInterface.get_selection().clear()
+	var undo := get_undo_redo()
+	undo.create_action("Delete %s" % object.info().get("name", "thing"), UndoRedo.MERGE_DISABLE, _map)
+	undo.add_do_method(_map, "remove_child", object)
+	undo.add_undo_method(_map, "add_child", object, true)
+	undo.add_undo_property(object, "owner", _map)
+	undo.add_undo_reference(object)
+	undo.commit_action()
+
+
+func _change_shore_fishing(on: bool) -> void:
+	if _map == null:
+		return
+	var undo := get_undo_redo()
+	undo.create_action("Fish from the shore", UndoRedo.MERGE_DISABLE, _map)
+	undo.add_do_property(_map, "fish_from_shore", on)
+	undo.add_undo_property(_map, "fish_from_shore", not on)
+	undo.add_do_method(panel, "show_map", _map)
+	undo.add_undo_method(panel, "show_map", _map)
+	undo.commit_action()
 
 
 func _update_ring() -> void:
@@ -233,7 +531,9 @@ func _update_ring() -> void:
 	_ring.visible = true
 	var lines := _ring.mesh as ImmediateMesh
 	lines.clear_surfaces()
-	for ring: Array in [[panel.radius, Color("ffd166")], [panel.radius * (1.0 - panel.softness), Color("ffffff80")]]:
+	var radius := _radius()
+	var color := Color("ff6a5a") if panel.placing_things and (panel.erasing or _inverted and _stroking) else Color("ffd166")
+	for ring: Array in [[radius, color], [0.0 if panel.placing_things else radius * (1.0 - panel.softness), Color("ffffff80")]]:
 		if ring[0] < 0.2:
 			continue
 		lines.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)

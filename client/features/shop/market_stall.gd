@@ -1,3 +1,4 @@
+@tool
 class_name MarketStall
 extends StaticBody3D
 ## A small wooden market stall: a fish stall (sell fish), a clothes stall (buy cosmetics), a

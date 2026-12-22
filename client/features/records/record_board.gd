@@ -1,3 +1,4 @@
+@tool
 class_name RecordBoard
 extends StaticBody3D
 ## A wooden notice board with pinned notes: press E in front of it to read the record board.

@@ -2,8 +2,8 @@
 class_name PondMap
 extends Node3D
 ## A location made in the Pond Maps editor (addons/pond_maps). It builds the ground, the water and
-## everything the game expects of a location from `data`; the SpawnPoint and other things in the map
-## are ordinary child nodes. In the editor only what you see is built, and it can change under the
+## everything the game expects of a location from `data`, plants and rocks too; the SpawnPoint and the
+## things you place (MapObject) are ordinary child nodes. In the editor only what you see is built, and it can change under the
 ## brush (land_changed, finish_change).
 ##
 ## What it builds isn't saved in the scene: it's made again every time.
@@ -22,6 +22,8 @@ const WALL_AT := 0.08
 const STEEP := 1.1
 
 @export var map_name := "New map"
+## Players can fish along every shore. Off: only from docks and FishingSpots you add yourself.
+@export var fish_from_shore := true
 @export var data: PondMapData:
 	set(value):
 		data = value
@@ -31,6 +33,7 @@ const STEEP := 1.1
 var ground_paint: GroundPaint
 var _ground: MeshInstance3D
 var _water: MeshInstance3D
+var _plants: PlantLayer
 ## The ground mesh's triangles, six points a square, kept to change just the squares under the brush.
 var _points := PackedVector3Array()
 var _normals := PackedVector3Array()
@@ -41,7 +44,7 @@ func _ready() -> void:
 
 
 func build() -> void:
-	for old: String in ["Ground", "Water", "WaterSurface", "ShoreEdge", "DayNightCycle", "EditorSun", "EditorSky"]:
+	for old: String in ["Ground", "Water", "WaterSurface", "ShoreEdge", "DayNightCycle", "EditorSun", "EditorSky", "Plants"]:
 		var node := get_node_or_null(old)
 		if node != null and node.owner == null:
 			remove_child(node)
@@ -61,16 +64,25 @@ func build() -> void:
 	water_material.shader = WATER_SHADER
 	_water.material_override = water_material
 	add_child(_water)
+	_plants = PlantLayer.new()
+	_plants.name = "Plants"
+	add_child(_plants)
 	_points.resize(data.squares * data.squares * 6)
 	_normals.resize(_points.size())
 	land_changed(Rect2i(0, 0, data.squares, data.squares))
 	finish_change()
+	_plants.show_plants(data)
 	if Engine.is_editor_hint():
+		set_meta(&"_edit_lock_", true)  # clicking the ground doesn't select (and drag) the whole map
 		_add_editor_look()
 		return
 	_add_collision(ground)
 	_add_water_surface()
-	_add_walls()
+	var shore := _shore_line()
+	_add_walls(shore)
+	if fish_from_shore:
+		_add_shore_fishing(shore)
+	_plants.add_collision(data)
 	var cycle: Node3D = (load(DAY_NIGHT_CYCLE) as PackedScene).instantiate()
 	cycle.name = "DayNightCycle"
 	add_child(cycle)
@@ -95,6 +107,26 @@ func set_water_level(level: float) -> void:
 	data.water_level = level
 	land_changed(Rect2i(0, 0, data.squares, data.squares))
 	finish_change()
+
+
+## Replaces all plants and rocks.
+func set_plants(plants: PackedFloat32Array, kinds: PackedStringArray) -> void:
+	data.plants = plants
+	data.plant_kinds = kinds
+	plants_changed()
+
+
+func plants_changed() -> void:
+	_plants.show_plants(data)
+
+
+## The things placed in this map.
+func objects() -> Array[MapObject]:
+	var result: Array[MapObject] = []
+	for child: Node in get_children():
+		if child is MapObject and not child.is_queued_for_deletion() and not child.has_meta(&"preview"):
+			result.append(child)
+	return result
 
 
 ## Redraws the ground in these squares, right away (while a brush is moving).
@@ -122,6 +154,8 @@ func land_changed(squares: Rect2i) -> void:
 				_normals[at + 3 + i] = second
 	_ground.mesh = _mesh(_points, _normals)
 	_water.mesh = _water_mesh()
+	var corner := data.corner(area.position.x, area.position.y)
+	_plants.ground_changed(Rect2(corner, Vector2(area.size) * PondMapData.SQUARE).grow(0.1))
 
 
 ## The slower part, once a change is done: what kind of ground lies where.
@@ -129,6 +163,15 @@ func finish_change() -> void:
 	ground_paint = GroundPaint.new(data.size())
 	ground_paint.fill(_kind_at)
 	_ground.material_override = ground_paint.material()
+	if not Engine.is_editor_hint():
+		return
+	for object: MapObject in objects():  # back on the ground
+		object.settle()
+		if object.kind in [&"dock", &"fence"]:
+			object.build()
+	var spawn := get_node_or_null("SpawnPoint") as Node3D
+	if spawn != null:
+		spawn.position.y = maxf(data.height_at(spawn.position.x, spawn.position.z), 0.0) + 1.0
 
 
 func _kind_at(x: float, z: float) -> int:
@@ -253,9 +296,10 @@ func _add_water_surface() -> void:
 	add_child(surface)
 
 
-## Invisible walls that keep the player on land: along every shore, and round the edge of the map.
-func _add_walls() -> void:
-	var faces := PackedVector3Array()
+## The line where land meets water, as short pieces [from, to], left open where a dock starts.
+func _shore_line() -> Array:
+	var docks := objects().filter(func(object: MapObject) -> bool: return object.kind == &"dock")
+	var line := []
 	for i: int in range(0, _points.size(), 3):
 		var ends: Array[Vector3] = []
 		for side: int in 3:
@@ -263,8 +307,43 @@ func _add_walls() -> void:
 			var to := _points[i + (side + 1) % 3]
 			if (from.y < WALL_AT) != (to.y < WALL_AT):
 				ends.append(from.lerp(to, (WALL_AT - from.y) / (to.y - from.y)))
-		if ends.size() == 2 and not ends[0].is_equal_approx(ends[1]):
-			_add_wall(faces, ends[0], ends[1], WALL_AT - 1.0, WALL_AT + WALL_HEIGHT)
+		if ends.size() != 2 or ends[0].is_equal_approx(ends[1]):
+			continue
+		var pieces := 1 if docks.is_empty() else maxi(ceili(ends[0].distance_to(ends[1]) / 0.2), 1)
+		for n: int in pieces:
+			var from := ends[0].lerp(ends[1], float(n) / pieces)
+			var to := ends[0].lerp(ends[1], float(n + 1) / pieces)
+			var middle := (from + to) / 2.0
+			if not docks.any(func(dock: MapObject) -> bool: return dock.opens_shore(middle.x, middle.z)):
+				line.append([from, to])
+	return line
+
+
+## Fishing spots all along the shore, a few metres each.
+func _add_shore_fishing(shore: Array) -> void:
+	var spots: Array[Vector3] = []
+	for piece: Array in shore:
+		var at: Vector3 = (piece[0] + piece[1]) / 2.0
+		if spots.any(func(other: Vector3) -> bool: return other.distance_squared_to(at) < 7.0):
+			continue
+		spots.append(at)
+		var spot := FishingSpot.new()
+		spot.spot_id = StringName("shore_%d" % spots.size())
+		spot.name = "FishingSpot_%s" % spot.spot_id
+		spot.position = at + Vector3.UP
+		var box := BoxShape3D.new()
+		box.size = Vector3(4.5, 3.0, 4.5)
+		var collision := CollisionShape3D.new()
+		collision.shape = box
+		spot.add_child(collision)
+		add_child(spot)
+
+
+## Invisible walls that keep the player on land: along every shore, and round the edge of the map.
+func _add_walls(shore: Array) -> void:
+	var faces := PackedVector3Array()
+	for piece: Array in shore:
+		_add_wall(faces, piece[0], piece[1], WALL_AT - 1.0, WALL_AT + WALL_HEIGHT)
 	var half := data.size() / 2.0 - 0.3
 	var edge: Array[Vector3] = [Vector3(-half, 0, -half), Vector3(half, 0, -half), Vector3(half, 0, half), Vector3(-half, 0, half)]
 	for i: int in 4:
