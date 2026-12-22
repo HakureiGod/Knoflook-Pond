@@ -27,6 +27,7 @@ share a room (up to 50 players).
 | `players.*.name` | string | Display name |
 | `players.*.x`, `y`, `z` | number | Position (feet), metres |
 | `players.*.yaw` | number | Facing, radians (the player visual's `rotation.y`) |
+| `players.*.hair`, `.shirt`, `.trousers` | string, uint8, uint8 | Hairstyle id and cloth colours from `characters.json`, for types that are `dressed` (since version 17) |
 | `players.*.species` | string | Character type from `characters.json` (human, garlic, cat, frog, fox, dog, wolf, bird) |
 | `players.*.body`, `accent` | uint8 | Indexes into `characters.json`'s body and accent palettes |
 | `players.*.fishing` | uint8 | 0 not fishing, 1 bobber out, 2 a fish is biting, 3 reeling in |
@@ -101,7 +102,7 @@ they are.
 
 | Message | Direction | Data | What happens |
 | --- | --- | --- | --- |
-| `appearance` | game → server | `{species, body, accent, hat, face, neck}` | Checked against `characters.json` (unknown type or colour index: ignored). A worn item that isn't an item for that slot becomes ""; wearing one the player doesn't own ignores the whole change. Saved with the player's progress and shown to everyone through the `players.*` fields. |
+| `appearance` | game → server | `{species, body, accent, hat, face, neck, hair, shirt, trousers}` | Checked against `characters.json` (unknown type or colour index: ignored). A worn item that isn't an item for that slot becomes ""; wearing one the player doesn't own ignores the whole change. An unknown `hair` (a hairstyle id) or `shirt`/`trousers` (indexes into `cloth_colors`) becomes the standard one. Saved with the player's progress and shown to everyone through the `players.*` fields. |
 | `buy` | game → server | `{item}` | Buys a cosmetic. Refused unless the player stands in a `clothes_stall` area, then checked with `CosmeticRules` (known, not a starter, not owned, enough coins). |
 | `bought` | server → game | `{item}` | After a `progress` with the new coins and `owned_cosmetics`. |
 | `buy_refused` | server → game | `{reason}` | Shown to the player. |
@@ -205,7 +206,7 @@ The other device joins the room `move` with `{protocol, code}`. A wrong, used or
 
 `progress` also carries `gear`: `{owned, bait: {id: count}, rod, bobber, bait_in_use}`. Gear changes fishing on the server: the bait in use when casting sets the bite wait and rare-fish chances, and one is used when a fish is hooked (a `progress` follows); the bobber lengthens the hook window; the rod's zone and power are in `reel_started`.
 
-`progress` also carries `owned_cosmetics` (item ids; everyone owns the starter items) and `appearance` (`{species, body, accent, hat, face, neck}`, or `null` before the player has made a character; the game then opens the character creator). Until then others see a human in a colour picked from the guest id.
+`progress` also carries `owned_cosmetics` (item ids; everyone owns the starter items) and `appearance` (`{species, body, accent, hat, face, neck, hair, shirt, trousers}`, or `null` before the player has made a character; the game then opens the character creator). Until then others see a human in a colour picked from the guest id.
 
 If the connection drops for any other reason, the game rejoins with the same name and guest key
 every 2.5 seconds for up to 20 seconds. Nothing is lost but a cast in progress.

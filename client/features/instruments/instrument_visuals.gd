@@ -42,6 +42,8 @@ static func hold(model: Node3D, instrument: StringName) -> void:
 	match instrument:
 		&"guitar": _guitar(held)
 		&"ocarina": _ocarina(held)
+	if model is CharacterModel and (model as CharacterModel).body != null:  # where its hands are
+		held.position = Vector3(0.03, 0.37, -0.24) if instrument == &"guitar" else Vector3(0.0, 0.70, -0.46)
 
 
 static func _guitar(held: Node3D) -> void:

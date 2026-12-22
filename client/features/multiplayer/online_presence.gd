@@ -22,9 +22,8 @@ const FISHING_NONE := 0
 const FISHING_BITING := 2
 ## Rare and legendary catches by others get a message for everyone.
 const ANNOUNCE_FROM_RARITY := FishDef.Rarity.RARE
-## Height of the water surface, and where the line leaves the hands.
+## Height of the water surface.
 const WATER_Y := 0.04
-const HAND_OFFSET := Vector3(0.3, 1.3, -0.4)
 const CATCH_LABEL_SECONDS := 2.5
 ## Someone falling at least this fast (m/s) who then stops falling has landed a jump.
 const LANDING_SPEED := 3.5
@@ -64,8 +63,31 @@ func _process(delta: float) -> void:
 		entry.pose_time += delta
 		var model := (entry.visual as Node3D).get_node_or_null("Character") as Node3D
 		if model != null:
+			_move_body(entry, model as CharacterModel, delta)
 			Poses.apply(model, entry.pose, entry.pose_time)
 		Poses.show_bubble(entry.bubble, entry.pose, entry.pose_time)
+
+
+## How fast they go and whether they're in the air, from where they're drawn.
+func _move_body(entry: Dictionary, model: CharacterModel, delta: float) -> void:
+	var at := (entry.node as Node3D).position
+	var step := at - (entry.last_drawn as Vector3)
+	entry.last_drawn = at
+	if model.body == null or step.length() > 2.0:  # a teleport
+		return
+	var share := 1.0 - exp(-delta * 14.0)  # smoothed: the steps between messages differ a little
+	entry.velocity = (entry.velocity as Vector3).lerp(step / maxf(delta, 0.001), share)
+	var speed := Vector2(entry.velocity.x, entry.velocity.z).length()
+	var up: float = entry.velocity.y
+	# Walking up or down a slope isn't jumping; at the top of a jump they hang still for a moment.
+	if absf(up) > maxf(1.2, speed * 0.9):
+		entry.air_left = 0.3
+		entry.falling = up < 0.0
+	elif entry.falling and up > -0.6:  # stopped falling: landed
+		entry.air_left = 0.0
+		entry.falling = false
+	entry.air_left = maxf(entry.air_left - delta, 0.0)
+	model.body.set_motion(speed, up, entry.air_left > 0.0, entry.fishing != FISHING_NONE)
 
 
 ## A cloud where another player lands: their position is all we get, so this looks at how fast they
@@ -161,12 +183,17 @@ func _on_added(id: String, data: Dictionary) -> void:
 	line.mesh = line_mesh
 	line.material_override = LowPoly.solid_material(Color("f2ede0"))
 	add_child(line)
+	var rod := RodVisual.new()
+	rod.visible = false
+	visual.add_child(rod)
 	var bubble := Poses.make_bubble()
 	node.add_child(bubble)
 	var entry := {"node": node, "visual": visual, "snapshots": [], "bobber": bobber, "alert": alert,
 		"line": line, "fishing": FISHING_NONE, "bobber_position": Vector3.ZERO, "time": 0.0,
 		"appearance": _appearance_of(data), "pose": StringName(str(data.get("pose", ""))), "pose_time": 0.0,
-		"bubble": bubble, "caught_fish": &"", "caught_weight": 1.0, "last_y": float(data.get("y", 0)), "fall_speed": 0.0}
+		"bubble": bubble, "caught_fish": &"", "caught_weight": 1.0, "last_y": float(data.get("y", 0)), "fall_speed": 0.0,
+		"last_drawn": Vector3(float(data.get("x", 0)), float(data.get("y", 0)), float(data.get("z", 0))), "velocity": Vector3.ZERO, "air_left": 0.0, "falling": false,
+		"rod": rod}
 	_others[id] = entry
 	_add_snapshot(entry, data)
 	_place(entry, _now())
@@ -227,6 +254,9 @@ static func _appearance_of(data: Dictionary) -> Appearance:
 	appearance.hat = StringName(str(data.get("hat", "")))
 	appearance.face = StringName(str(data.get("face", "")))
 	appearance.neck = StringName(str(data.get("neck", "")))
+	appearance.hair = StringName(str(data.get("hair", "short")))
+	appearance.shirt = int(data.get("shirt", 0))
+	appearance.trousers = int(data.get("trousers", 1))
 	return appearance
 
 
@@ -324,6 +354,7 @@ func _place_fishing(entry: Dictionary) -> void:
 	var fishing: int = entry.fishing
 	bobber.visible = fishing != FISHING_NONE
 	line.visible = bobber.visible
+	(entry.rod as RodVisual).visible = bobber.visible
 	if not bobber.visible:
 		return
 	entry.time = float(entry.time) + get_process_delta_time()
@@ -333,7 +364,8 @@ func _place_fishing(entry: Dictionary) -> void:
 	var bob := sin(t * 2.5) * 0.02 if not biting else -0.06 + sin(t * 18.0) * 0.04
 	bobber.position = (entry.bobber_position as Vector3) + Vector3(0, bob, 0)
 	var visual: Node3D = entry.visual
-	var hand := (entry.node as Node3D).position + HAND_OFFSET.rotated(Vector3.UP, visual.rotation.y)
+	(entry.rod as RodVisual).follow_hand(visual)
+	var hand := to_local((entry.rod as RodVisual).tip.global_position)
 	var span := bobber.position - hand
 	line.position = hand + span / 2.0
 	line.scale = Vector3(1, maxf(span.length(), 0.01), 1)

@@ -504,7 +504,7 @@ export class LocationRoom extends Room {
     const look = appearance ?? {
       species: content.characters.species[0]?.id ?? "human",
       body: parseInt(guestId.slice(0, 2), 16) % Math.max(content.characters.bodyColorCount, 1),
-      accent: 0, hat: "", face: "", neck: "",
+      accent: 0, hat: "", face: "", neck: "", hair: content.characters.hairStyles[0] ?? "", shirt: 0, trousers: 1,
     };
     player.species = look.species;
     player.body = look.body;
@@ -512,6 +512,9 @@ export class LocationRoom extends Room {
     player.hat = look.hat;
     player.face = look.face;
     player.neck = look.neck;
+    player.hair = look.hair;
+    player.shirt = look.shirt;
+    player.trousers = look.trousers;
   }
 
   /** `buy` message: buys a cosmetic if the player stands at a clothes stall (CosmeticRules), or

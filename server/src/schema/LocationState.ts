@@ -30,6 +30,10 @@ export class PlayerSchema extends Schema {
   @type("string") pose = "";
   /** The achievement whose title they wear under their name ("" = none), from data/achievements.json. */
   @type("string") title = "";
+  /** Hairstyle and clothes colours, for types that are dressed (data/characters.json). */
+  @type("string") hair = "";
+  @type("uint8") shirt = 0;
+  @type("uint8") trousers = 0;
 }
 
 export class LocationState extends Schema {

@@ -1,7 +1,7 @@
 class_name CharacterCreator
 extends Control
 ## Choose your character: a type (human, garlic folk or an animal) and two colours on the "Look"
-## tab, and what to wear (owned clothes, one per slot) on the "Clothes" tab, with a swaying 3D
+## tab, hair and clothes colours on the "Hair" tab (for types that have them), and what to wear (owned clothes, one per slot) on the "Clothes" tab, with a swaying 3D
 ## preview. Opens by itself the first time (when the player has no character yet) and from the
 ## Character button. "Done" asks the authority to apply it (request_appearance).
 
@@ -23,6 +23,13 @@ var _title: Label
 var _cancel: Button
 var _look_tab: Button
 var _clothes_tab: Button
+var _style_tab: Button
+var _style_box: VBoxContainer
+var _hair_buttons: Dictionary = {}
+var _shirt_swatches: Array[Button] = []
+var _trouser_swatches: Array[Button] = []
+var _body_label: Label
+var _accent_label: Label
 var _look_box: VBoxContainer
 var _clothes_box: VBoxContainer
 ## Slot id -> the HFlowContainer holding that slot's buttons (rebuilt when opened).
@@ -54,7 +61,7 @@ func open(current: Appearance) -> void:
 			var item := ContentDB.cosmetic_options().item(item_id)
 			if _appearance.worn(item.slot).is_empty():
 				_appearance.set_worn(item.slot, item_id)
-	_show_tab(false)
+	_show_tab(_look_box)
 	_refresh()
 	visible = true
 	open_changed.emit(true)
@@ -84,11 +91,34 @@ func _pick_item(slot: StringName, item_id: StringName) -> void:
 	_refresh()
 
 
-func _show_tab(clothes: bool) -> void:
-	_look_box.visible = not clothes
-	_clothes_box.visible = clothes
-	_look_tab.button_pressed = not clothes
-	_clothes_tab.button_pressed = clothes
+func _show_tab(box: VBoxContainer) -> void:
+	for pair: Array in [[_look_tab, _look_box], [_style_tab, _style_box], [_clothes_tab, _clothes_box]]:
+		(pair[1] as Control).visible = pair[1] == box
+		(pair[0] as Button).button_pressed = pair[1] == box
+	_show_preview()
+
+
+## The character as chosen; without a hat while choosing a hairstyle, so you can see it.
+func _show_preview() -> void:
+	var shown := _appearance.duplicate_appearance()
+	if _style_box.visible:
+		shown.hat = &""
+	_preview.show_appearance(shown)
+
+
+func _pick_hair(id: StringName) -> void:
+	_appearance.hair = id
+	_refresh()
+
+
+func _pick_shirt(index: int) -> void:
+	_appearance.shirt = index
+	_refresh()
+
+
+func _pick_trousers(index: int) -> void:
+	_appearance.trousers = index
+	_refresh()
 
 
 func _pick_body(index: int) -> void:
@@ -108,8 +138,19 @@ func _refresh() -> void:
 		_body_swatches[i].button_pressed = i == _appearance.body
 	for i: int in _accent_swatches.size():
 		_accent_swatches[i].button_pressed = i == _appearance.accent
+	var dressed := ContentDB.character_options().is_dressed(_appearance.species)
+	_style_tab.visible = dressed
+	if not dressed and _style_box.visible:
+		_show_tab(_look_box)
+	_body_label.text = "Skin colour" if dressed else "Main colour"
+	_accent_label.text = "Hair colour" if dressed else "Second colour"
+	for id: StringName in _hair_buttons:
+		(_hair_buttons[id] as Button).button_pressed = id == _appearance.hair
+	for i: int in _shirt_swatches.size():
+		_shirt_swatches[i].button_pressed = i == _appearance.shirt
+		_trouser_swatches[i].button_pressed = i == _appearance.trousers
 	_refresh_clothes()
-	_preview.show_appearance(_appearance)
+	_show_preview()
 
 
 ## One row per slot: "None" and every owned item for that slot, the worn one pressed.
@@ -169,14 +210,19 @@ func _build() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 6)
 	column.add_child(tabs)
-	_look_tab = _button("Look", _show_tab.bind(false))
-	_clothes_tab = _button("Clothes", _show_tab.bind(true))
-	for tab: Button in [_look_tab, _clothes_tab]:
+	_look_tab = _button("Look", func() -> void: _show_tab(_look_box))
+	_style_tab = _button("Hair", func() -> void: _show_tab(_style_box))
+	_clothes_tab = _button("Clothes", func() -> void: _show_tab(_clothes_box))
+	for tab: Button in [_look_tab, _style_tab, _clothes_tab]:
 		tab.toggle_mode = true
 		tabs.add_child(tab)
 	_look_box = VBoxContainer.new()
 	_look_box.add_theme_constant_override("separation", 10)
 	column.add_child(_look_box)
+	_style_box = VBoxContainer.new()
+	_style_box.add_theme_constant_override("separation", 10)
+	column.add_child(_style_box)
+	_build_style(options)
 	_clothes_box = VBoxContainer.new()
 	_clothes_box.add_theme_constant_override("separation", 10)
 	_clothes_box.custom_minimum_size = Vector2(0, 330)
@@ -208,9 +254,11 @@ func _build() -> void:
 		button.pressed.connect(_pick_species.bind(entry.id))
 		species_grid.add_child(button)
 		_species_buttons[entry.id] = button
-	column.add_child(_label("Main colour", 18))
+	_body_label = _label("Main colour", 18)
+	column.add_child(_body_label)
 	column.add_child(_swatches(options.body_colors, _body_swatches, _pick_body))
-	column.add_child(_label("Second colour", 18))
+	_accent_label = _label("Second colour", 18)
+	column.add_child(_accent_label)
 	column.add_child(_swatches(options.accent_colors, _accent_swatches, _pick_accent))
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
@@ -219,6 +267,27 @@ func _build() -> void:
 	_cancel = _button("Cancel", close)
 	buttons.add_child(_cancel)
 	buttons.add_child(_button("Done", _done))
+
+
+## The hairstyles, and the colours of the shirt and trousers.
+func _build_style(options: CharacterOptions) -> void:
+	_style_box.add_child(_label("Hairstyle", 18))
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	_style_box.add_child(grid)
+	for style: Dictionary in options.hair_styles:
+		var button := _button(style.name, _pick_hair.bind(style.id))
+		button.toggle_mode = true
+		button.custom_minimum_size = Vector2(104, 40)
+		button.add_theme_font_size_override("font_size", 16)
+		grid.add_child(button)
+		_hair_buttons[style.id] = button
+	_style_box.add_child(_label("Shirt", 18))
+	_style_box.add_child(_swatches(options.cloth_colors, _shirt_swatches, _pick_shirt))
+	_style_box.add_child(_label("Trousers", 18))
+	_style_box.add_child(_swatches(options.cloth_colors, _trouser_swatches, _pick_trousers))
 
 
 func _swatches(colors: Array[Color], into: Array[Button], on_pick: Callable) -> Control:

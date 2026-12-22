@@ -40,6 +40,8 @@ const JUMP_BUFFER := 0.12
 
 ## While true the player ignores move and jump input (e.g. while fishing). Gravity still works.
 var movement_locked := false
+## Holding a fishing rod (FishingController).
+var fishing := false
 
 @onready var _visual: Node3D = $Visual
 
@@ -171,8 +173,10 @@ func _process(delta: float) -> void:
 	_pose_time += delta
 	if Poses.ONE_SHOT_SECONDS.has(pose) and _pose_time >= Poses.ONE_SHOT_SECONDS[pose]:
 		set_pose(&"")
-	var model := _visual.get_node_or_null("Character") as Node3D
+	var model := _visual.get_node_or_null("Character") as CharacterModel
 	if model != null:
+		if model.body != null:
+			model.body.set_motion(Vector2(velocity.x, velocity.z).length(), velocity.y, not is_on_floor(), fishing)
 		Poses.apply(model, pose, _pose_time)
 	if pose == &"catch":  # keeps facing the camera, also when it's turned
 		var camera := get_viewport().get_camera_3d()

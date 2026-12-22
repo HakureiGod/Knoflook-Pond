@@ -1,7 +1,7 @@
 {
-  "_note": "Character types and colours. 'body' and 'accent' on a type are the colours picked when a player chooses it (indexes into the palettes below); players can change them.",
+  "_note": "Character types and colours. 'body' and 'accent' on a type are the colours picked when a player chooses it (indexes into the palettes below); players can change them. A 'dressed' type also has a hairstyle and clothes in the cloth colours. Hairstyles are objects in assets/characters/hair.glb (art/characters/hair_styles.blend).",
   "species": [
-    { "id": "human",  "name": "Human",       "body": 0,  "accent": 3 },
+    { "id": "human",  "name": "Human",       "body": 0,  "accent": 3, "dressed": true },
     { "id": "garlic", "name": "Garlic folk", "body": 4,  "accent": 8 },
     { "id": "cat",    "name": "Cat",         "body": 11, "accent": 4 },
     { "id": "frog",   "name": "Frog",        "body": 9,  "accent": 7 },
@@ -13,6 +13,21 @@
   "body_colors": [
     "#f2d3b1", "#d9a07a", "#a8714f", "#6b4a35", "#f2ede0", "#e7d9b0",
     "#f2cc8f", "#e0823d", "#c0504d", "#7fb069", "#6d9dc5", "#8d8d93", "#5f6470", "#b388eb"
+  ],
+  "cloth_colors": [
+    "#4f8fa8", "#4a4f6b", "#c9524a", "#e0a03d", "#5f9a5a", "#8a6bb0", "#d98a9e",
+    "#f2ede0", "#8d8d93", "#33333c", "#7a5a40", "#3f7f78"
+  ],
+  "hair_styles": [
+    { "id": "short",    "name": "Short" },
+    { "id": "swept",    "name": "Swept" },
+    { "id": "spiky",    "name": "Spiky" },
+    { "id": "curly",    "name": "Curly" },
+    { "id": "bob",      "name": "Bob" },
+    { "id": "long",     "name": "Long" },
+    { "id": "ponytail", "name": "Ponytail" },
+    { "id": "bun",      "name": "Bun" },
+    { "id": "bald",     "name": "Bald" }
   ],
   "accent_colors": [
     "#fff8ee", "#2f2a28", "#7a4a2a", "#3b2a20", "#f2a8b8", "#e8e4dc",
