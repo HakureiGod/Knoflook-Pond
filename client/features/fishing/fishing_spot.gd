@@ -1,3 +1,4 @@
+@tool
 class_name FishingSpot
 extends Area3D
 ## A place where the player can fish. Locations put these near water (pier ends, shores).

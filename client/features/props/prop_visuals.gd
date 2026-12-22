@@ -1,3 +1,4 @@
+@tool
 class_name PropVisuals
 extends RefCounted
 ## How each prop looks: simple low-poly shapes (a model can replace any of them later, here in one

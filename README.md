@@ -2,7 +2,7 @@
 
 A cozy, relaxing multiplayer fishing game made with Godot 4.8.
 
-Status: **0.0.62-alpha**, Milestone 7 (reasons to come back) in progress.
+Status: **0.0.63-alpha**, Milestone 7 (reasons to come back) in progress.
 
 ## What's in this repository
 

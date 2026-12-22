@@ -10,6 +10,11 @@ signal open_map_wanted(path: String)
 signal test_wanted()
 signal water_level_changed(level: float)
 signal tool_changed()
+## A setting of the selected thing was changed in the panel.
+signal object_setting_changed(object: MapObject, setting: String, value: Variant)
+signal object_turned(object: MapObject, degrees: float)
+signal object_deleted(object: MapObject)
+signal fish_from_shore_changed(on: bool)
 
 const SIZES := [["Small (45 m)", 30], ["Medium (60 m, like Forest Pond)", 40], ["Large (90 m)", 60], ["Huge (120 m)", 80]]
 const STARTS := [["A pond in the middle", PondMapData.Start.POND], ["Gentle hills", PondMapData.Start.HILLS], ["Flat", PondMapData.Start.FLAT]]
@@ -27,6 +32,19 @@ var tool := Sculpt.Tool.NONE
 var radius := 5.0
 var strength := 0.5
 var softness := 0.7
+## The Things tab is open (otherwise the Land tab).
+var placing_things := false
+## What to put down: an id from MapCatalog.PLANTS or OBJECTS, or "" (just moving things).
+var item := ""
+## For your own models: which file.
+var item_model := ""
+## Dragging scatters plants (otherwise a click puts down one).
+var scatter := true
+var erasing := false
+var scatter_radius := 5.0
+var crowding := 1.0
+## Where new signposts lead.
+var new_destination := "forest_pond"
 
 var _open: OptionButton
 var _editing: VBoxContainer
@@ -36,6 +54,27 @@ var _help: Label
 var _radius_slider: HSlider
 var _water: SpinBox
 var _tool_buttons: Dictionary = {}
+var _tabs: TabBar
+var _land_page: VBoxContainer
+var _things_page: VBoxContainer
+var _things_help: Label
+var _scatter_box: VBoxContainer
+var _scatter_check: CheckBox
+var _scatter_slider: HSlider
+var _shelf: VBoxContainer
+var _move_button: Button
+var _erase_button: Button
+var _item_buttons: Dictionary = {}
+var _shore_check: CheckBox
+var _picked: MapObject
+var _picked_box: VBoxContainer
+var _picked_name: Label
+var _size_row: HBoxContainer
+var _size_spin: SpinBox
+var _length_row: HBoxContainer
+var _length_spin: SpinBox
+var _place_row: HBoxContainer
+var _place_pick: OptionButton
 var _dialog: ConfirmationDialog
 var _name_edit: LineEdit
 var _size_pick: OptionButton
@@ -69,11 +108,22 @@ func _init() -> void:
 	_map_label = _text("")
 	_editing.add_child(_map_label)
 	_editing.add_child(_button("Test map", func() -> void: test_wanted.emit()))
-	_editing.add_child(HSeparator.new())
-	_editing.add_child(_text("Shape the land"))
+	_tabs = TabBar.new()
+	_tabs.add_tab("Land")
+	_tabs.add_tab("Things")
+	_tabs.focus_mode = Control.FOCUS_NONE
+	_tabs.tab_changed.connect(func(tab: int) -> void: show_tab(tab == 1))
+	_editing.add_child(_tabs)
+	_land_page = VBoxContainer.new()
+	_land_page.add_theme_constant_override("separation", 8)
+	_editing.add_child(_land_page)
+	_things_page = VBoxContainer.new()
+	_things_page.add_theme_constant_override("separation", 8)
+	_editing.add_child(_things_page)
+	_build_things()
 	var grid := GridContainer.new()
 	grid.columns = 2
-	_editing.add_child(grid)
+	_land_page.add_child(grid)
 	for entry: Array in TOOLS:
 		var button := _button(entry[1], pick_tool.bind(entry[0]))
 		button.toggle_mode = true
@@ -84,13 +134,13 @@ func _init() -> void:
 	_help = _text("")
 	_help.custom_minimum_size.y = 66
 	_help.modulate = Color(1, 1, 1, 0.75)
-	_editing.add_child(_help)
-	_radius_slider = _slider("Brush size", 1.0, 25.0, 0.5, radius, " m", func(value: float) -> void: radius = value)
-	_slider("Strength", 0.05, 1.0, 0.05, strength, "", func(value: float) -> void: strength = value)
-	_slider("Soft edge", 0.0, 1.0, 0.05, softness, "", func(value: float) -> void: softness = value)
-	_editing.add_child(HSeparator.new())
+	_land_page.add_child(_help)
+	_radius_slider = _slider(_land_page, "Brush size", 1.0, 25.0, 0.5, radius, " m", func(value: float) -> void: radius = value)
+	_slider(_land_page, "Strength", 0.05, 1.0, 0.05, strength, "", func(value: float) -> void: strength = value)
+	_slider(_land_page, "Soft edge", 0.0, 1.0, 0.05, softness, "", func(value: float) -> void: softness = value)
+	_land_page.add_child(HSeparator.new())
 	var water_row := HBoxContainer.new()
-	_editing.add_child(water_row)
+	_land_page.add_child(water_row)
 	var water_label := Label.new()
 	water_label.text = "Water level"
 	water_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -103,14 +153,17 @@ func _init() -> void:
 	_water.tooltip_text = "Higher floods more land. The water stays still; the land moves."
 	_water.value_changed.connect(func(value: float) -> void: water_level_changed.emit(value))
 	water_row.add_child(_water)
-	_editing.add_child(HSeparator.new())
+	_land_page.add_child(HSeparator.new())
 	var keys := _text("[ and ] change the brush size. Ctrl+Z undoes. Hold the right mouse button and use WASD to fly.")
 	keys.modulate = Color(1, 1, 1, 0.6)
-	_editing.add_child(keys)
+	_land_page.add_child(keys)
 	_build_dialog()
 	pick_tool(Sculpt.Tool.NONE)
 	show_map(null)
 	list_maps([])
+	show_tab(false)
+	show_picked(null)
+	pick_item("")
 
 
 ## The map being edited (null: none).
@@ -122,6 +175,7 @@ func show_map(map: PondMap) -> void:
 		return
 	_map_label.text = "%s, %d by %d m" % [map.map_name, roundi(map.data.size()), roundi(map.data.size())]
 	_water.set_value_no_signal(map.data.water_level)
+	_shore_check.set_pressed_no_signal(map.fish_from_shore)
 
 
 func list_maps(paths: Array) -> void:
@@ -145,7 +199,213 @@ func pick_tool(new_tool: Sculpt.Tool) -> void:
 
 
 func change_radius(factor: float) -> void:
-	_radius_slider.value = _radius_slider.value * factor
+	var slider := _scatter_slider if placing_things else _radius_slider
+	slider.value = slider.value * factor
+
+
+# --- The Things tab ---------------------------------------------------------------------------
+
+func show_tab(things: bool) -> void:
+	placing_things = things
+	_land_page.visible = not things
+	_things_page.visible = things
+	_tabs.set_current_tab(1 if things else 0)
+	tool_changed.emit()
+
+
+func _build_things() -> void:
+	var row := HBoxContainer.new()
+	_things_page.add_child(row)
+	_move_button = _button("Move things", pick_item.bind(""))
+	_move_button.toggle_mode = true
+	_move_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_move_button)
+	_erase_button = _button("Eraser", start_erasing)
+	_erase_button.toggle_mode = true
+	_erase_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_erase_button)
+	_things_help = _text("")
+	_things_help.custom_minimum_size.y = 66
+	_things_help.modulate = Color(1, 1, 1, 0.75)
+	_things_page.add_child(_things_help)
+	_scatter_box = VBoxContainer.new()
+	_things_page.add_child(_scatter_box)
+	_scatter_check = CheckBox.new()
+	_scatter_check.text = "Scatter while dragging"
+	_scatter_check.button_pressed = scatter
+	_scatter_check.focus_mode = Control.FOCUS_NONE
+	_scatter_check.toggled.connect(func(on: bool) -> void:
+		scatter = on
+		_update_things_help())
+	_scatter_box.add_child(_scatter_check)
+	_scatter_slider = _slider(_scatter_box, "Brush size", 1.0, 25.0, 0.5, scatter_radius, " m", func(value: float) -> void: scatter_radius = value)
+	_slider(_scatter_box, "How close together", 0.3, 2.0, 0.1, crowding, "", func(value: float) -> void: crowding = value)
+	_build_picked_box()
+	_shelf = VBoxContainer.new()
+	_things_page.add_child(_shelf)
+	fill_shelf()
+	_shore_check = CheckBox.new()
+	_shore_check.text = "Fish from the whole shore"
+	_shore_check.tooltip_text = "On: players can fish wherever land meets water. Off: only from docks."
+	_shore_check.focus_mode = Control.FOCUS_NONE
+	_shore_check.toggled.connect(func(on: bool) -> void: fish_from_shore_changed.emit(on))
+	_things_page.add_child(_shore_check)
+
+
+## The pictures of everything you can put down, by group; your own models come from their folder.
+func fill_shelf() -> void:
+	for child: Node in _shelf.get_children():
+		_shelf.remove_child(child)
+		child.queue_free()
+	_item_buttons.clear()
+	for group: String in MapCatalog.GROUPS:
+		_shelf.add_child(_text(group))
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 4)
+		flow.add_theme_constant_override("v_separation", 4)
+		_shelf.add_child(flow)
+		for shelf: Dictionary in [MapCatalog.PLANTS, MapCatalog.OBJECTS]:
+			for id: String in shelf:
+				if shelf[id].group == group and id != "model":
+					flow.add_child(_item_button(id, shelf[id].name, ""))
+		if group == "Your models":
+			var paths := MapCatalog.model_paths()
+			for path: String in paths:
+				flow.add_child(_item_button("model", path.get_file().get_basename().capitalize(), path))
+			if paths.is_empty():
+				var hint := _text("Put .glb files from Blender in assets/models and they appear here.")
+				hint.modulate = Color(1, 1, 1, 0.6)
+				_shelf.add_child(hint)
+
+
+func _item_button(id: String, text: String, path: String) -> Button:
+	var button := _button(text, pick_item.bind(id, path))
+	button.toggle_mode = true
+	button.custom_minimum_size = Vector2(82, 84)
+	button.clip_text = true
+	button.tooltip_text = text
+	button.add_theme_font_size_override("font_size", 11)
+	button.add_theme_constant_override("icon_max_width", 54)
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	var picture := "res://addons/pond_maps/icons/%s.png" % id
+	if ResourceLoader.exists(picture):
+		button.icon = load(picture)
+	_item_buttons[id + path] = button
+	return button
+
+
+func pick_item(id: String, path := "") -> void:
+	item = id
+	item_model = path
+	erasing = false
+	_update_things_help()
+	tool_changed.emit()
+
+
+func start_erasing() -> void:
+	item = ""
+	item_model = ""
+	erasing = true
+	_update_things_help()
+	tool_changed.emit()
+
+
+func _update_things_help() -> void:
+	for key: String in _item_buttons:
+		(_item_buttons[key] as Button).set_pressed_no_signal(key == item + item_model and not item.is_empty())
+	_move_button.set_pressed_no_signal(item.is_empty() and not erasing)
+	_erase_button.set_pressed_no_signal(erasing)
+	var is_plant := MapCatalog.PLANTS.has(item)
+	_scatter_box.visible = is_plant or erasing
+	_scatter_check.visible = is_plant
+	if erasing:
+		_things_help.text = "Drag to rub out trees, rocks and plants. It also takes away things whose middle it touches."
+	elif is_plant:
+		var where: String = {"land": "", "shore": " Grows in shallow water.", "water": " Floats on the water."}[MapCatalog.PLANTS[item].on]
+		_things_help.text = ("Drag over the land to scatter." if scatter else "Click to put down one.") + where + " Shift rubs out."
+	elif not item.is_empty():
+		_things_help.text = "Click to put it down. Hold and drag to choose which way it faces. " + str(MapCatalog.OBJECTS[item].help)
+	else:
+		_things_help.text = "Click a thing in the map to move it, turn it or delete it. (Trees and plants: use the eraser.)"
+	_place_row.visible = item == "signpost" or (_picked != null and _picked.kind == &"signpost")
+	_picked_box.visible = _picked != null or item == "signpost"
+
+
+# --- The selected thing -----------------------------------------------------------------------
+
+func _build_picked_box() -> void:
+	_picked_box = VBoxContainer.new()
+	_things_page.add_child(_picked_box)
+	_picked_name = _text("")
+	_picked_box.add_child(_picked_name)
+	_size_row = _spin_row("Size", 0.25, 5.0, 0.05, "x")
+	_size_spin = _size_row.get_child(1)
+	_size_spin.value_changed.connect(func(value: float) -> void: _setting_changed("size", value))
+	_length_row = _spin_row("Length", 1.5, 40.0, 0.5, "m")
+	_length_spin = _length_row.get_child(1)
+	_length_spin.value_changed.connect(func(value: float) -> void: _setting_changed("length", value))
+	_place_row = HBoxContainer.new()
+	_picked_box.add_child(_place_row)
+	var label := Label.new()
+	label.text = "Leads to"
+	_place_row.add_child(label)
+	_place_pick = OptionButton.new()
+	_place_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_place_pick.fit_to_longest_item = false
+	var places := MapObject.places()
+	for id: String in places:
+		_place_pick.add_item(places[id])
+		_place_pick.set_item_metadata(-1, id)
+	_place_pick.item_selected.connect(func(index: int) -> void:
+		new_destination = str(_place_pick.get_item_metadata(index))
+		_setting_changed("destination", new_destination))
+	_place_row.add_child(_place_pick)
+	var row := HBoxContainer.new()
+	row.name = "Buttons"
+	_picked_box.add_child(row)
+	row.add_child(_button("Turn left", func() -> void: object_turned.emit(_picked, 15.0)))
+	row.add_child(_button("Turn right", func() -> void: object_turned.emit(_picked, -15.0)))
+	row.add_child(_button("Delete", func() -> void: object_deleted.emit(_picked)))
+
+
+func _setting_changed(setting: String, value: Variant) -> void:
+	if _picked != null and is_instance_valid(_picked):
+		object_setting_changed.emit(_picked, setting, value)
+
+
+## Shows the settings of the thing selected in the map (null: nothing).
+func show_picked(object: MapObject) -> void:
+	_picked = object
+	_picked_box.get_node("Buttons").visible = object != null
+	_picked_name.visible = object != null
+	var settings: Array = object.info().get("settings", []) if object != null else []
+	_size_row.visible = "size" in settings
+	_length_row.visible = "length" in settings
+	if object != null:
+		_picked_name.text = "Selected: %s" % object.info().get("name", object.name)
+		_size_spin.set_value_no_signal(object.size)
+		_length_spin.set_value_no_signal(object.length)
+		for i: int in _place_pick.item_count:
+			if str(_place_pick.get_item_metadata(i)) == object.destination:
+				_place_pick.select(i)
+	_update_things_help()
+
+
+func _spin_row(text: String, from: float, to: float, step: float, unit: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = text
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var spin := SpinBox.new()
+	spin.min_value = from
+	spin.max_value = to
+	spin.step = step
+	spin.suffix = unit
+	row.add_child(spin)
+	_picked_box.add_child(row)
+	return row
 
 
 func _build_dialog() -> void:
@@ -179,9 +439,9 @@ func _build_dialog() -> void:
 	add_child(_dialog)
 
 
-func _slider(text: String, from: float, to: float, step: float, value: float, unit: String, changed: Callable) -> HSlider:
+func _slider(page: Control, text: String, from: float, to: float, step: float, value: float, unit: String, changed: Callable) -> HSlider:
 	var label := Label.new()
-	_editing.add_child(label)
+	page.add_child(label)
 	var slider := HSlider.new()
 	slider.min_value = from
 	slider.max_value = to
@@ -193,7 +453,7 @@ func _slider(text: String, from: float, to: float, step: float, value: float, un
 	slider.value_changed.connect(func(now: float) -> void:
 		show_value.call(now)
 		changed.call(now))
-	_editing.add_child(slider)
+	page.add_child(slider)
 	return slider
 
 

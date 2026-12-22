@@ -1,3 +1,4 @@
+@tool
 class_name StonePile
 extends Node3D
 ## A little pile of flat stones at the shore. Press E nearby to skip stones: the player stands at

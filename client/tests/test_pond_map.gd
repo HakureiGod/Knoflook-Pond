@@ -64,3 +64,78 @@ func test_the_game_gets_what_it_needs() -> void:
 	check(spawn.position.y > map.height_at(0, 20), "the spawn is above the ground")
 	check_equal(map.ground_paint.kind_at(0, 0), GroundPaint.Kind.BED, "a lake bed")
 	map.free()
+
+
+func test_plants() -> void:
+	var data := PondMapData.create(40, PondMapData.Start.POND)
+	check(data.suits_plant("pine", Vector2(25, 0)) and not data.suits_plant("pine", Vector2.ZERO), "trees on land")
+	check(data.suits_plant("lily_pad", Vector2.ZERO) and not data.suits_plant("lily_pad", Vector2(25, 0)), "lilies on water")
+	data.add_plant("pine", Vector2(25, 0), 1.0, 1.2)
+	data.add_plant("grass", Vector2(24, 3), 2.0, 1.0)
+	check_equal([data.plant_count(), data.plant_kind(1)], [2, "grass"], "both kept")
+	check(not data.has_room("pine", Vector2(26, 0)) and data.has_room("pine", Vector2(25, 6)), "trees keep their distance")
+	check(not data.remove_plants(Vector2(0, 0), 3.0), "nothing there")
+	check(data.remove_plants(Vector2(25, 0), 1.0), "rubbed out")
+	check_equal(data.plant_kind(0), "grass", "only that one")
+	var way := data.water_direction(Vector2(20, 0))
+	check(way.x < -0.9, "the water is that way")
+	check(PondMapData.create(30, PondMapData.Start.FLAT).water_direction(Vector2.ZERO) == Vector2.ZERO, "no water")
+
+
+func test_plants_are_drawn() -> void:
+	var data := PondMapData.create(40, PondMapData.Start.FLAT)
+	for i: int in 5:
+		data.add_plant("pine", Vector2(i * 3.0, 4.0), 0.0, 1.0)
+	data.add_plant("rock", Vector2(-5, 0), 0.0, 1.0)
+	var layer := PlantLayer.new()
+	layer.show_plants(data)
+	var counts := layer.get_children().map(func(n: MultiMeshInstance3D) -> int: return n.multimesh.instance_count)
+	check_equal(counts, [5, 5, 1], "five trunks, five crowns, a rock")
+	layer.free()
+	check_near(PlantLayer.standing(data, 3).origin.x, 9.0, 0.01, "where they were put")
+	data.heights.fill(3.0)
+	check_near(PlantLayer.standing(data, 3).origin.y, 3.0, 0.01, "and up with the ground")
+
+
+func test_everything_can_be_built() -> void:
+	for id: String in MapCatalog.PLANTS:
+		var plant: Dictionary = MapCatalog.PLANTS[id]
+		check(not MapCatalog.parts(id).is_empty(), "%s has a shape" % id)
+		check(plant.group in MapCatalog.GROUPS and plant.on in ["land", "shore", "water"], "%s is filed right" % id)
+	var map := PondMap.new()
+	map.data = PondMapData.create(40, PondMapData.Start.POND)
+	for id: String in MapCatalog.OBJECTS:
+		check(MapCatalog.OBJECTS[id].group in MapCatalog.GROUPS, "%s is filed right" % id)
+		var object := MapObject.new()
+		object.kind = StringName(id)
+		object.position = Vector3(20, 50, 5)
+		map.add_child(object)
+		object.settle()
+		object.build()
+		check(object.get_node("Built").get_child_count() > 0, "%s builds something" % id)
+		check(object.position.y < 3.0, "%s stands on the ground" % id)
+	map.free()
+
+
+func test_a_dock_opens_the_shore() -> void:
+	var map := PondMap.new()
+	map.data = PondMapData.create(40, PondMapData.Start.POND)
+	var dock := MapObject.new()
+	dock.kind = &"dock"
+	var z := 0.0
+	while map.data.height_at(0, z) < 0.25:
+		z += 0.1
+	dock.position = Vector3(0, 0, z)
+	map.add_child(dock)
+	map.build()
+	var gap := true
+	var shore: Array = map._shore_line()
+	for piece: Array in shore:
+		var middle: Vector3 = (piece[0] + piece[1]) / 2.0
+		if middle.z > 0.0 and absf(middle.x) < 0.6:
+			gap = false
+	check(gap and shore.size() > 100, "a gap just where the dock is")
+	check(dock.rail_start() > -1.0, "the railings reach the land")
+	var spots := map.get_children().filter(func(n: Node) -> bool: return n is FishingSpot)
+	check(spots.size() > 8, "fishing along the shore")
+	map.free()

@@ -120,7 +120,7 @@ static func _water_map(location: Node3D, bounds: Dictionary) -> Dictionary:
 		for i: int in columns:
 			var x: float = bounds.min_x + (i + 0.5) * WATER_CELL
 			var z: float = bounds.min_z + (j + 0.5) * WATER_CELL
-			var query := PhysicsRayQueryParameters3D.create(Vector3(x, 10.0, z), Vector3(x, -10.0, z))
+			var query := PhysicsRayQueryParameters3D.create(Vector3(x, 40.0, z), Vector3(x, -10.0, z))
 			query.collision_mask = WORLD_MASK | WATER_MASK
 			query.collide_with_areas = true
 			var hit := space.intersect_ray(query)
