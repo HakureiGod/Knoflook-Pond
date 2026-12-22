@@ -57,6 +57,9 @@ export interface CharacterOptions {
   species: { id: string; body: number; accent: number }[];
   bodyColorCount: number;
   accentColorCount: number;
+  clothColorCount: number;
+  /** Hairstyle ids; the first is for characters from before there were hairstyles. */
+  hairStyles: string[];
 }
 
 export interface Appearance {
@@ -67,6 +70,10 @@ export interface Appearance {
   hat: string;
   face: string;
   neck: string;
+  hair: string;
+  /** Indexes into the cloth colours. */
+  shirt: number;
+  trousers: number;
 }
 
 /** The cosmetic slots, in the order the game shows them (data/cosmetics.json). */
@@ -249,7 +256,12 @@ export function parseCharacterOptions(data: Json, errors: string[]): CharacterOp
     id: String(s.id ?? ""), body: int(s.body, 0), accent: int(s.accent, 0),
   }));
   if (species.length === 0) errors.push("characters.json: there are no species.");
-  return { species, bodyColorCount, accentColorCount };
+  const clothColorCount = Array.isArray(data.cloth_colors) ? data.cloth_colors.length : 0;
+  const hairStyles = (Array.isArray(data.hair_styles) ? data.hair_styles : []).map((h) => String(obj(h).id ?? ""));
+  if (clothColorCount < 2 || hairStyles.length === 0) {
+    errors.push("characters.json: cloth_colors needs at least two colours and hair_styles at least one style.");
+  }
+  return { species, bodyColorCount, accentColorCount, clothColorCount, hairStyles };
 }
 
 export function parseCosmeticOptions(data: Json, errors: string[]): CosmeticOptions {
@@ -397,7 +409,8 @@ export function parseRequests(data: Json, errors: string[]): RequestSettings {
 }
 
 /** A clean copy of `value` if it is a valid appearance, otherwise null. Worn items that aren't
- *  real items for their slot become "" (whether the player owns them is checked separately). */
+ *  real items for their slot become "" (whether the player owns them is checked separately). An
+ *  unknown hairstyle or clothes colour becomes the standard one. */
 export function checkAppearance(options: CharacterOptions, value: unknown, cosmetics?: CosmeticOptions): Appearance | null {
   const v = obj(value);
   const species = typeof v.species === "string" ? v.species : "";
@@ -409,7 +422,13 @@ export function checkAppearance(options: CharacterOptions, value: unknown, cosme
     const id = typeof v[slot] === "string" ? (v[slot] as string) : "";
     return cosmetics?.items.get(id)?.slot === slot ? id : "";
   };
-  return { species, body: body as number, accent: accent as number, hat: worn("hat"), face: worn("face"), neck: worn("neck") };
+  const cloth = (index: unknown, standard: number): number =>
+    Number.isInteger(index) && (index as number) >= 0 && (index as number) < options.clothColorCount ? (index as number) : standard;
+  return {
+    species, body: body as number, accent: accent as number, hat: worn("hat"), face: worn("face"), neck: worn("neck"),
+    hair: options.hairStyles.includes(v.hair as string) ? (v.hair as string) : options.hairStyles[0] ?? "",
+    shirt: cloth(v.shirt, 0), trousers: cloth(v.trousers, 1),
+  };
 }
 
 export function parseFishingSettings(data: Json, errors: string[]): FishingSettings {

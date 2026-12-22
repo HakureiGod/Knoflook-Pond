@@ -23,12 +23,13 @@ func _init(size := Vector2i(300, 380)) -> void:
 	environment.background_color = Color(0, 0, 0, 0)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color.WHITE
-	environment.ambient_light_energy = 0.5
+	environment.ambient_light_energy = 0.7
 	var world_environment := WorldEnvironment.new()
 	world_environment.environment = environment
 	_root.add_child(world_environment)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-40, -30, 0)
+	sun.light_energy = 0.4
 	_root.add_child(sun)
 	var camera := Camera3D.new()
 	camera.position = Vector3(0, 1.08, 3.0)  # room above the head for tall hats

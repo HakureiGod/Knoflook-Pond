@@ -214,15 +214,18 @@ test("characters: valid ones are saved and shown, invalid ones ignored", () => {
   room.handleAppearance(client, { species: "fox", body: 1.5, accent: 0 });
   assert.equal(room.seatOf("c1")!.progress.appearance, null, "nonsense is ignored");
   room.handleAppearance(client, { species: "fox", body: 7, accent: 0, extra: "ignored" });
-  assert.deepEqual(room.seatOf("c1")!.progress.appearance, { species: "fox", body: 7, accent: 0, hat: "", face: "", neck: "" });
+  assert.deepEqual(room.seatOf("c1")!.progress.appearance, { species: "fox", body: 7, accent: 0, hat: "", face: "", neck: "", hair: "short", shirt: 0, trousers: 1 });
   const shown = room.state.players.get("c1")!;
   assert.deepEqual([shown.species, shown.body, shown.accent], ["fox", 7, 0], "everyone sees the fox");
+  room.handleAppearance(client, { species: "human", body: 0, accent: 3, hair: "bun", shirt: 2, trousers: 999 });
+  assert.deepEqual([shown.hair, shown.shirt, shown.trousers], ["bun", 2, 1], "hair and clothes; an unknown colour becomes the standard one");
+  room.handleAppearance(client, { species: "fox", body: 7, accent: 0 });
   room.onLeave(client);
   const again = fakeClient("c2");
   join(makeRoom(), again, { guestKey: key(90) });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const welcome: any = again.sent.find((entry: [string, unknown]) => entry[0] === "progress")![1];
-  assert.deepEqual(welcome.appearance, { species: "fox", body: 7, accent: 0, hat: "", face: "", neck: "" }, "saved and sent back on joining");
+  assert.deepEqual(welcome.appearance, { species: "fox", body: 7, accent: 0, hat: "", face: "", neck: "", hair: "short", shirt: 0, trousers: 1 }, "saved and sent back on joining");
 });
 
 test("clothes: bought at the clothes stall only, and only owned clothes can be worn", () => {
@@ -256,7 +259,7 @@ test("clothes: bought at the clothes stall only, and only owned clothes can be w
   room.handleAppearance(client, { species: "frog", body: 9, accent: 7, hat: "beanie", face: "sunglasses", neck: "cap_red" });
   assert.equal(seat.progress.appearance, null, "unowned sunglasses refuse the whole change");
   room.handleAppearance(client, { species: "frog", body: 9, accent: 7, hat: "beanie", neck: "cap_red" });
-  assert.deepEqual(seat.progress.appearance, { species: "frog", body: 9, accent: 7, hat: "beanie", face: "", neck: "" },
+  assert.deepEqual(seat.progress.appearance, { species: "frog", body: 9, accent: 7, hat: "beanie", face: "", neck: "", hair: "short", shirt: 0, trousers: 1 },
     "a hat in the neck slot is dropped");
   assert.equal(room.state.players.get("k1")!.hat, "beanie", "everyone sees the beanie");
   room.onLeave(client);

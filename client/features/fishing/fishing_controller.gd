@@ -47,9 +47,6 @@ const SHORE_PAUSE := 0.5
 const SKIP_AFTER := 0.35
 const WORLD_MASK := 1  # physics layer 1, "world"
 const WATER_MASK := 4  # physics layer 3, "water"
-## Where the rod sits on the player's body, relative to its feet.
-const ROD_MOUNT := Vector3(0.3, 0.85, -0.12)
-const ROD_LENGTH := 1.5
 
 var state := State.IDLE
 ## Set while a menu (like the bag) is open, so pressing cast doesn't start a cast behind it.
@@ -60,7 +57,7 @@ var _spot: FishingSpot
 var _cast_spot_id: StringName
 var _landing_position := Vector3.ZERO
 var _charge := 0.0
-var _rod: Node3D
+var _rod: RodVisual
 var _rod_tip: Marker3D
 var _bobber: Bobber
 var _line_mesh := ImmediateMesh.new()
@@ -170,7 +167,7 @@ func _start_charging() -> void:
 	_cast_spot_id = _spot.spot_id
 	_charge = 0.0
 	_player.movement_locked = true
-	_rod.visible = true
+	_show_rod(true)
 	_set_prompt("Release to cast")
 	fishing_changed.emit(true)
 
@@ -273,7 +270,7 @@ func _start_show() -> void:
 	_card_shown = false
 	var fish_def := ContentDB.fish(_landed.fish_id)
 	_show_seconds = CatchShow.seconds_for(fish_def) if fish_def != null else 0.0
-	_rod.visible = false
+	_show_rod(false)
 	_player.show_catch(_landed.fish_id, _landed.weight_kg)
 	Sound.play(&"catch", 1.0, 0.0)
 	showing_changed.emit(true)
@@ -301,7 +298,7 @@ func _end_show() -> void:
 func _finish() -> void:
 	state = State.IDLE
 	_player.movement_locked = false
-	_rod.visible = false
+	_show_rod(false)
 	charge_changed.emit(-1.0)
 	fishing_changed.emit(false)
 
@@ -344,25 +341,20 @@ func _set_prompt(text: String) -> void:
 
 
 func _build_rod() -> void:
-	_rod = Node3D.new()
-	_rod.name = "FishingRod"
-	_rod.position = ROD_MOUNT
-	_rod.rotation_degrees = Vector3(28.0, 0.0, 0.0)  # tilt the rod's tip up and forward
+	_rod = RodVisual.new()
 	_rod.visible = false
-	var stick := MeshInstance3D.new()
-	stick.mesh = LowPoly.cylinder(0.012, 0.025, ROD_LENGTH, 5)
-	stick.material_override = LowPoly.solid_material(Color("6b4a32"))
-	stick.rotation_degrees = Vector3(-90.0, 0.0, 0.0)  # lay the cylinder along -Z
-	stick.position = Vector3(0.0, 0.0, -ROD_LENGTH / 2.0)
-	_rod.add_child(stick)
-	_rod_tip = Marker3D.new()
-	_rod_tip.position = Vector3(0.0, 0.0, -ROD_LENGTH)
-	_rod.add_child(_rod_tip)
+	_rod_tip = _rod.tip
 	_player.visual_root().add_child(_rod)
+
+
+func _show_rod(on: bool) -> void:
+	_rod.visible = on
+	_player.fishing = on
 
 
 ## Draws the line from the rod tip to the bobber, sagging a little while it rests on the water.
 func _draw_line() -> void:
+	_rod.follow_hand(_player.visual_root())
 	_line_mesh.clear_surfaces()
 	if _bobber == null or not _rod.visible:
 		return

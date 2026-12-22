@@ -1,9 +1,9 @@
-"""Gives the character template its skeleton and movements: idle, walk, run, jump, fall and land.
+"""Gives the character template its skeleton and its movements (idle, walk, run, jump, sit, wave...).
 
 It keeps the shapes in the .blend as they are, also when you changed them by hand. It stops if there's
 already a skeleton in the file; --again takes that one away, movements included, and makes a new one.
 Needs Blender's Python module:  pip install bpy
-    python tools/add_character_skeleton.py art/characters/character_template.blend [--again] [--glb file]
+    python tools/add_character_skeleton.py art/characters/character_template.blend [--again]
 """
 import math
 import os
@@ -15,20 +15,21 @@ from mathutils import Euler, Matrix, Vector
 FILE = os.path.abspath(sys.argv[1])
 FPS = 30
 
-# Bone: (its parent, where it starts, where it ends). The character looks along -Y.
+# Bone: (its parent, where it starts, where it ends). The character looks along -Y. (Chest and Neck, not
+# Body and Head: Godot renames bones that are called the same as a part.)
 BONES = {
     "Root": (None, (0, 0, 0), (0, 0, 0.12)),
     "Hips": ("Root", (0, 0, 0.17), (0, 0, 0.29)),
-    "Body": ("Hips", (0, 0, 0.29), (0, 0, 0.60)),
-    "Head": ("Body", (0, 0, 0.615), (0, 0, 1.30)),
-    "Arm.L": ("Body", (0.135, 0, 0.565), (0.22, 0, 0.375)),
-    "Arm.R": ("Body", (-0.135, 0, 0.565), (-0.22, 0, 0.375)),
+    "Chest": ("Hips", (0, 0, 0.29), (0, 0, 0.60)),
+    "Neck": ("Chest", (0, 0, 0.615), (0, 0, 1.30)),
+    "Arm.L": ("Chest", (0.135, 0, 0.565), (0.22, 0, 0.375)),
+    "Arm.R": ("Chest", (-0.135, 0, 0.565), (-0.22, 0, 0.375)),
     "Leg.L": ("Hips", (0.143, 0, 0.195), (0.143, 0, 0.0)),
     "Leg.R": ("Hips", (-0.143, 0, 0.195), (-0.143, 0, 0.0)),
     "Tail": ("Hips", (0, 0.125, 0.21), (0, 0.35, 0.28)),  # for the animals
 }
 # Which part hangs on which bone. (Ears and eyes hang on the head, the spots on their part.)
-PARTS = {"Body": "Body", "Head": "Head", "Arm.L": "Arm.L", "Arm.R": "Arm.R", "Leg.L": "Leg.L", "Leg.R": "Leg.R",
+PARTS = {"Body": "Chest", "Head": "Neck", "Arm.L": "Arm.L", "Arm.R": "Arm.R", "Leg.L": "Leg.L", "Leg.R": "Leg.R",
          "Spot_Tail": "Tail"}
 
 bpy.ops.wm.open_mainfile(filepath=FILE)
@@ -117,9 +118,12 @@ def key(frame, pose):
         LAST[name] = rotation
         bone.rotation_quaternion = rotation
         bone.keyframe_insert("rotation_quaternion", frame=frame, group=name)
-        if name in ("Root", "Hips", "Head"):
+        if name in ("Root", "Hips", "Neck"):
             bone.location = rest.inverted() @ Vector(change.get("move", (0, 0, 0)))
             bone.keyframe_insert("location", frame=frame, group=name)
+        if name.startswith("Arm"):  # arms can stretch: they're too short to reach past the big head
+            bone.scale = (1, change.get("long", 1), 1)
+            bone.keyframe_insert("scale", frame=frame, group=name)
         if name == "Root":  # its own Y points up
             wide, tall = change.get("size", (1, 1))
             bone.scale = (wide, tall, wide)
@@ -164,8 +168,8 @@ def stride(frames, swing, arms, lean, bounce, sway, tail):
         side = wave(t)  # the weight goes over the foot that stands
         pose = legs_pose(left, right)
         pose["Hips"] = {"move": (sway * 0.012 * side, 0, up + air), "turn": turn(yaw=-front * swing * 0.12, roll=sway * side)}
-        pose["Body"] = {"turn": turn(lean, yaw=front * swing * 0.22)}
-        pose["Head"] = {"turn": turn(-lean * 0.7 + 2.0 * math.cos(math.tau * 2 * t + 0.8), roll=-sway * 1.3 * side, yaw=-front * swing * 0.10)}
+        pose["Chest"] = {"turn": turn(lean, yaw=front * swing * 0.22)}
+        pose["Neck"] = {"turn": turn(-lean * 0.7 + 2.0 * math.cos(math.tau * 2 * t + 0.8), roll=-sway * 1.3 * side, yaw=-front * swing * 0.10)}
         pose["Arm.L"] = {"turn": turn(arms * front, -8)}
         pose["Arm.R"] = {"turn": turn(-arms * front, 8)}
         pose["Tail"] = {"turn": turn(tail * 0.4 * math.cos(math.tau * 2 * t), yaw=tail * wave(t, 0.1))}
@@ -181,7 +185,7 @@ for i in range(5):
     breath = 0.5 - 0.5 * math.cos(math.tau * t)
     idle[72 * i // 4] = {
         "Root": {"size": (1 - 0.006 * breath, 1 + 0.018 * breath)},
-        "Head": {"turn": turn(1.5 * wave(t, -0.1)), "move": (0, 0, 0.004 * breath)},
+        "Neck": {"turn": turn(1.5 * wave(t, -0.1)), "move": (0, 0, 0.004 * breath)},
         "Arm.L": {"turn": turn(2 * wave(t), -4 - 5 * breath)},
         "Arm.R": {"turn": turn(2 * wave(t), 4 + 5 * breath)},
         "Tail": {"turn": turn(yaw=12 * wave(t))},
@@ -198,8 +202,8 @@ def air(forward, back, arms_out, stretch, tilt, tail):
     pose = legs_pose((forward, 6), (-back, 6))
     pose.update({
         "Root": {"size": (1 - stretch * 0.45, 1 + stretch)},
-        "Body": {"turn": turn(tilt)},
-        "Head": {"turn": turn(-tilt * 1.4)},
+        "Chest": {"turn": turn(tilt)},
+        "Neck": {"turn": turn(-tilt * 1.4)},
         "Arm.L": {"turn": turn(-12, -arms_out)},
         "Arm.R": {"turn": turn(-12, arms_out)},
         "Tail": {"turn": turn(tail)},
@@ -218,8 +222,8 @@ def squash(amount, spread):
     pose.update({
         "Root": {"size": (1 + amount * 0.6, 1 - amount)},
         "Hips": {"move": (0, 0, lift(legs))},
-        "Body": {"turn": turn(amount * 50)},
-        "Head": {"turn": turn(-amount * 20)},
+        "Chest": {"turn": turn(amount * 50)},
+        "Neck": {"turn": turn(-amount * 20)},
         "Arm.L": {"turn": turn(0, -4 - amount * 180)},
         "Arm.R": {"turn": turn(0, 4 + amount * 180)},
         "Tail": {"turn": turn(amount * 100)},
@@ -229,12 +233,134 @@ def squash(amount, spread):
 
 movement("land", 9, {0: squash(0.05, 6), 2: squash(0.20, 16), 6: squash(-0.03, 0), 9: stand}, False)
 
+# --- Crouching, sitting, emotes, music and fishing ------------------------------------------------
+# Arms: forward and outward in degrees from how they hang (24 degrees out); long: how far they stretch.
+
+
+def arm(forward, outward, side, long=1.0):
+    return {"turn": turn(-forward, -outward if side == "L" else outward), "long": long}
+
+
+def loop(name, frames, steps, pose_at):
+    """A loop from a function of t (0 to 1)."""
+    movement(name, frames, {round(frames * i / steps, 2): pose_at(i / steps) for i in range(steps + 1)}, True)
+
+
+def crouched(swing):
+    def pose_at(t):
+        front = math.cos(math.tau * t) * swing
+        left, right = (front + 14, 24), (-front + 14, 24)
+        pose = legs_pose(left, right)
+        pose.update({
+            "Root": {"size": (1.07, 0.82 + 0.01 * wave(t))},
+            "Hips": {"move": (0, 0, lift({"L": left, "R": right}))},
+            "Chest": {"turn": turn(24, roll=swing * 0.12 * wave(t))},
+            "Neck": {"turn": turn(-20)},
+            "Arm.L": arm(20 - front, 22, "L"), "Arm.R": arm(20 + front, 22, "R"),
+            "Tail": {"turn": turn(yaw=10 * wave(t))},
+        })
+        return pose
+    return pose_at
+
+
+loop("crouch", 60, 4, crouched(0))
+loop("crouch_walk", 20, 8, crouched(26))
+
+
+def sitting(t, rod):
+    """The seat is just under the hips; the legs dangle in front."""
+    pose = legs_pose((76 + 5 * wave(t), 5), (76 - 5 * wave(t), 5))
+    pose.update({
+        "Root": {"size": (1, 1 + 0.008 * wave(t, 0.25))},
+        "Chest": {"turn": turn(-5)},
+        "Neck": {"turn": turn(5 + 1.5 * wave(t))},
+        "Arm.L": arm(18, 10, "L"), "Arm.R": arm(74 + 2 * wave(t), -6, "R", 1.45) if rod else arm(18, 10, "R"),
+        "Tail": {"turn": turn(yaw=14 * wave(t))},
+    })
+    return pose
+
+
+loop("sit", 60, 4, lambda t: sitting(t, False))
+loop("sit_fish", 60, 4, lambda t: sitting(t, True))
+loop("fish", 60, 4, lambda t: {
+    **legs_pose((10, 4), (-8, 4)),
+    "Hips": {"move": (0, 0, lift({"L": (10, 4), "R": (-8, 4)}))},
+    "Root": {"size": (1, 1 + 0.01 * wave(t))},
+    "Chest": {"turn": turn(3, yaw=6)},
+    "Neck": {"turn": turn(2 + 1.5 * wave(t), yaw=-6)},
+    "Arm.L": arm(14, 12, "L"), "Arm.R": arm(74 + 2 * wave(t), -6, "R", 1.45),
+    "Tail": {"turn": turn(yaw=10 * wave(t))}})
+
+# One arm high beside the head, waving; the body leans the other way.
+loop("wave", 16, 8, lambda t: {
+    **legs_pose((0, 3), (0, 3)),
+    "Hips": {"move": (0, 0, lift({"L": (0, 3), "R": (0, 3)}) + 0.012 * abs(wave(t)))},
+    "Chest": {"turn": turn(0, roll=6)},
+    "Neck": {"turn": turn(0, roll=5 + 3 * wave(t))},
+    "Arm.L": arm(0, 12, "L"), "Arm.R": arm(8, 80 + 15 * wave(t), "R", 2.3),
+    "Tail": {"turn": turn(yaw=22 * wave(t))}})
+
+
+def cheering(t):
+    up = abs(math.sin(math.pi * t))
+    legs = (10 * up, 5 + 14 * up)
+    return {
+        **legs_pose(legs, legs),
+        "Root": {"size": (1 + 0.10 * (1 - up) ** 3, 1 - 0.14 * (1 - up) ** 3)},
+        "Hips": {"move": (0, 0, lift({"L": legs, "R": legs}) + 0.30 * up)},
+        "Neck": {"turn": turn(-8 * up)},
+        "Arm.L": arm(8, 66 + 26 * up, "L", 2.3), "Arm.R": arm(8, 66 + 26 * up, "R", 2.3),
+        "Tail": {"turn": turn(20 * up)}}
+
+
+loop("cheer", 13, 8, cheering)
+
+
+def dancing(t):
+    side = wave(t)
+    left, right = (0, 4 + 26 * max(side, 0)), (0, 4 + 26 * max(-side, 0))
+    return {
+        **legs_pose(left, right),
+        "Hips": {"move": (-0.05 * side, 0, lift({"L": left, "R": right}) + 0.03 * abs(math.cos(math.tau * t))), "turn": turn(yaw=22 * side, roll=-7 * side)},
+        "Chest": {"turn": turn(0, roll=-8 * side)},
+        "Neck": {"turn": turn(6 * math.cos(math.tau * 2 * t), roll=13 * side)},
+        "Arm.L": arm(12, 58 + 32 * side, "L", 2.0), "Arm.R": arm(12, 58 - 32 * side, "R", 2.0),
+        "Tail": {"turn": turn(yaw=-30 * side)}}
+
+
+loop("dance", 32, 8, dancing)
+loop("nap", 90, 4, lambda t: {
+    **legs_pose((4, 14), (-4, 14)),
+    "Root": {"size": (1 + 0.02 * wave(t), 1)},
+    "Neck": {"turn": turn(0, roll=5)},
+    "Arm.L": arm(12, 38, "L", 1.3), "Arm.R": arm(38 + 4 * wave(t), -12, "R", 1.3)})  # one hand on the belly
+
+
+def music(t):
+    return {
+        **legs_pose((6, 5), (-4, 5)),
+        "Hips": {"move": (0, 0, lift({"L": (6, 5), "R": (-4, 5)}) + 0.012 * abs(wave(t))), "turn": turn(roll=3 * wave(t))},
+        "Neck": {"turn": turn(6 + 3 * math.cos(math.tau * 2 * t), roll=6 * wave(t))},
+        "Tail": {"turn": turn(yaw=20 * wave(t))}}
+
+
+loop("play_guitar", 48, 16, lambda t: {**music(t),
+    "Arm.L": arm(58, 34, "L", 1.6), "Arm.R": arm(44 + 9 * wave(4 * t), -18, "R", 1.35)})
+loop("play_ocarina", 60, 8, lambda t: {**music(t),
+    "Arm.L": arm(104 + 3 * wave(t), -22, "L", 2.0), "Arm.R": arm(104 - 3 * wave(t), -22, "R", 2.0)})
+# Holding up a catch: feet apart, chest out, both arms high.
+loop("catch", 36, 4, lambda t: {
+    **legs_pose((0, 15), (0, 15)),
+    "Root": {"size": (1, 1 + 0.015 * wave(t))},
+    "Hips": {"move": (0, 0, lift({"L": (0, 15), "R": (0, 15)}))},
+    "Chest": {"turn": turn(-7)},
+    "Neck": {"turn": turn(3, roll=3 * wave(t))},
+    "Arm.L": arm(8, 88 + 4 * wave(t), "L", 2.4), "Arm.R": arm(8, 88 - 4 * wave(t), "R", 2.4),
+    "Tail": {"turn": turn(yaw=26 * wave(t))}})
+
 skeleton.animation_data.action = bpy.data.actions["idle"]
 scene.frame_start, scene.frame_end = 0, 72
 scene.frame_set(0)
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=FILE)
 print("movements:", [(a.name, a.frame_end) for a in bpy.data.actions])
-if "--glb" in sys.argv:
-    bpy.ops.export_scene.gltf(filepath=os.path.abspath(sys.argv[sys.argv.index("--glb") + 1]), export_format="GLB",
-        export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True, export_optimize_animation_size=False)

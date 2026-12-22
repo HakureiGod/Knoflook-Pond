@@ -2,7 +2,8 @@ class_name Poses
 extends RefCounted
 ## Sitting and emotes: which poses exist and how a character model shows them. Used for our own
 ## player and for others online (the pose travels as one word in the room state), so both look
-## the same. The models are rigid shapes, so a pose moves, tilts and squashes the whole model.
+## the same. Modelled characters (CharacterBody) move their own arms and legs. The other types are rigid
+## shapes, so there a pose moves, tilts and squashes the whole model.
 
 ## One-shot emotes play this many seconds, then the player stands normally again.
 const ONE_SHOT_SECONDS := {&"wave": 2.2, &"cheer": 2.2}
@@ -44,6 +45,9 @@ static func apply(model: Node3D, pose: StringName, time: float) -> void:
 	model.rotation = Vector3.ZERO
 	model.scale = Vector3.ONE
 	InstrumentVisuals.hold(model, instrument_of(pose))
+	if model is CharacterModel and (model as CharacterModel).body != null:
+		_place_modelled(model, pose, time)
+		return
 	if SEATS.has(pose):
 		var seat: Array = SEATS[pose]
 		model.scale = Vector3(1.0, 0.72, 1.0)
@@ -87,6 +91,21 @@ static func apply(model: Node3D, pose: StringName, time: float) -> void:
 			model.rotation.x = PI / 2.0 * 0.95  # lying on its back
 			model.position = Vector3(0.0, 0.3, 0.0)
 			model.scale = Vector3.ONE * (1.0 + 0.02 * sin(time * 2.0))  # slow breathing
+
+
+## A modelled character has movements for its arms and legs; this only puts it in the right place.
+static func _place_modelled(model: CharacterModel, pose: StringName, time: float) -> void:
+	model.body.show_pose(pose)
+	if SEATS.has(pose):
+		var seat: Array = SEATS[pose]
+		model.position = Vector3(0.0, maxf(seat[0], 0.0) - 0.105, maxf(seat[1], -0.12))  # its hips on the seat
+	elif pose == &"catch":  # a hop with two quick turns
+		var spin := minf(time / CatchShow.SPIN_SECONDS, 1.0)
+		model.rotation.y = TAU * 2.0 * (1.0 - pow(1.0 - spin, 2.0))
+		model.position.y = sin(spin * PI) * 0.4
+	elif pose == &"nap":  # on its back, head and heels on the ground
+		model.rotation.x = deg_to_rad(76.0)
+		model.position.y = 0.13
 
 
 ## A small floating label for pose bubbles (kept readable at any distance).

@@ -4,7 +4,7 @@ extends RefCounted
 ## Every message is described in docs/protocol.md.
 
 ## Must equal PROTOCOL_VERSION on the server; a mismatch is refused with "please update".
-const VERSION := 16
+const VERSION := 17
 const LOCATION_ROOM := "location"
 ## Trades a move code for a character (OnlineMenu).
 const MOVE_ROOM := "move"

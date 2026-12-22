@@ -11,11 +11,17 @@ var accent := 0
 var hat: StringName = &""
 var face: StringName = &""
 var neck: StringName = &""
+## For types with a modelled body: a hairstyle, and the colours of their clothes (indexes into
+## CharacterOptions.cloth_colors).
+var hair: StringName = &"short"
+var shirt := 0
+var trousers := 1
 
 
 func to_dict() -> Dictionary:
 	return {"species": String(species), "body": body, "accent": accent,
-		"hat": String(hat), "face": String(face), "neck": String(neck)}
+		"hat": String(hat), "face": String(face), "neck": String(neck),
+		"hair": String(hair), "shirt": shirt, "trousers": trousers}
 
 
 static func from_dict(data: Variant) -> Appearance:
@@ -28,6 +34,9 @@ static func from_dict(data: Variant) -> Appearance:
 	appearance.hat = StringName(str(data.get("hat", "")))
 	appearance.face = StringName(str(data.get("face", "")))
 	appearance.neck = StringName(str(data.get("neck", "")))
+	appearance.hair = StringName(str(data.get("hair", "short")))
+	appearance.shirt = int(data.get("shirt", 0))
+	appearance.trousers = int(data.get("trousers", 1))
 	return appearance
 
 
