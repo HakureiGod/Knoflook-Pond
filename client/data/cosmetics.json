@@ -24,6 +24,7 @@
     { "id": "fish_hat",       "name": "Golden fish hat", "slot": "hat",  "shape": "fish_hat",     "color": "#f2b830", "price": 0, "reward": true },
     { "id": "rain_hat",       "name": "Rain hat",        "slot": "hat",  "shape": "rain_hat",     "color": "#f0c040", "price": 0, "reward": true },
     { "id": "star_glasses",   "name": "Star glasses",    "slot": "face", "shape": "star_glasses", "color": "#f2c230", "price": 0, "reward": true },
-    { "id": "flower_garland", "name": "Flower garland",  "slot": "neck", "shape": "garland",      "color": "#e87a9a", "price": 0, "reward": true }
+    { "id": "flower_garland", "name": "Flower garland",  "slot": "neck", "shape": "garland",      "color": "#e87a9a", "price": 0, "reward": true },
+    { "id": "gold_medal",     "name": "Gold medal",      "slot": "neck", "shape": "medal",        "color": "#f2c230", "price": 0, "reward": true }
   ]
 }

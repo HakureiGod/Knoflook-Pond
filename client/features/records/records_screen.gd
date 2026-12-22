@@ -96,7 +96,7 @@ func _refresh() -> void:
 	var players := int(_board.get("players", 0))
 	_title.text = "Notice board"
 	if _tab == Tab.TODAY:
-		_note.text = "The stall keepers are asking for fish. New requests every day at midnight."
+		_note.text = "The stall keepers are asking for fish. New requests every day at midnight.\nFishing contests: every half hour on the clock, in every place (online)."
 	elif _waiting and _board.is_empty():
 		_note.text = "Reading the board..."
 	elif online:

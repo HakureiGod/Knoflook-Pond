@@ -57,3 +57,5 @@ const ACHIEVED := "achieved"
 const CAUGHT := "caught"
 const SKIPPED := "skipped"
 const PROPS := "props"
+# server -> game, on every change
+const CONTEST := "contest"

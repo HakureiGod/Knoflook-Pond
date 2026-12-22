@@ -163,6 +163,16 @@ The list is `data/achievements.json`; AchievementRules (`core/rules/achievement_
 
 `players.*.title` is the achievement id whose title that player wears. `progress` also carries `achievements` (ids), `title` and `stats` (`night_fish`, `rain_fish`, `requests`, `sold_coins`: counters that nothing else keeps).
 
+## Fishing contests
+
+Each room runs its own contest from `data/contests.json` (`systems/contest.ts`): every half hour on the server's clock, 10 minutes long, announced a minute before. Every fish landed in that room counts. Offline there are none.
+
+| Message | Direction | Data | Meaning |
+|---|---|---|---|
+| `contest` | server → game | `{phase, kind, left, minutes, rows: [{name, value, fish, mine}], rank, value, fishers, coins?, win?, cup?}` | Sent on joining (if there is one), when it's announced (`phase` "soon"), begins ("on"), when the standings change, and when it ends ("over"). `kind` is `biggest` (`value` = kg) or `most` (`value` = number of fish); `left` is seconds until the phase ends; `rows` the top 3; `rank` 0 = no fish yet. "over" adds the prize, after a `progress` with the coins; `cup` = this win brought the golden cup. |
+
+Only players still in the room at the end count. With at least two people fishing, the first gets a win and the golden cup. `progress.stats` counts `contests` and `contest_wins`.
+
 ## Fish journal
 
 `progress` also carries `journal`: `{fish_id: {count, heaviest_kg, first_at}}` (first_at in Unix seconds), every kind of fish the player has caught, including fish let go because the bag was full. `catch_result` also carries `new_species` (the first of its kind) and `new_record` (heavier than any before). Saves from before the journal start it from the fish in the bag. Older games ignore these fields, so the protocol version stays 11.

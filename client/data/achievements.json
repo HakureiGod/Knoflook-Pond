@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_note": "Achievements, in display order. Each earns a title to wear under your name; 'reward' is a cosmetic (data/cosmetics.json, reward: true) that can't be bought. 'goal' (AchievementRules): fish_total, fish_in (every kind in 'location'), fish_all (every kind), rarity (catch fish of 'rarity'), heaviest (one fish of 'count' kg), stat (a counter: night_fish, rain_fish, requests, sold_coins), level, skips, clothes (bought).",
+  "_note": "Achievements, in display order. Each earns a title to wear under your name; 'reward' is a cosmetic (data/cosmetics.json, reward: true) that can't be bought. 'goal' (AchievementRules): fish_total, fish_in (every kind in 'location'), fish_all (every kind), rarity (catch fish of 'rarity'), heaviest (one fish of 'count' kg), stat (a counter: night_fish, rain_fish, requests, sold_coins, contests, contest_wins), level, skips, clothes (bought).",
   "achievements": [
     { "id": "first_bite",    "name": "First Bite",         "title": "Newcomer",          "text": "Catch your first fish",                "goal": "fish_total", "count": 1 },
     { "id": "fish_50",       "name": "Hooked",             "title": "Angler",            "text": "Catch 50 fish",                        "goal": "fish_total", "count": 50 },
@@ -21,6 +21,9 @@
     { "id": "skips_6",       "name": "Plip Plop",          "title": "Stone Skipper",     "text": "Skip a stone 6 times",                 "goal": "skips", "count": 6 },
     { "id": "skips_12",      "name": "Barely Touched It",  "title": "Skipping Champion", "text": "Skip a stone 12 times",                "goal": "skips", "count": 12 },
     { "id": "sold_5000",     "name": "Open for Business",  "title": "Fishmonger",        "text": "Earn 5000 coins by selling fish",      "goal": "stat", "stat": "sold_coins", "count": 5000 },
+    { "id": "contests_5",    "name": "Good Sport",         "title": "Contender",         "text": "Catch a fish in 5 contests (online)",  "goal": "stat", "stat": "contests", "count": 5 },
+    { "id": "win_1",         "name": "Top of the Pond",    "title": "Champion",          "text": "Win a fishing contest (online)",       "goal": "stat", "stat": "contest_wins", "count": 1, "reward": "gold_medal" },
+    { "id": "win_10",        "name": "Unbeatable",         "title": "Grand Champion",    "text": "Win 10 fishing contests (online)",     "goal": "stat", "stat": "contest_wins", "count": 10 },
     { "id": "clothes_6",     "name": "Best Dressed",       "title": "Trendsetter",       "text": "Buy 6 pieces of clothing",             "goal": "clothes", "count": 6 },
     { "id": "level_25",      "name": "Halfway There",      "title": "Veteran",           "text": "Reach level 25",                       "goal": "level", "count": 25 }
   ]

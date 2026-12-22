@@ -8,6 +8,7 @@
     { "id": "beach_umbrella", "name": "Beach umbrella", "price": 200, "about": "Shade for sunny days, in bright stripes." },
     { "id": "campfire", "name": "Campfire", "price": 250, "about": "Crackles and flickers, and lights up the night." },
     { "id": "ocarina", "name": "Ocarina", "price": 300, "about": "A little clay flute with a soft, round sound. Play it from Emotes > Props: keys 1 to 8 play the notes.", "instrument": true },
-    { "id": "guitar", "name": "Guitar", "price": 450, "about": "A warm acoustic guitar for evenings by the water. Play it from Emotes > Props: keys 1 to 8 play the notes.", "instrument": true }
+    { "id": "guitar", "name": "Guitar", "price": 450, "about": "A warm acoustic guitar for evenings by the water. Play it from Emotes > Props: keys 1 to 8 play the notes.", "instrument": true },
+    { "id": "golden_cup", "name": "Golden cup", "price": 0, "about": "For winning a fishing contest.", "reward": true }
   ]
 }

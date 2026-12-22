@@ -2,7 +2,7 @@ class_name PropCatalog
 extends RefCounted
 ## The props sold at the General Store (data/props.json): things a player places in the world,
 ## like a campfire or a deck chair, and instruments to play. Each item: {id, name, price, about, seat,
-## instrument}. Instruments aren't put down: they're played (Props > Play).
+## instrument, reward}. Rewards (the contest cup) are won, not sold. Instruments aren't put down: they're played (Props > Play).
 
 var items: Array[Dictionary] = []
 
@@ -24,6 +24,7 @@ static func from_dict(data: Dictionary, errors: PackedStringArray) -> PropCatalo
 			"about": str(entry.get("about", "")),
 			"seat": bool(entry.get("seat", false)),
 			"instrument": bool(entry.get("instrument", false)),
+			"reward": bool(entry.get("reward", false)),
 		})
 	return catalog
 

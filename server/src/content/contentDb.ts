@@ -6,8 +6,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  type Achievement, type CharacterOptions, type CosmeticOptions, type FishDef, type GearOptions, type WeatherSettings, type FishingSettings, type LocationDef,
-  isBuilt, parseAchievements, parseProps, type PropItem, parseRequests, type RequestSettings, parseCharacterOptions, parseCosmeticOptions, parseGearOptions, parseWeatherSettings, parseFish, parseFishingSettings, parseLocation,
+  type Achievement, type CharacterOptions, type ContestSettings, type CosmeticOptions, type FishDef, type GearOptions, type WeatherSettings, type FishingSettings, type LocationDef,
+  isBuilt, parseAchievements, parseContests, parseProps, type PropItem, parseRequests, type RequestSettings, parseCharacterOptions, parseCosmeticOptions, parseGearOptions, parseWeatherSettings, parseFish, parseFishingSettings, parseLocation,
 } from "./definitions.js";
 import { type Layout, loadLayout } from "./layouts.js";
 
@@ -27,6 +27,7 @@ export class ContentDb {
   weather!: WeatherSettings;
   requests!: RequestSettings;
   achievements: Achievement[] = [];
+  contests!: ContestSettings;
 
   constructor(readonly dataDir: string = process.env.KP_DATA_DIR ?? DEFAULT_DATA_DIR) {
     this.load();
@@ -53,6 +54,8 @@ export class ContentDb {
     this.weather = parseWeatherSettings(this.readJson("weather.json"), this.errors);
     this.requests = parseRequests(this.readJson("requests.json"), this.errors);
     this.achievements = parseAchievements(this.readJson("achievements.json"), this.errors);
+    this.contests = parseContests(this.readJson("contests.json"), this.errors);
+    if (this.contests.trophy && !this.props.get(this.contests.trophy)?.reward) this.errors.push("contests.json: the trophy isn't a reward prop.");
     for (const a of this.achievements) {
       if (a.reward && !this.cosmetics.items.get(a.reward)?.reward) this.errors.push(`achievements.json: '${a.id}' gives '${a.reward}', which isn't a reward item.`);
     }

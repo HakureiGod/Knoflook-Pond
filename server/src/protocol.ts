@@ -57,6 +57,8 @@ export const Msg = {
   caught: "caught",
   skipped: "skipped",
   props: "props",
+  // server -> game, on every change
+  contest: "contest",
 } as const;
 
 /** Close code for a connection replaced by a newer join with the same guest key. 4000 is Colyseus's

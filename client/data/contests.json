@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "_note": "Fishing contests, online, in every place at the same time. One starts every 'every_minutes' on the clock (30 = at :00 and :30) and lasts 'minutes'; 'announce_seconds' before, everyone there hears about it. The kinds take turns: biggest (heaviest single fish) and most (number of fish). 'prizes' are coins for 1st, 2nd, 3rd; 'taking_part' for everyone else who caught something; 'alone' when only one person fished (that isn't a win). Coins are multiplied by the place's 'coins_factor'. The winner also gets the prop 'trophy' (data/props.json, reward: true).",
+  "every_minutes": 30,
+  "minutes": 10,
+  "announce_seconds": 60,
+  "kinds": ["biggest", "most"],
+  "prizes": [200, 100, 50],
+  "taking_part": 20,
+  "alone": 30,
+  "coins_factor": { "forest_pond": 1.0, "quiet_lake": 1.5, "mountain_lake": 2.0, "coast_pier": 2.5 },
+  "trophy": "golden_cup"
+}

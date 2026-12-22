@@ -21,6 +21,7 @@ import { sellPrice } from "../rules/economyRules.js";
 import { refusalReason } from "../rules/travelRules.js";
 import { buyRefusal, wearsOnlyOwned } from "../rules/cosmeticRules.js";
 import { bagCapacity, buyRefusal as gearBuyRefusal, canUse } from "../rules/gearRules.js";
+import { Contest } from "../systems/contest.js";
 import { ChatLimiter } from "../systems/chat.js";
 import { dayNumber, handOver, requestFor } from "../rules/requestRules.js";
 import { levelFor } from "../rules/progressionRules.js";
@@ -150,6 +151,7 @@ export class LocationRoom extends Room {
   props: PlacedProp[] = [];
   nextPropKey = 0;
   fishing!: FishingSystem;
+  contest!: Contest;
   private seats = new Map<string, Seat>();
 
   messages = {
@@ -226,10 +228,13 @@ export class LocationRoom extends Room {
     this.state.timeOfDay = timeOfDay();
     this.state.weather = weatherNow();
     this.state.requestDay = dayNumber(new Date());
+    this.contest = new Contest(content.contests, this.locationId);
+    this.contest.update(Date.now()); // one may be going on already
     this.clock.setInterval(() => {
       this.state.timeOfDay = timeOfDay();
       this.state.weather = weatherNow();
       this.state.requestDay = dayNumber(new Date()); // new requests at midnight
+      this.updateContest();
     }, 1000);
     this.clock.setInterval(() => {
       for (const client of this.clients) client.send(Msg.probe, { t: Date.now() });
@@ -265,6 +270,10 @@ export class LocationRoom extends Room {
         player.bobberZ = bobberZ;
       },
       nameOf: (id) => this.state.players.get(id)?.name ?? "Someone",
+      landed: (id, fishId, kg) => {
+        const seat = this.seats.get(id);
+        if (seat && this.contest.landed(seat.guestId, seat.name, fishId, kg, Date.now())) this.sendContest();
+      },
     };
   }
 
@@ -321,6 +330,7 @@ export class LocationRoom extends Room {
     client.send(Msg.progress, this.seats.get(client.sessionId)!.progress.toMessage());
     LocationRoom.recordBook().update(guestId, player.name, progress.bestSkips, progress.journal);
     client.send(Msg.props, { list: this.props });
+    if (this.contest.phase) client.send(Msg.contest, this.contestFor(client.sessionId));
     console.log(`${player.name} joined ${this.locationId} (${this.state.players.size} here)`);
   }
 
@@ -380,6 +390,53 @@ export class LocationRoom extends Room {
     if (!progress) return;
     const ids = progress.awardAchievements(content.achievements, content.cosmetics, content.settings, content.allFish());
     if (ids.length > 0) client?.send(Msg.achieved, { ids });
+  }
+
+  /** Moves the contest along; when it ends, pays everyone who took part and is still here. */
+  updateContest(now = Date.now()): void {
+    const event = this.contest.update(now);
+    if (event === "soon" || event === "on") this.sendContest(now);
+    if (event !== "over") return;
+    const { payouts } = this.contest.finish(new Set([...this.seats.values()].map((s) => s.guestId)));
+    for (const client of this.clients) {
+      const seat = this.seats.get(client.sessionId);
+      if (!seat) continue;
+      let cup = false; // the first win brings the trophy
+      const payout = payouts.find((p) => p.guestId === seat.guestId);
+      if (payout) {
+        const progress = seat.progress;
+        progress.money += payout.coins;
+        progress.addStat("contests");
+        if (payout.win) {
+          progress.addStat("contest_wins");
+          const trophy = content.contests.trophy;
+          if (trophy && !progress.ownedProps.includes(trophy)) {
+            progress.ownedProps.push(trophy);
+            cup = true;
+          }
+        }
+        this.saveProgress(client.sessionId);
+        client.send(Msg.progress, progress.toMessage());
+      }
+      client.send(Msg.contest, { ...this.contestFor(client.sessionId, now), phase: "over", coins: payout?.coins ?? 0, win: payout?.win ?? false, cup });
+    }
+    if (payouts.length > 0) console.log(`Contest in ${this.locationId}: ${payouts.length} took part, ${this.contest.standings()[0].name} came first.`);
+  }
+
+  private sendContest(now = Date.now()): void {
+    for (const client of this.clients) client.send(Msg.contest, this.contestFor(client.sessionId, now));
+  }
+
+  /** The `contest` message as this player sees it: the top 3 and their own place (0 = no fish yet). */
+  contestFor(sessionId: string, now = Date.now()) {
+    const guestId = this.seats.get(sessionId)?.guestId;
+    const standings = this.contest.standings();
+    const mine = standings.findIndex((e) => e.guestId === guestId);
+    return {
+      phase: this.contest.phase as string, kind: this.contest.kind, left: Math.max(this.contest.endsAt - now, 0) / 1000, minutes: content.contests.minutes,
+      rows: standings.slice(0, 3).map((e, i) => ({ name: e.name, value: e.value, fish: e.fish, mine: i === mine })),
+      rank: mine + 1, value: standings[mine]?.value ?? 0, fishers: standings.length,
+    };
   }
 
   /** `title` message: wear the title of an earned achievement ("" = none); everyone sees it. */

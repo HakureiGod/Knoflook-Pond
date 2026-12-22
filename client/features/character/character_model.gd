@@ -183,7 +183,7 @@ func _wear(item: Dictionary) -> void:
 			_hat(item.shape, color)
 		&"glasses", &"sunglasses", &"star_glasses":
 			_glasses(item.shape, color)
-		&"bandana", &"scarf", &"bow_tie", &"garland":
+		&"bandana", &"scarf", &"bow_tie", &"garland", &"medal":
 			_neckwear(item.shape, color)
 
 
@@ -284,6 +284,14 @@ func _neckwear(shape: StringName, color: Color) -> void:
 			_neck_ring(color, 0.06)
 			var end := _mesh(_box(Vector3(0.1, 0.32, 0.05)), color.darkened(0.08), Vector3(0.12, _neck_y - 0.17, front - 0.02))
 			end.rotation.z = 0.12
+		&"medal":  # a gold medal on a red and white ribbon
+			_neck_ring(Color("c9413a"), 0.03)
+			for side: float in [-1.0, 1.0]:
+				var ribbon := _mesh(_box(Vector3(0.05, 0.22, 0.02)), Color("c9413a") if side < 0.0 else Color("f2ede0"), Vector3(side * 0.045, _neck_y - 0.1, front - 0.02))
+				ribbon.rotation.z = side * -0.35
+			var disc := _mesh(LowPoly.cylinder(0.1, 0.1, 0.035, 9), color, Vector3(0, _neck_y - 0.26, front - 0.035))
+			disc.rotation.x = PI / 2.0
+			_mesh(_star_mesh(0.06, 0.02), color.lightened(0.45), Vector3(0, _neck_y - 0.26, front - 0.062))
 		&"garland":  # leaves all the way round, with flowers in turns of colour
 			_neck_ring(Color("4f8a4a"), 0.035)
 			var flowers := [color, Color("ffd166"), Color("f2ede0")]

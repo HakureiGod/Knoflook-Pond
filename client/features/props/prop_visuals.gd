@@ -16,6 +16,7 @@ static func build(prop_id: StringName) -> Node3D:
 		&"campfire":
 			_campfire(root)
 			root.scale = Vector3.ONE * 1.3  # bigger than life so it reads at the low resolution
+		&"golden_cup": _cup(root)
 		_: _box(root, Vector3(0.4, 0.4, 0.4), Vector3(0, 0.2, 0), Color("b0b0b0"))  # unknown: a grey box
 	return root
 
@@ -107,6 +108,25 @@ static func _campfire(root: Node3D) -> void:
 			Vector3((i - 1) * 0.08, 0.3, (i % 2) * 0.06), colors[i])
 		_glow(flame, colors[i], 2.0)
 	_light(root, Vector3(0, 0.6, 0), Color("ffa04a"), 7.0)
+
+
+## A gold cup with two handles on a wooden foot.
+static func _cup(root: Node3D) -> void:
+	var gold := Color("f2c230")
+	_box(root, Vector3(0.36, 0.14, 0.36), Vector3(0, 0.07, 0), Color("6b4428"))
+	_box(root, Vector3(0.2, 0.07, 0.02), Vector3(0, 0.07, -0.185), Color("f2ede0"))
+	_mesh(root, LowPoly.cylinder(0.05, 0.13, 0.12, 8), Vector3(0, 0.2, 0), gold)
+	_mesh(root, LowPoly.cylinder(0.05, 0.05, 0.08, 8), Vector3(0, 0.3, 0), gold)
+	_mesh(root, LowPoly.cylinder(0.23, 0.08, 0.32, 8), Vector3(0, 0.5, 0), gold)
+	_mesh(root, LowPoly.cylinder(0.25, 0.25, 0.04, 8), Vector3(0, 0.67, 0), gold.lightened(0.25))
+	for side: float in [-1.0, 1.0]:
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.07
+		ring.outer_radius = 0.11
+		ring.rings = 8
+		ring.ring_segments = 4
+		var handle := _mesh(root, ring, Vector3(side * 0.24, 0.52, 0), gold)
+		handle.rotation.x = PI / 2.0
 
 
 static func _box(parent: Node3D, size: Vector3, at: Vector3, color: Color) -> MeshInstance3D:
