@@ -9,7 +9,7 @@ static func buy_refusal(item: Dictionary, money: int, owned: Array[StringName]) 
 		return "That item isn't sold here."
 	if item.id in owned:
 		return "You already own that."
-	if item.starter:
+	if item.starter or item.reward:
 		return "That item isn't sold here."
 	if money < int(item.price):
 		return "You need %d more coins." % (int(item.price) - money)

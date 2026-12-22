@@ -178,11 +178,12 @@ func _wear(item: Dictionary) -> void:
 		return
 	var color: Color = item.color
 	match item.shape:
-		&"cap", &"beanie", &"wide_hat", &"bucket_hat", &"top_hat", &"crown":
+		&"cap", &"beanie", &"wide_hat", &"bucket_hat", &"top_hat", &"crown", \
+				&"lily_hat", &"captain_hat", &"fish_hat", &"rain_hat":
 			_hat(item.shape, color)
-		&"glasses", &"sunglasses":
+		&"glasses", &"sunglasses", &"star_glasses":
 			_glasses(item.shape, color)
-		&"bandana", &"scarf", &"bow_tie":
+		&"bandana", &"scarf", &"bow_tie", &"garland":
 			_neckwear(item.shape, color)
 
 
@@ -219,13 +220,45 @@ func _hat(shape: StringName, color: Color) -> void:
 				var angle := TAU * i / 5.0
 				_mesh(LowPoly.cone(0.05, 0.12, 4), color, Vector3(sin(angle) * 0.2, 0.12, cos(angle) * 0.2), hat)
 			_mesh(_box(Vector3(0.06, 0.06, 0.03)), Color("d0343a"), Vector3(0, 0.0, -0.235), hat)
+		&"lily_hat":  # a lily pad with a pink flower on it
+			_mesh(LowPoly.cylinder(0.46, 0.42, 0.04, 9), color, Vector3(0, -0.03, 0), hat)
+			_mesh(LowPoly.cylinder(0.3, 0.3, 0.015, 9), color.lightened(0.18), Vector3(0, 0.0, 0), hat)
+			for i: int in 6:
+				var angle := TAU * i / 6.0
+				var petal := _mesh(LowPoly.cone(0.06, 0.17, 4), Color("f0a0b8"), Vector3(sin(angle) * 0.09, 0.07, cos(angle) * 0.09), hat)
+				petal.rotation = Vector3(cos(angle) * 0.75, 0.0, -sin(angle) * 0.75)
+			_mesh(_sphere(0.055, 0.1), Color("ffd166"), Vector3(0, 0.08, 0), hat)
+		&"captain_hat":  # white top, navy band, gold badge, black visor
+			_mesh(LowPoly.cylinder(0.36, 0.28, 0.13, 9), color, Vector3(0, 0.1, 0), hat)
+			_mesh(LowPoly.cylinder(0.285, 0.285, 0.09, 9), Color("26365a"), Vector3(0, 0.0, 0), hat)
+			_mesh(_box(Vector3(0.38, 0.03, 0.2)), Color("1c1c22"), Vector3(0, -0.05, -0.3), hat)
+			_mesh(_box(Vector3(0.09, 0.09, 0.03)), Color("f2c230"), Vector3(0, 0.02, -0.29), hat)
+		&"fish_hat":  # a fat little golden fish lying on the head, looking ahead
+			var body := _mesh(_sphere(0.2, 0.34), color, Vector3(0, 0.1, -0.05), hat)
+			body.scale = Vector3(0.85, 1.0, 1.6)
+			var tail := _mesh(LowPoly.cone(0.2, 0.26, 4), color.darkened(0.15), Vector3(0, 0.13, 0.36), hat)
+			tail.rotation.x = -PI / 2.0
+			tail.scale.x = 0.35
+			var fin := _mesh(LowPoly.cone(0.1, 0.18, 4), color.darkened(0.15), Vector3(0, 0.31, 0.0), hat)
+			fin.scale.x = 0.35
+			for side: float in [-1.0, 1.0]:
+				_mesh(_box(Vector3(0.03, 0.08, 0.08)), Color.WHITE, Vector3(side * 0.145, 0.14, -0.21), hat)
+				_mesh(_box(Vector3(0.035, 0.045, 0.045)), EYE_COLOR, Vector3(side * 0.15, 0.14, -0.225), hat)
+		&"rain_hat":  # a sou'wester: a round top, and a brim that hangs down at the back
+			_mesh(_sphere(0.32, 0.42), color, Vector3(0, -0.04, 0), hat)
+			_mesh(LowPoly.cylinder(0.31, 0.44, 0.07, 9), color.darkened(0.08), Vector3(0, -0.07, 0), hat)
+			var flap := _mesh(_box(Vector3(0.46, 0.03, 0.26)), color.darkened(0.08), Vector3(0, -0.17, 0.42), hat)
+			flap.rotation.x = 0.7
 
 
 func _glasses(shape: StringName, color: Color) -> void:
 	var front := -_eye_front - 0.035
 	for side: float in [-1.0, 1.0]:
 		var x := side * _eye_apart
-		if shape == &"sunglasses":
+		if shape == &"star_glasses":
+			var star := _mesh(_star_mesh(0.115, 0.03), color, Vector3(x, _eye_y, front))
+			star.rotation.z = 0.0
+		elif shape == &"sunglasses":
 			_mesh(_box(Vector3(0.15, 0.1, 0.025)), color, Vector3(x, _eye_y, front))
 		else:
 			var ring := TorusMesh.new()
@@ -251,11 +284,36 @@ func _neckwear(shape: StringName, color: Color) -> void:
 			_neck_ring(color, 0.06)
 			var end := _mesh(_box(Vector3(0.1, 0.32, 0.05)), color.darkened(0.08), Vector3(0.12, _neck_y - 0.17, front - 0.02))
 			end.rotation.z = 0.12
+		&"garland":  # leaves all the way round, with flowers in turns of colour
+			_neck_ring(Color("4f8a4a"), 0.035)
+			var flowers := [color, Color("ffd166"), Color("f2ede0")]
+			for i: int in 9:
+				var angle := TAU * i / 9.0
+				var at := Vector3(sin(angle), 0, cos(angle)) * (_neck_radius + 0.03) + Vector3(0, _neck_y, 0)
+				_mesh(_sphere(0.065, 0.11), flowers[i % 3], at)
 		&"bow_tie":
 			for side: float in [-1.0, 1.0]:
 				var wing := _mesh(LowPoly.cone(0.06, 0.12, 4), color, Vector3(side * 0.06, _neck_y, front))
 				wing.rotation.z = side * PI / 2.0
 			_mesh(_box(Vector3(0.05, 0.06, 0.05)), color.darkened(0.2), Vector3(0, _neck_y, front))
+
+
+## A flat five-pointed star facing forward, `depth` thick.
+static func _star_mesh(radius: float, depth: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rim: Array[Vector3] = []
+	for i: int in 10:
+		var angle := TAU * i / 10.0
+		rim.append(Vector3(sin(angle), cos(angle), 0.0) * radius * (1.0 if i % 2 == 0 else 0.45))
+	var half := Vector3(0, 0, depth / 2.0)
+	for i: int in 10:
+		var a := rim[i]
+		var b := rim[(i + 1) % 10]
+		for triangle: Array in [[-half, a - half, b - half], [half, b + half, a + half],
+				[a - half, a + half, b + half], [a - half, b + half, b - half]]:
+			LowPoly.add_flat_triangle(st, triangle[0], triangle[1], triangle[2], Color.WHITE)
+	return st.commit()
 
 
 func _neck_ring(color: Color, thickness: float) -> void:

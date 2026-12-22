@@ -1,5 +1,5 @@
 {
-  "_note": "Clothes players can wear. 'slot' is where it goes (one item per slot). 'shape' is how CharacterModel draws it; items can share a shape in different colours. Starter items are owned by everyone from the start and can't be bought.",
+  "_note": "Clothes players can wear. 'slot' is where it goes (one item per slot). 'shape' is how CharacterModel draws it; items can share a shape in different colours. Starter items are owned by everyone from the start and can't be bought. Reward items come with an achievement (data/achievements.json) and can't be bought either.",
   "slots": [
     { "id": "hat",  "name": "Hat" },
     { "id": "face", "name": "Face" },
@@ -18,6 +18,12 @@
     { "id": "bandana_red",   "name": "Red bandana",   "slot": "neck", "shape": "bandana",    "color": "#c9413a", "price": 0,    "starter": true },
     { "id": "scarf_yellow",  "name": "Yellow scarf",  "slot": "neck", "shape": "scarf",      "color": "#f0c040", "price": 70 },
     { "id": "scarf_blue",    "name": "Blue scarf",    "slot": "neck", "shape": "scarf",      "color": "#4a78c0", "price": 70 },
-    { "id": "bow_tie",       "name": "Bow tie",       "slot": "neck", "shape": "bow_tie",    "color": "#8a2a5a", "price": 200 }
+    { "id": "bow_tie",       "name": "Bow tie",       "slot": "neck", "shape": "bow_tie",    "color": "#8a2a5a", "price": 200 },
+    { "id": "lily_hat",       "name": "Lily pad hat",    "slot": "hat",  "shape": "lily_hat",     "color": "#4f9a4a", "price": 0, "reward": true },
+    { "id": "captain_hat",    "name": "Captain's hat",   "slot": "hat",  "shape": "captain_hat",  "color": "#f2ede0", "price": 0, "reward": true },
+    { "id": "fish_hat",       "name": "Golden fish hat", "slot": "hat",  "shape": "fish_hat",     "color": "#f2b830", "price": 0, "reward": true },
+    { "id": "rain_hat",       "name": "Rain hat",        "slot": "hat",  "shape": "rain_hat",     "color": "#f0c040", "price": 0, "reward": true },
+    { "id": "star_glasses",   "name": "Star glasses",    "slot": "face", "shape": "star_glasses", "color": "#f2c230", "price": 0, "reward": true },
+    { "id": "flower_garland", "name": "Flower garland",  "slot": "neck", "shape": "garland",      "color": "#e87a9a", "price": 0, "reward": true }
   ]
 }

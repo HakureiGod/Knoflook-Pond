@@ -7,6 +7,8 @@ extends Control
 
 ## The Journal button in the header was pressed (GameWorld opens the fish journal).
 signal journal_requested()
+## The same for the Achievements button.
+signal achievements_requested()
 
 const COLUMNS := 5
 const SLOT_SIZE := Vector2(120.0, 104.0)
@@ -197,6 +199,13 @@ func _build() -> void:
 	journal_button.add_theme_font_size_override("font_size", 18)
 	journal_button.pressed.connect(func() -> void: journal_requested.emit())
 	header.add_child(journal_button)
+	var achievements_button := Button.new()
+	achievements_button.text = "Achievements (K)"
+	achievements_button.focus_mode = Control.FOCUS_NONE
+	achievements_button.custom_minimum_size = Vector2(176, 40)
+	achievements_button.add_theme_font_size_override("font_size", 18)
+	achievements_button.pressed.connect(func() -> void: achievements_requested.emit())
+	header.add_child(achievements_button)
 	var close_button := Button.new()
 	close_button.text = "Close"
 	close_button.focus_mode = Control.FOCUS_NONE

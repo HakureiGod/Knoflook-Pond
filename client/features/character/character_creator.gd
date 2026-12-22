@@ -188,7 +188,7 @@ func _build() -> void:
 		slot_row.add_theme_constant_override("v_separation", 6)
 		_clothes_box.add_child(slot_row)
 		_slot_rows[slot.id] = slot_row
-	var hint := _label("Buy more at the clothes stall.", 15)
+	var hint := _label("Buy more at the clothes stall, or earn some with achievements.", 15)
 	hint.modulate = Color(1, 1, 1, 0.7)
 	_clothes_box.add_child(hint)
 	column = _look_box

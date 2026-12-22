@@ -125,6 +125,15 @@ func _on_added(id: String, data: Dictionary) -> void:
 	label.no_depth_test = true
 	label.position = Vector3(0, 1.95, 0)
 	node.add_child(label)
+	var title_tag := Label3D.new()
+	title_tag.name = "TitleTag"
+	title_tag.font_size = 28
+	title_tag.outline_size = 8
+	title_tag.modulate = Color("ffd166")
+	_keep_readable(title_tag)
+	title_tag.position = label.position
+	node.add_child(title_tag)
+	_show_title(node, data)
 	var bobber := Node3D.new()
 	bobber.name = "Bobber"
 	add_child(bobber)
@@ -180,9 +189,9 @@ func _on_changed(id: String, data: Dictionary) -> void:
 			CatchShow.put_on(entry.visual, entry.caught_fish, entry.caught_weight)
 		else:
 			CatchShow.take_off(entry.visual)
-		var tag := (entry.node as Node3D).find_child("NameTag", true, false) as Label3D
-		if tag != null:
-			tag.visible = new_pose != &"catch"  # it would cover the fish
+		for tag: String in ["NameTag", "TitleTag"]:
+			((entry.node as Node3D).get_node(tag) as Label3D).visible = new_pose != &"catch"  # it would cover the fish
+	_show_title(entry.node, data)
 	var bobber_mesh := (entry.bobber as Node3D).get_child(0) as MeshInstance3D
 	var color := _bobber_color(data)
 	if (bobber_mesh.material_override as StandardMaterial3D).albedo_color != color:  # they use another bobber
@@ -194,6 +203,14 @@ func _on_changed(id: String, data: Dictionary) -> void:
 			model.name = "CharacterOld"
 			model.queue_free()
 		(entry.visual as Node3D).add_child(CharacterModel.create(appearance))
+
+
+## Their achievement title under their name; the name moves up to make room. (Offsets are in the
+## labels' own pixels, so they keep their distance however far away the player is.)
+static func _show_title(node: Node3D, data: Dictionary) -> void:
+	var title := ContentDB.achievements().title_of(str(data.get("title", "")))
+	(node.get_node("TitleTag") as Label3D).text = title
+	(node.get_node("NameTag") as Label3D).offset.y = 0.0 if title.is_empty() else 38.0
 
 
 ## The colour of the bobber they use (data/gear.json), red if unknown.

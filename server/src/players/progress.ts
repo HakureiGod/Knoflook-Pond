@@ -1,8 +1,10 @@
 // What an online player owns and has earned: their bag, coins and XP, like the game's PlayerState
 // and Inventory, plus their character. Saved per player by persistence/progressStore.ts.
 
-import { COSMETIC_SLOTS, type Appearance, type CosmeticOptions, type FishingSettings, type Gear, type GearOptions } from "../content/definitions.js";
+import { ACHIEVEMENT_STATS, COSMETIC_SLOTS, type Achievement, type AchievementStat, type FishDef, type Appearance, type CosmeticOptions, type FishingSettings, type Gear, type GearOptions } from "../content/definitions.js";
 import { bagCapacity, ensureGearStarters, gearFromData, gearToData } from "../rules/gearRules.js";
+import { newlyEarned, type AchievementFacts } from "../rules/achievementRules.js";
+import { levelFor } from "../rules/progressionRules.js";
 
 /** One kind of fish in the journal (the game's FishJournal entry). */
 export interface JournalEntry {
@@ -34,6 +36,9 @@ export interface SavedProgress {
   journal?: unknown;
   ownedProps?: unknown;
   requests?: unknown;
+  stats?: unknown;
+  achievements?: unknown;
+  title?: unknown;
 }
 
 export class PlayerProgress {
@@ -57,6 +62,12 @@ export class PlayerProgress {
   /** Daily requests done: the day they were for, and which keepers got their fish. */
   requests: { day: number; done: string[] } = { day: 0, done: [] };
 
+  /** Counters for achievements that nothing else keeps. */
+  stats: Partial<Record<AchievementStat, number>> = {};
+  /** Achievements earned (ids), and the one whose title is worn ("" = none). */
+  achievements: string[] = [];
+  title = "";
+
   constructor(public capacity: number) {}
 
   /** The keepers whose request was filled on `day` (none yet on a new day). */
@@ -66,6 +77,29 @@ export class PlayerProgress {
 
   markRequestDone(day: number, keeper: string): void {
     this.requests = { day, done: [...this.requestsDone(day), keeper] };
+  }
+
+  addStat(stat: AchievementStat, amount = 1): void {
+    this.stats[stat] = (this.stats[stat] ?? 0) + amount;
+  }
+
+  /** What counts towards achievements (AchievementRules). */
+  achievementFacts(cosmetics: CosmeticOptions, settings: FishingSettings): AchievementFacts {
+    const bought = this.owned.filter((id) => {
+      const item = cosmetics.items.get(id);
+      return item !== undefined && !item.starter && !item.reward;
+    });
+    return { journal: this.journal, stats: this.stats as Record<string, number>, level: levelFor(this.xp, settings), best_skips: this.bestSkips, clothes: bought.length };
+  }
+
+  /** Hands out every achievement reached by now, with its reward; returns the new ones. */
+  awardAchievements(list: readonly Achievement[], cosmetics: CosmeticOptions, settings: FishingSettings, allFish: readonly FishDef[]): string[] {
+    const earned = newlyEarned(list, this.achievementFacts(cosmetics, settings), this.achievements, allFish);
+    this.achievements.push(...earned);
+    for (const { id, reward } of list) {
+      if (reward && this.achievements.includes(id) && !this.owned.includes(reward)) this.owned.push(reward);
+    }
+    return earned;
   }
 
   isFull(): boolean {
@@ -127,6 +161,7 @@ export class PlayerProgress {
       journal: copyJournal(this.journal),
       ownedProps: [...this.ownedProps],
       requests: { day: this.requests.day, done: [...this.requests.done] },
+      stats: { ...this.stats }, achievements: [...this.achievements], title: this.title,
     };
   }
 
@@ -157,6 +192,16 @@ export class PlayerProgress {
       const done = Array.isArray(requests.done) ? requests.done.filter((k): k is string => typeof k === "string") : [];
       progress.requests = { day: count(requests.day), done: [...new Set(done)] };
     }
+    if (saved.stats && typeof saved.stats === "object") {
+      for (const stat of ACHIEVEMENT_STATS) {
+        const value = count((saved.stats as Record<string, unknown>)[stat]);
+        if (value > 0) progress.stats[stat] = value;
+      }
+    }
+    if (Array.isArray(saved.achievements)) {
+      progress.achievements = [...new Set(saved.achievements.filter((a): a is string => typeof a === "string"))];
+    }
+    if (typeof saved.title === "string" && progress.achievements.includes(saved.title)) progress.title = saved.title;
     if (saved.journal && typeof saved.journal === "object") {
       for (const [id, e] of Object.entries(saved.journal as Record<string, Partial<JournalEntry>>)) {
         if (!isKnownFish(id) || !e || count(e.count) < 1 || !(typeof e.heaviest_kg === "number" && e.heaviest_kg > 0)) continue;
@@ -184,6 +229,7 @@ export class PlayerProgress {
       journal: copyJournal(this.journal),
       owned_props: [...this.ownedProps],
       requests: { day: this.requests.day, done: [...this.requests.done] },
+      stats: { ...this.stats }, achievements: [...this.achievements], title: this.title,
       inventory: {
         capacity: this.capacity,
         next_uid: this.nextUid,

@@ -186,6 +186,10 @@ func request_deliver(keeper: String) -> void:
 	net.send(Protocol.DELIVER, {"keeper": keeper, "day": request_day})
 
 
+func request_title(achievement_id: String) -> void:
+	net.send(Protocol.TITLE, {"title": achievement_id})
+
+
 func request_pickup_prop(key: String) -> void:
 	net.send(Protocol.PICKUP_PROP, {"key": key})
 
@@ -391,6 +395,12 @@ func _on_message(type: String, data: Variant) -> void:
 					EventBus.level_reached.emit(int(data.get("new_level", 0)))
 		Protocol.DELIVER_REFUSED:
 			deliver_refused.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
+		Protocol.ACHIEVED:
+			var ids: Variant = (data as Dictionary).get("ids", []) if data is Dictionary else []
+			if ids is Array:
+				for id: Variant in ids:
+					new_achievements.append(str(id))
+			# achievements_changed follows with the new progress
 		Protocol.PROP_REFUSED:
 			prop_refused.emit(str((data as Dictionary).get("reason", "")) if data is Dictionary else "")
 		Protocol.SKIPPED:
@@ -434,6 +444,9 @@ func _apply_progress(data: Dictionary) -> void:
 	player.owned_props = state.owned_props
 	player.requests_day = state.requests_day
 	player.requests_done = state.requests_done
+	player.stats = state.stats
+	player.achievements = state.achievements
+	player.title = state.title
 	var gear_changes := state.gear.to_dict() != player.gear.to_dict()
 	player.gear = state.gear
 	var appearance_changes := (state.appearance == null) != (player.appearance == null) \
@@ -447,6 +460,7 @@ func _apply_progress(data: Dictionary) -> void:
 	if gear_changes:
 		gear_changed.emit()
 	requests_changed.emit()
+	achievements_changed.emit()
 
 
 func _on_catch_result(data: Dictionary) -> void:

@@ -28,6 +28,8 @@ export class PlayerSchema extends Schema {
   @type("string") bobberStyle = "";
   /** Sitting or an emote ("" = standing): wave, cheer, dance, nap, sit_log, sit_bench, sit_edge, play_*, crouch, dash. */
   @type("string") pose = "";
+  /** The achievement whose title they wear under their name ("" = none), from data/achievements.json. */
+  @type("string") title = "";
 }
 
 export class LocationState extends Schema {

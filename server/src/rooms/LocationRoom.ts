@@ -213,6 +213,9 @@ export class LocationRoom extends Room {
     [Msg.deliver]: (client: Client, data: { keeper?: unknown; day?: unknown }) => {
       this.handleDeliver(client, data);
     },
+    [Msg.title]: (client: Client, data: { title?: unknown }) => {
+      this.handleTitle(client, data);
+    },
   };
 
   onCreate(options: JoinOptions) {
@@ -308,11 +311,13 @@ export class LocationRoom extends Room {
     [player.x, player.y, player.z] = this.layout.spawn;
     this.showAppearance(player, progress.appearance, guestId);
     player.bobberStyle = progress.gear.bobber;
+    player.title = progress.title;
     this.state.players.set(client.sessionId, player);
     this.seats.set(client.sessionId, {
       guestId, name: player.name, progress, roundTripMs: DEFAULT_ROUND_TRIP_MS, measured: false,
       lastX: player.x, lastY: player.y, lastZ: player.z, lastMoveAt: Date.now(), lastSkipAt: 0,
     });
+    this.awardAchievements(client.sessionId, client); // also for progress from before they existed
     client.send(Msg.progress, this.seats.get(client.sessionId)!.progress.toMessage());
     LocationRoom.recordBook().update(guestId, player.name, progress.bestSkips, progress.journal);
     client.send(Msg.props, { list: this.props });
@@ -359,12 +364,34 @@ export class LocationRoom extends Room {
   saveProgress(sessionId: string): void {
     const seat = this.seats.get(sessionId);
     if (!seat) return;
+    this.awardAchievements(sessionId);
     try {
       LocationRoom.recordBook().update(seat.guestId, seat.name, seat.progress.bestSkips, seat.progress.journal);
       LocationRoom.store.save({ version: SAVE_VERSION, guestId: seat.guestId, name: seat.name, progress: seat.progress.toSave(), savedAt: Date.now() });
     } catch (error) {
       console.error(`Saving ${seat.name} failed: ${(error as Error).message}`);
     }
+  }
+
+  /** Hands out the achievements reached by now and tells the player (the `progress` that follows
+   *  every change has them too). Every change is saved, so saveProgress calls this. */
+  awardAchievements(sessionId: string, client: Client | undefined = this.clients.getById(sessionId)): void {
+    const progress = this.seats.get(sessionId)?.progress;
+    if (!progress) return;
+    const ids = progress.awardAchievements(content.achievements, content.cosmetics, content.settings, content.allFish());
+    if (ids.length > 0) client?.send(Msg.achieved, { ids });
+  }
+
+  /** `title` message: wear the title of an earned achievement ("" = none); everyone sees it. */
+  handleTitle(client: Client, data: { title?: unknown }): void {
+    const seat = this.seats.get(client.sessionId);
+    const player = this.state.players.get(client.sessionId);
+    const title = data?.title;
+    if (!seat || !player || typeof title !== "string" || (title !== "" && !seat.progress.achievements.includes(title))) return;
+    seat.progress.title = title;
+    player.title = title;
+    this.saveProgress(client.sessionId);
+    client.send(Msg.progress, seat.progress.toMessage());
   }
 
   /** `travel` message: may this player go to `location`? If so the game leaves this room and joins
@@ -488,6 +515,7 @@ export class LocationRoom extends Room {
       if (def) coins += sellPrice(def, fish.weightKg, content.settings);
     }
     seat.progress.money += coins;
+    seat.progress.addStat("sold_coins", coins);
     this.saveProgress(client.sessionId);
     client.send(Msg.progress, seat.progress.toMessage());
     client.send(Msg.sold, { count: sold.length, coins });
@@ -515,6 +543,7 @@ export class LocationRoom extends Room {
     progress.money += request.coins;
     progress.xp += request.xp;
     progress.markRequestDone(day, keeper.id);
+    progress.addStat("requests");
     const levelAfter = levelFor(progress.xp, content.settings);
     this.saveProgress(client.sessionId);
     client.send(Msg.progress, progress.toMessage());

@@ -60,6 +60,8 @@ var note_bar: NoteBar
 var settings_screen: SettingsScreen
 var journal_screen: JournalScreen
 var records_screen: RecordsScreen
+var achievements_screen: AchievementsScreen
+var achievement_banner: AchievementBanner
 var emote_bar: EmoteBar
 var _fullscreen_button: Button
 ## Opens chat on touchscreens (there is no Enter key there). Online only.
@@ -122,7 +124,7 @@ func _ready() -> void:
 	chat_box.name = "ChatBox"
 	add_child(chat_box)
 	chat_box.can_open = func() -> bool:
-		return not bag_screen.visible and not journal_screen.visible and not records_screen.visible and not sell_screen.visible and not clothes_shop.visible \
+		return not bag_screen.visible and not journal_screen.visible and not records_screen.visible and not achievements_screen.visible and not sell_screen.visible and not clothes_shop.visible \
 			and not tackle_shop.visible and not prop_shop.visible and not character_creator.visible and not settings_screen.visible
 	chat_box.typing_changed.connect(_on_typing_changed)
 	chat_box.emote_typed.connect(_emote)
@@ -214,6 +216,10 @@ func _ready() -> void:
 	records_screen.name = "RecordsScreen"
 	add_child(records_screen)
 	records_screen.open_changed.connect(_on_menu_open_changed)
+	achievements_screen = AchievementsScreen.new()
+	achievements_screen.name = "AchievementsScreen"
+	add_child(achievements_screen)
+	achievements_screen.open_changed.connect(_on_menu_open_changed)
 	settings_screen = SettingsScreen.new()
 	settings_screen.name = "SettingsScreen"
 	add_child(settings_screen)
@@ -224,6 +230,13 @@ func _ready() -> void:
 		if not character_creator.visible:
 			character_creator.open(GameSession.authority.player.appearance))
 	character_creator.open_changed.connect(_on_menu_open_changed)
+	achievement_banner = AchievementBanner.new()
+	achievement_banner.name = "AchievementBanner"
+	achievement_banner.can_show = func() -> bool:  # after showing off the catch, and not over menus
+		return player != null and not fishing.is_busy() and not character_creator.visible \
+			and not bag_screen.visible and not achievements_screen.visible and not _fade.visible
+	add_child(achievement_banner)
+	move_child(achievement_banner, bag_screen.get_index())  # menus go over it
 	authority.stone_skipped.connect(_on_stone_skipped)
 	authority.skip_refused.connect(func(reason: String) -> void: EventBus.toast_requested.emit(reason))
 	authority.appearance_changed.connect(func() -> void:
@@ -233,6 +246,9 @@ func _ready() -> void:
 	bag_screen.journal_requested.connect(func() -> void:
 		bag_screen.close()
 		journal_screen.open())
+	bag_screen.achievements_requested.connect(func() -> void:
+		bag_screen.close()
+		achievements_screen.open())
 	# Menus pause fishing and walking while open (they look up the current location's nodes).
 	bag_screen.visibility_changed.connect(func() -> void:
 		if fishing != null:
@@ -442,6 +458,7 @@ func _unload_location() -> void:
 	bag_screen.close()
 	journal_screen.close()
 	records_screen.close()
+	achievements_screen.close()
 	sell_screen.close()
 	clothes_shop.close()
 	tackle_shop.close()
@@ -676,9 +693,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif key.physical_keycode == KEY_6:
 		props_panel.toggle()
 		get_viewport().set_input_as_handled()
-	elif key.physical_keycode == KEY_J and not character_creator.visible and not settings_screen.visible \
+	elif key.physical_keycode in [KEY_J, KEY_K] and not character_creator.visible and not records_screen.visible and not settings_screen.visible \
 			and not sell_screen.visible and not clothes_shop.visible and not tackle_shop.visible and not prop_shop.visible:
-		journal_screen.toggle()
+		if key.physical_keycode == KEY_J and not achievements_screen.visible:
+			journal_screen.toggle()
+		elif key.physical_keycode == KEY_K and not journal_screen.visible:
+			achievements_screen.toggle()
 		get_viewport().set_input_as_handled()
 
 
