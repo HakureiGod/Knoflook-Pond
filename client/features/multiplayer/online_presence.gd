@@ -26,6 +26,8 @@ const ANNOUNCE_FROM_RARITY := FishDef.Rarity.RARE
 const WATER_Y := 0.04
 const HAND_OFFSET := Vector3(0.3, 1.3, -0.4)
 const CATCH_LABEL_SECONDS := 2.5
+## Someone falling at least this fast (m/s) who then stops falling has landed a jump.
+const LANDING_SPEED := 3.5
 ## Speech bubbles: how long they stay, and how wide (in label pixels) before wrapping.
 const BUBBLE_SECONDS := 6.0
 const BUBBLE_WIDTH := 420.0
@@ -58,11 +60,25 @@ func _process(delta: float) -> void:
 	for id: String in _others:
 		var entry: Dictionary = _others[id]
 		_place(entry, render_time)
+		_watch_landing(entry, delta)
 		entry.pose_time += delta
 		var model := (entry.visual as Node3D).get_node_or_null("Character") as Node3D
 		if model != null:
 			Poses.apply(model, entry.pose, entry.pose_time)
 		Poses.show_bubble(entry.bubble, entry.pose, entry.pose_time)
+
+
+## A cloud where another player lands: their position is all we get, so this looks at how fast they
+## come down.
+func _watch_landing(entry: Dictionary, delta: float) -> void:
+	var at := (entry.node as Node3D).position
+	var fall := (float(entry.last_y) - at.y) / maxf(delta, 0.001)
+	entry.last_y = at.y
+	if fall >= LANDING_SPEED and fall < 40.0:  # faster than that is a teleport
+		entry.fall_speed = maxf(entry.fall_speed, fall)
+	elif fall < 1.0 and entry.fall_speed > 0.0:
+		DustPuff.spawn(self, at, Vector3.ZERO, clampf(float(entry.fall_speed) / 8.0, 0.4, 1.0))
+		entry.fall_speed = 0.0
 
 
 func other_count() -> int:
@@ -140,7 +156,7 @@ func _on_added(id: String, data: Dictionary) -> void:
 	var entry := {"node": node, "visual": visual, "snapshots": [], "bobber": bobber, "alert": alert,
 		"line": line, "fishing": FISHING_NONE, "bobber_position": Vector3.ZERO, "time": 0.0,
 		"appearance": _appearance_of(data), "pose": StringName(str(data.get("pose", ""))), "pose_time": 0.0,
-		"bubble": bubble}
+		"bubble": bubble, "last_y": float(data.get("y", 0)), "fall_speed": 0.0}
 	_others[id] = entry
 	_add_snapshot(entry, data)
 	_place(entry, _now())
@@ -156,6 +172,9 @@ func _on_changed(id: String, data: Dictionary) -> void:
 	if new_pose != entry.pose:  # they sat down, stood up or started an emote
 		entry.pose = new_pose
 		entry.pose_time = 0.0
+		if new_pose == &"dash":
+			var forward := -(entry.visual as Node3D).global_basis.z
+			DustPuff.spawn(self, (entry.node as Node3D).position, forward)
 	var bobber_mesh := (entry.bobber as Node3D).get_child(0) as MeshInstance3D
 	var color := _bobber_color(data)
 	if (bobber_mesh.material_override as StandardMaterial3D).albedo_color != color:  # they use another bobber

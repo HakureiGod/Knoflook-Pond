@@ -26,7 +26,7 @@ export class PlayerSchema extends Schema {
   @type("string") neck = "";
   /** The bobber they use, from data/gear.json (others see its colour). */
   @type("string") bobberStyle = "";
-  /** Sitting or an emote ("" = standing): wave, cheer, dance, nap, sit_log, sit_bench, sit_edge. */
+  /** Sitting or an emote ("" = standing): wave, cheer, dance, nap, sit_log, sit_bench, sit_edge, play_*, crouch, dash. */
   @type("string") pose = "";
 }
 

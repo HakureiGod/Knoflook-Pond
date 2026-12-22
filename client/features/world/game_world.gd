@@ -290,6 +290,7 @@ func _process(delta: float) -> void:
 	if _day_night != null:
 		_day_night.time_of_day = clock.time_of_day
 	var weather := GameSession.authority.weather
+	_touch_controls.crouched = player != null and player.is_crouching()
 	_update_ambience(weather)
 	_update_prompt()
 	_clock_label.text = clock.formatted() if weather == &"clear" else "%s · %s" % [clock.formatted(), WEATHER_NAMES.get(weather, "")]

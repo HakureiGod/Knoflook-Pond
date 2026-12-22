@@ -87,3 +87,46 @@ func test_the_use_button_pops_up_for_e_prompts() -> void:
 func test_prompts_in_touch_words() -> void:
 	check_equal(GameWorld.touch_words("Press E to sit"), "Tap USE to sit", "E is USE")
 	check_equal(GameWorld.touch_words("Hold F or left click to cast"), "Hold CAST to cast", "F is CAST")
+
+
+func test_a_tapped_dash_lasts_until_the_stick_is_let_go() -> void:
+	var controls := _controls()
+	controls._on_touch(_touch(0, Vector2(200, 500), true))
+	controls._on_drag(_drag(0, Vector2(200, 440), Vector2(0, -60)))
+	controls._on_touch(_touch(1, controls._dash_center(), true))
+	check(Input.is_action_pressed("dash"), "pressed")
+	controls._on_touch(_touch(1, controls._dash_center(), false))
+	check(Input.is_action_pressed("dash"), "a tap keeps dashing")
+	controls._on_touch(_touch(0, Vector2(200, 440), false))
+	check(not Input.is_action_pressed("dash"), "letting go of the stick ends it")
+	controls._on_touch(_touch(1, controls._dash_center(), true))
+	controls._on_touch(_touch(1, controls._dash_center(), false))
+	check(not Input.is_action_pressed("dash"), "a tap while standing still does nothing")
+	controls.free()
+
+
+func test_a_second_tap_stops_the_dash() -> void:
+	var controls := _controls()
+	controls._on_touch(_touch(0, Vector2(200, 500), true))
+	controls._on_drag(_drag(0, Vector2(200, 440), Vector2(0, -60)))
+	for i: int in 2:
+		controls._on_touch(_touch(1, controls._dash_center(), true))
+		controls._on_touch(_touch(1, controls._dash_center(), false))
+	check(not Input.is_action_pressed("dash"), "off again")
+	controls._on_touch(_touch(0, Vector2(200, 440), false))
+	controls.free()
+
+
+func test_the_touch_buttons_do_not_overlap() -> void:
+	var controls := _controls()
+	var big := TouchControls.JUMP_RADIUS
+	var small := TouchControls.SMALL_RADIUS
+	var buttons: Array = [[controls._jump_center(), big], [controls._cast_center(), big], [controls._use_center(), big],
+		[controls._dash_center(), small], [controls._crouch_center(), small]]
+	for i: int in buttons.size():
+		for j: int in range(i + 1, buttons.size()):
+			var a: Vector2 = buttons[i][0]
+			check(a.distance_to(buttons[j][0]) >= float(buttons[i][1]) + float(buttons[j][1]), "buttons %d and %d" % [i, j])
+		var center: Vector2 = buttons[i][0]
+		check(center.x + float(buttons[i][1]) <= 1280.0, "button %d is on the screen" % i)
+	controls.free()

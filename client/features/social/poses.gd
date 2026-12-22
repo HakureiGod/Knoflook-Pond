@@ -16,7 +16,11 @@ const BUBBLES := {&"wave": "Hi!", &"cheer": "Yay!", &"dance": "La la la!", &"nap
 const SEATS := {&"sit_log": [0.36, 0.3], &"sit_bench": [0.44, 0.28], &"sit_edge": [-0.12, -0.3]}
 ## Every pose a player may have ("" = standing normally). The server accepts only these.
 const ALL: Array[StringName] = [&"", &"wave", &"cheer", &"dance", &"nap", &"sit_log", &"sit_bench", &"sit_edge",
-	&"play_guitar", &"play_ocarina"]
+	&"play_guitar", &"play_ocarina", &"crouch", &"dash"]
+## Ways of moving: these poses stay while the player walks (all others end then).
+const MOVING: Array[StringName] = [&"crouch", &"dash"]
+## Seconds to get down into a crouch or lean into a dash.
+const MOVE_IN_SECONDS := 0.1
 ## Playing an instrument: the pose for each instrument (a prop id), and back.
 const PLAYING := {&"guitar": &"play_guitar", &"ocarina": &"play_ocarina"}
 
@@ -47,6 +51,13 @@ static func apply(model: Node3D, pose: StringName, time: float) -> void:
 		model.rotation.x = 0.08  # leaning back a little
 		return
 	match pose:
+		&"crouch":
+			var down := minf(time / MOVE_IN_SECONDS, 1.0)
+			model.scale = Vector3(1.0 + 0.08 * down, 1.0 - 0.36 * down, 1.0 + 0.08 * down)
+			model.rotation.x = -0.1 * down
+		&"dash":
+			model.rotation.x = -0.22 * minf(time / MOVE_IN_SECONDS, 1.0)  # leaning into it
+			model.position.y = absf(sin(time * 14.0)) * 0.05
 		&"wave":
 			model.rotation.z = sin(time * 11.0) * 0.16
 			model.position.y = absf(sin(time * 5.5)) * 0.06
