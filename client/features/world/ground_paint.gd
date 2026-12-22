@@ -21,8 +21,8 @@ enum Kind { GRASS, SHORT, DIRT, SAND, ROCK, SNOW, BED }
 const CELL := 0.5
 ## How fast the field textures change per metre across an edge (the same as a blurred square edge).
 const FIELD_SLOPE := 0.75
-## The grass creeps this far (m) over a path's sides, as on the tiles.
-const PATH_INSET := 0.1
+## Paths are drawn this much (m) wider on each side than the squares they cover.
+const PATH_SPREAD := 0.1
 ## "Nowhere near a path".
 const FAR := 1000.0
 const SHADER := preload("res://assets/shaders/ground.gdshader")
@@ -245,7 +245,7 @@ func _note_path(center: Vector2, half: float) -> void:
 	for row: int in range(maxi(base.y - steps, 0), mini(base.y + steps, cells - 1) + 1):
 		for col: int in range(maxi(base.x - steps, 0), mini(base.x + steps, cells - 1) + 1):
 			var index := row * cells + col
-			_path_distance[index] = minf(_path_distance[index], cell_center(col, row).distance_to(center) - half + PATH_INSET)
+			_path_distance[index] = minf(_path_distance[index], cell_center(col, row).distance_to(center) - half - PATH_SPREAD)
 
 
 func _stamp(center: Vector2, radius: float, kind: Kind, keep: Array) -> void:
